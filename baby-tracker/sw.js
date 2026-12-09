@@ -1,5 +1,5 @@
 /* Baby Health Tracker — offline service worker */
-const CACHE = "baby-tracker-v1";
+const CACHE = "baby-tracker-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
