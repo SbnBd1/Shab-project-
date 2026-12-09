@@ -1,5 +1,5 @@
 /* Tumpa — offline service worker */
-const CACHE = "tumpa-v1";
+const CACHE = "tumpa-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
