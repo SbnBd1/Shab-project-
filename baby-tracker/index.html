@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>বেবি হেলথ ট্র্যাকার 👶</title>
+<meta name="description" content="শিশুর খাওয়ানো, ডায়াপার, ঘুম, ওজন, টিকা ও স্বাস্থ্য ট্র্যাক করুন — অফলাইনেও চলে।">
+<meta name="theme-color" content="#ff8fab">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="বেবি ট্র্যাকার">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --pink:#ff8fab; --pink-soft:#ffe5ec; --pink-dark:#e75480;
+    --cream:#fff9f5; --card:#ffffff; --ink:#33302e; --muted:#8a817c;
+    --green:#2f9e6e; --blue:#4a90d9; --orange:#f08c1e; --red:#d64545;
+    --line:#f0e4dc; --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;padding-bottom:96px}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#ff8fab,#ffc2d1);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;text-align:center;box-shadow:0 2px 12px rgba(231,84,128,.25)}
+  header h1{font-size:22px}
+  header .baby-line{font-size:14px;opacity:.95;margin-top:2px}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h2{font-size:18px;margin-bottom:10px}
+  .muted{color:var(--muted);font-size:14px}
+  .hidden{display:none !important}
+
+  /* Summary */
+  .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .stat .emoji{font-size:26px}
+  .stat .num{font-size:24px;font-weight:700;margin-top:2px}
+  .stat .lbl{font-size:13px;color:var(--muted)}
+
+  /* Quick actions */
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .act{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px 10px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
+  .act .e{font-size:28px;display:block;margin-bottom:4px}
+  .act:active{transform:scale(.96);background:var(--pink-soft)}
+  .act.wide{grid-column:span 2}
+
+  /* Forms */
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #e5d8d0;border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
+  .btn-pink{background:var(--pink);color:#fff}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-ghost{background:#f3ece7;color:var(--ink)}
+  .btn:active{opacity:.85}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:90px;padding:12px 8px;border:1.5px solid #e5d8d0;background:#fff;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+
+  /* Log list */
+  .entry{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:none}
+  .entry .e{font-size:24px;width:36px;text-align:center;flex-shrink:0}
+  .entry .body{flex:1}
+  .entry .title{font-weight:700;font-size:15px}
+  .entry .sub{font-size:13px;color:var(--muted)}
+  .entry .time{font-size:12px;color:var(--muted);white-space:nowrap}
+  .del{border:none;background:none;font-size:18px;cursor:pointer;color:#c9bcb4;padding:4px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fde8e8;color:var(--red);margin-left:6px}
+
+  /* Vaccines */
+  .vac{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .vac:last-child{border-bottom:none}
+  .vac input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex-shrink:0}
+  .vac .vbody{flex:1}
+  .vac .vname{font-weight:700;font-size:15px}
+  .vac .vwhen{font-size:13px;color:var(--muted)}
+  .vac input[type=date]{width:150px;padding:6px 8px;font-size:14px;margin-top:6px}
+  .vac.done .vname{color:var(--green);text-decoration:line-through}
+
+  /* Bottom nav */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:none;background:none;padding:10px 2px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+  nav button .e{display:block;font-size:22px}
+  nav button.on{color:var(--pink-dark)}
+
+  /* Sheet (modal) */
+  .sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h2{font-size:20px;margin-bottom:4px}
+  .sheet .close{float:right;border:none;background:#f3ece7;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  .banner{background:#fff3cd;border:1px solid #ffe08a;border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  .hint{background:#e8f5ee;border:1px solid #bfe3cf;border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  canvas{width:100%;height:180px}
+  .empty{text-align:center;color:var(--muted);padding:20px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👶 বেবি হেলথ ট্র্যাকার</h1>
+  <div class="baby-line" id="babyLine">শিশুর স্বাস্থ্য, এক জায়গায়</div>
+</header>
+
+<div class="wrap">
+
+  <!-- TODAY -->
+  <section id="tab-today">
+    <div id="setupBanner" class="banner hidden">👋 প্রথমে বাচ্চার নাম ও জন্মতারিখ দিন — <b>সেটিংস</b> ট্যাবে গিয়ে সেট করুন।</div>
+    <div class="hint">📱 <b>আইফোনে অ্যাপের মতো ব্যবহার করুন:</b> Safari-তে Share (⎙) → <b>Add to Home Screen</b> চাপুন। এরপর অফলাইনেও চলবে, তথ্য আপনার ফোনেই থাকবে।</div>
+
+    <div class="card">
+      <h2>📊 আজকের সারাংশ <span class="muted" id="todayDate"></span></h2>
+      <div class="summary">
+        <div class="stat"><div class="emoji">🍼</div><div class="num" id="statFeed">0</div><div class="lbl">খাওয়ানো</div></div>
+        <div class="stat"><div class="emoji">🧷</div><div class="num" id="statDiaper">0</div><div class="lbl">ডায়াপার</div></div>
+        <div class="stat"><div class="emoji">😴</div><div class="num" id="statSleep">0h</div><div class="lbl">ঘুম</div></div>
+        <div class="stat"><div class="emoji">🌡️</div><div class="num" id="statTemp">—</div><div class="lbl">শেষ তাপমাত্রা</div></div>
+      </div>
+      <p class="muted" style="margin-top:12px" id="lastFeedLine">এখনো আজ খাওয়ানোর রেকর্ড নেই।</p>
+    </div>
+
+    <div class="card">
+      <h2>⚡ দ্রুত লগ করুন</h2>
+      <div class="actions">
+        <button class="act" data-open="feed"><span class="e">🍼</span>খাওয়ানো</button>
+        <button class="act" data-open="diaper"><span class="e">🧷</span>ডায়াপার</button>
+        <button class="act" data-open="sleep"><span class="e">😴</span>ঘুম</button>
+        <button class="act" data-open="temp"><span class="e">🌡️</span>তাপমাত্রা</button>
+        <button class="act" data-open="growth"><span class="e">⚖️</span>ওজন / উচ্চতা</button>
+        <button class="act" data-open="medicine"><span class="e">💊</span>ওষুধ</button>
+        <button class="act wide" data-open="note"><span class="e">📝</span>নোট লিখুন</button>
+        <button class="act wide" data-open="vaccine"><span class="e">💉</span>টিকা দেখুন</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🕒 আজকের লগ</h2>
+      <div id="todayList"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="tab-log" class="hidden">
+    <div class="card">
+      <h2>📋 সব লগ</h2>
+      <label>ধরন অনুযায়ী দেখুন</label>
+      <select id="logFilter">
+        <option value="">সবগুলো</option>
+        <option value="feed">🍼 খাওয়ানো</option>
+        <option value="diaper">🧷 ডায়াপার</option>
+        <option value="sleep">😴 ঘুম</option>
+        <option value="temp">🌡️ তাপমাত্রা</option>
+        <option value="weight">⚖️ ওজন</option>
+        <option value="height">📏 উচ্চতা</option>
+        <option value="medicine">💊 ওষুধ</option>
+        <option value="note">📝 নোট</option>
+      </select>
+      <div id="allList" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- GROWTH -->
+  <section id="tab-growth" class="hidden">
+    <div class="card">
+      <h2>📈 বৃদ্ধি (ওজন)</h2>
+      <p class="muted" id="growthLatest">এখনো ওজনের রেকর্ড নেই — উপরের ⚖️ বোতাম দিয়ে যোগ করুন।</p>
+      <canvas id="growthChart" width="600" height="360"></canvas>
+      <div id="growthList"></div>
+    </div>
+  </section>
+
+  <!-- VACCINES -->
+  <section id="tab-vaccine" class="hidden">
+    <div class="card">
+      <h2>💉 টিকা</h2>
+      <p class="muted">সাধারণ সময়সূচি। টিকার তারিখ ও পরিকল্পনা সবসময় আপনার শিশু বিশেষজ্ঞের সাথে মিলিয়ে নিন।</p>
+      <div id="vaccineList"></div>
+      <label>নতুন টিকা যোগ করুন</label>
+      <div class="row">
+        <input id="customVacName" placeholder="টিকার নাম">
+        <button class="btn btn-pink" style="margin-top:0;flex:0 0 90px" id="addVacBtn">যোগ করুন</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>👶 বাচ্চার তথ্য</h2>
+      <label>বাচ্চার নাম</label>
+      <input id="babyName" placeholder="যেমন: আয়েশা">
+      <label>জন্মতারিখ</label>
+      <input id="babyDob" type="date">
+      <button class="btn btn-pink" id="saveProfileBtn">সংরক্ষণ করুন</button>
+    </div>
+    <div class="card">
+      <h2>💾 তথ্য</h2>
+      <p class="muted">সব তথ্য শুধুমাত্র আপনার আইফোনে সংরক্ষিত থাকে — কোথাও পাঠানো হয় না। ব্যাকআপ নিতে নিচের বোতাম চাপুন।</p>
+      <button class="btn btn-green" id="exportBtn">ব্যাকআপ ডাউনলোড করুন (JSON)</button>
+      <button class="btn btn-ghost" id="clearBtn">সব তথ্য মুছে ফেলুন</button>
+    </div>
+    <div class="card">
+      <h2>ℹ️ গুরুত্বপূর্ণ</h2>
+      <p class="muted">এই অ্যাপটি শুধুমাত্র রেকর্ড রাখার জন্য। এটি চিকিৎসা পরামর্শ নয়। জ্বর, অস্বাভাবিক লক্ষণ বা কোনো সন্দেহ হলে অবশ্যই শিশু বিশেষজ্ঞের সাথে যোগাযোগ করুন।</p>
+      <p class="muted" style="margin-top:8px">অফলাইনে চলে • GitHub Pages-এ হোস্ট করা • সংস্করণ ১.০</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom nav -->
+<nav>
+  <button data-tab="today" class="on"><span class="e">🏠</span>আজকে</button>
+  <button data-tab="log"><span class="e">📋</span>লগ</button>
+  <button data-tab="growth"><span class="e">📈</span>বৃদ্ধি</button>
+  <button data-tab="vaccine"><span class="e">💉</span>টিকা</button>
+  <button data-tab="settings"><span class="e">⚙️</span>সেটিংস</button>
+</nav>
+
+<!-- Sheet -->
+<div id="sheetBack" class="sheet-back hidden">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const LS_KEY = "babyTrackerV1";
+const SLEEP_KEY = "babySleepStart";
+let db = load() || { profile: null, entries: [], vaccines: {} };
+
+function load(){ try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && typeof d === "object" ? d : null; } catch(e){ return null; } }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtTime(iso){ const d = new Date(iso); let h = d.getHours(), m = String(d.getMinutes()).padStart(2,"0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m + " " + ap; }
+function fmtDate(iso){ const d = new Date(iso); return d.getDate() + "/" + (d.getMonth()+1) + "/" + d.getFullYear(); }
+function isToday(iso){ const d = new Date(iso), n = new Date(); return d.getDate()===n.getDate() && d.getMonth()===n.getMonth() && d.getFullYear()===n.getFullYear(); }
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 2200); }
+
+function ageText(){
+  if(!db.profile || !db.profile.dob) return "";
+  const b = new Date(db.profile.dob), n = new Date();
+  let months = (n.getFullYear()-b.getFullYear())*12 + (n.getMonth()-b.getMonth());
+  let days = n.getDate() - b.getDate();
+  if(days < 0){ months--; const prev = new Date(n.getFullYear(), n.getMonth(), 0); days += prev.getDate(); }
+  if(months < 1) return days + " দিন বয়স";
+  if(months < 24) return months + " মাস " + days + " দিন বয়স";
+  const y = Math.floor(months/12);
+  return y + " বছর " + (months%12) + " মাস বয়স";
+}
+
+const TYPE_META = {
+  feed:    { e:"🍼", label:"খাওয়ানো" },
+  diaper:  { e:"🧷", label:"ডায়াপার" },
+  sleep:   { e:"😴", label:"ঘুম" },
+  temp:    { e:"🌡️", label:"তাপমাত্রা" },
+  weight:  { e:"⚖️", label:"ওজন" },
+  height:  { e:"📏", label:"উচ্চতা" },
+  medicine:{ e:"💊", label:"ওষুধ" },
+  note:    { e:"📝", label:"নোট" }
+};
+
+function entryText(en){
+  const d = en.data || {};
+  switch(en.type){
+    case "feed": {
+      if(d.kind === "formula") return "ফর্মুলা দুধ — " + (d.ml||"") + " ml";
+      if(d.kind === "breast-left") return "বুকের দুধ — বাম দিক";
+      if(d.kind === "breast-right") return "বুকের দুধ — ডান দিক";
+      return "বুকের দুধ";
+    }
+    case "diaper":
+      return d.kind === "wet" ? "ভেজা ডায়াপার" : d.kind === "dirty" ? "মল (পটি)" : "ভেজা + মল";
+    case "sleep": {
+      const h = Math.floor(d.minutes/60), m = d.minutes%60;
+      return "ঘুমিয়েছে " + (h ? h + " ঘণ্টা " : "") + m + " মিনিট";
+    }
+    case "temp": return d.value + "°C" + (parseFloat(d.value) >= 38 ? " — জ্বর!" : "");
+    case "weight": return d.kg + " কেজি";
+    case "height": return d.cm + " সেমি";
+    case "medicine": return (d.name||"ওষুধ") + (d.dose ? " — " + d.dose : "");
+    case "note": return d.text || "";
+    default: return "";
+  }
+}
+
+function addEntry(type, data, timeISO){
+  db.entries.push({ id: uid(), type, time: timeISO || nowISO(), data });
+  save(); renderAll();
+}
+
+/* ---------- rendering ---------- */
+function renderAll(){
+  const name = db.profile && db.profile.name ? db.profile.name : "আপনার বাচ্চা";
+  document.getElementById("babyLine").textContent = db.profile ? "👶 " + name + " • " + ageText() : "শিশুর স্বাস্থ্য, এক জায়গায়";
+  document.getElementById("setupBanner").classList.toggle("hidden", !!db.profile);
+  document.getElementById("todayDate").textContent = "• " + fmtDate(nowISO());
+
+  const today = db.entries.filter(e => isToday(e.time));
+  document.getElementById("statFeed").textContent = today.filter(e=>e.type==="feed").length;
+  document.getElementById("statDiaper").textContent = today.filter(e=>e.type==="diaper").length;
+  const sleepMin = today.filter(e=>e.type==="sleep").reduce((s,e)=>s+(e.data.minutes||0),0);
+  document.getElementById("statSleep").textContent = sleepMin ? (Math.round(sleepMin/60*10)/10) + "h" : "0h";
+  const temps = today.filter(e=>e.type==="temp");
+  document.getElementById("statTemp").textContent = temps.length ? temps[temps.length-1].data.value + "°C" : "—";
+  const feeds = today.filter(e=>e.type==="feed");
+  document.getElementById("lastFeedLine").textContent = feeds.length
+    ? "শেষ খাওয়ানো: " + fmtTime(feeds[feeds.length-1].time) + " — " + entryText(feeds[feeds.length-1])
+    : "এখনো আজ খাওয়ানোর রেকর্ড নেই।";
+
+  renderList(document.getElementById("todayList"), today, "আজ এখনো কোনো লগ নেই — উপরের বোতাম দিয়ে শুরু করুন।");
+  const f = document.getElementById("logFilter").value;
+  const all = [...db.entries].sort((a,b)=> new Date(b.time)-new Date(a.time)).filter(e=>!f || e.type===f);
+  renderList(document.getElementById("allList"), all, "কোনো লগ নেই।");
+  renderGrowth();
+  renderVaccines();
+}
+
+function renderList(el, list, emptyMsg){
+  const sorted = [...list].sort((a,b)=> new Date(b.time)-new Date(a.time));
+  if(!sorted.length){ el.innerHTML = '<div class="empty">' + emptyMsg + '</div>'; return; }
+  el.innerHTML = sorted.map(en => {
+    const m = TYPE_META[en.type] || {e:"•", label:""};
+    const fever = en.type==="temp" && parseFloat(en.data.value) >= 38 ? '<span class="badge">জ্বর</span>' : "";
+    return '<div class="entry"><div class="e">' + m.e + '</div><div class="body"><div class="title">' + m.label + fever + '</div><div class="sub">' + escapeHtml(entryText(en)) + '</div></div><div><div class="time">' + fmtTime(en.time) + '<br>' + fmtDate(en.time) + '</div><button class="del" data-del="' + en.id + '" title="মুছুন">✕</button></div></div>';
+  }).join("");
+}
+function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderGrowth(){
+  const w = db.entries.filter(e=>e.type==="weight").sort((a,b)=> new Date(a.time)-new Date(b.time));
+  const h = db.entries.filter(e=>e.type==="height").sort((a,b)=> new Date(a.time)-new Date(b.time));
+  document.getElementById("growthLatest").textContent =
+    (w.length ? "সর্বশেষ ওজন: " + w[w.length-1].data.kg + " কেজি (" + fmtDate(w[w.length-1].time) + ")" : "এখনো ওজনের রেকর্ড নেই") +
+    (h.length ? " • সর্বশেষ উচ্চতা: " + h[h.length-1].data.cm + " সেমি (" + fmtDate(h[h.length-1].time) + ")" : "");
+  document.getElementById("growthList").innerHTML = w.length
+    ? [...w].reverse().map(e=>'<div class="entry"><div class="e">⚖️</div><div class="body"><div class="title">' + e.data.kg + ' কেজি</div></div><div class="time">' + fmtDate(e.time) + '</div></div>').join("")
+    : "";
+  drawChart(w);
+}
+function drawChart(w){
+  const c = document.getElementById("growthChart"), ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  if(w.length < 2){ ctx.fillStyle="#8a817c"; ctx.font="28px sans-serif"; ctx.textAlign="center"; ctx.fillText("চার্ট দেখতে অন্তত ২টি ওজনের রেকর্ড দিন", c.width/2, c.height/2); return; }
+  const vals = w.map(e=>parseFloat(e.data.kg));
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const padL=70, padR=20, padT=20, padB=40, W=c.width, H=c.height;
+  const x = i => padL + (W-padL-padR) * (w.length===1?0.5:i/(w.length-1));
+  const y = v => padT + (H-padT-padB) * (1 - (v-min)/((max-min)||1));
+  ctx.strokeStyle="#eee"; ctx.beginPath();
+  for(let g=0; g<=4; g++){ const yy = padT + (H-padT-padB)*g/4; ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); }
+  ctx.stroke();
+  ctx.fillStyle="#8a817c"; ctx.font="22px sans-serif"; ctx.textAlign="right";
+  for(let g=0; g<=4; g++){ const v = max - (max-min)*g/4; ctx.fillText(v.toFixed(1)+" kg", padL-8, padT + (H-padT-padB)*g/4 + 8); }
+  ctx.strokeStyle="#e75480"; ctx.lineWidth=4; ctx.beginPath();
+  w.forEach((e,i)=>{ i===0 ? ctx.moveTo(x(i),y(vals[i])) : ctx.lineTo(x(i),y(vals[i])); });
+  ctx.stroke();
+  ctx.fillStyle="#e75480";
+  w.forEach((e,i)=>{ ctx.beginPath(); ctx.arc(x(i),y(vals[i]),7,0,Math.PI*2); ctx.fill(); });
+  ctx.fillStyle="#8a817c"; ctx.font="20px sans-serif"; ctx.textAlign="center";
+  w.forEach((e,i)=>{ ctx.fillText(fmtDate(e.time), x(i), H-10); });
+}
+
+/* ---------- vaccines ---------- */
+const VACCINES = [
+  { id:"bcg", name:"BCG (যক্ষ্মা)", when:"জন্মের সময়" },
+  { id:"hepB", name:"হেপাটাইটিস B", when:"জন্মের সময়" },
+  { id:"dpt1", name:"DPT / পেন্টাভ্যালেন্ট — ১ম ডোজ", when:"৬ সপ্তাহ" },
+  { id:"polio1", name:"পোলিও — ১ম ডোজ", when:"৬ সপ্তাহ" },
+  { id:"rota1", name:"রোটাভাইরাস — ১ম ডোজ", when:"৬ সপ্তাহ" },
+  { id:"dpt2", name:"DPT / পেন্টাভ্যালেন্ট — ২য় ডোজ", when:"১০ সপ্তাহ" },
+  { id:"dpt3", name:"DPT / পেন্টাভ্যালেন্ট — ৩য় ডোজ", when:"১৪ সপ্তাহ" },
+  { id:"mmr", name:"MMR (হাম, মাম্পস, রুবেলা)", when:"৯–১২ মাস" },
+  { id:"pcv", name:"নিউমোকক্কাল (PCV)", when:"৬ সপ্তাহ থেকে" }
+];
+let customVacs = [];
+function allVacs(){ return VACCINES.concat(customVacs); }
+function renderVaccines(){
+  const el = document.getElementById("vaccineList");
+  el.innerHTML = allVacs().map(v => {
+    const st = db.vaccines[v.id] || {};
+    return '<div class="vac' + (st.done ? " done" : "") + '"><input type="checkbox" data-vac="' + v.id + '" ' + (st.done ? "checked" : "") + '><div class="vbody"><div class="vname">' + escapeHtml(v.name) + '</div><div class="vwhen">সাধারণ সময়: ' + escapeHtml(v.when||"—") + '</div>' + (st.done ? '<input type="date" data-vacdate="' + v.id + '" value="' + (st.date||"") + '">' : "") + '</div></div>';
+  }).join("");
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    ["today","log","growth","vaccine","settings"].forEach(t => {
+      document.getElementById("tab-"+t).classList.toggle("hidden", t !== b.dataset.tab);
+    });
+    window.scrollTo({top:0});
+  });
+});
+
+/* ---------- sheet ---------- */
+const sheetBack = document.getElementById("sheetBack"), sheet = document.getElementById("sheet");
+function openSheet(html){ sheet.innerHTML = html; sheetBack.classList.remove("hidden"); }
+function closeSheet(){ sheetBack.classList.add("hidden"); }
+sheetBack.addEventListener("click", e => { if(e.target === sheetBack) closeSheet(); });
+function sheetHead(title){ return '<button class="close" onclick="document.getElementById(\'sheetBack\').classList.add(\'hidden\')">✕</button><h2>' + title + '</h2>'; }
+function timeInputHTML(id){ const d = new Date(); const v = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); return '<label>সময়</label><input type="datetime-local" id="'+id+'" value="'+v+'">'; }
+function timeVal(id){ const v = document.getElementById(id).value; return v ? new Date(v).toISOString() : nowISO(); }
+
+let feedKind = "breast-left";
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.open)));
+
+function openForm(kind){
+  if(kind === "feed"){
+    openSheet(sheetHead("🍼 খাওয়ানো") + '<label>ধরন</label><div class="seg" id="feedSeg">'
+      + '<button data-k="breast-left" class="on">বুকের দুধ — বাম</button><button data-k="breast-right">বুকের দুধ — ডান</button><button data-k="formula">ফর্মুলা</button></div>'
+      + '<div id="mlWrap" class="hidden"><label>পরিমাণ (ml)</label><input id="feedMl" type="number" min="0" placeholder="যেমন: 120"></div>'
+      + timeInputHTML("feedTime")
+      + '<button class="btn btn-pink" id="feedSave">সংরক্ষণ করুন</button>');
+    document.querySelectorAll("#feedSeg button").forEach(x => x.addEventListener("click", () => {
+      document.querySelectorAll("#feedSeg button").forEach(y=>y.classList.remove("on")); x.classList.add("on");
+      feedKind = x.dataset.k;
+      document.getElementById("mlWrap").classList.toggle("hidden", feedKind !== "formula");
+    }));
+    document.getElementById("feedSave").addEventListener("click", () => {
+      const data = { kind: feedKind };
+      if(feedKind === "formula") data.ml = document.getElementById("feedMl").value || "";
+      addEntry("feed", data, timeVal("feedTime")); closeSheet(); toast("✅ খাওয়ানো সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "diaper"){
+    openSheet(sheetHead("🧷 ডায়াপার") + '<label>কী হয়েছে?</label><div class="seg" id="diaperSeg">'
+      + '<button data-k="wet" class="on">💧 ভেজা</button><button data-k="dirty">💩 মল</button><button data-k="both">💧+💩 দুটোই</button></div>'
+      + timeInputHTML("diaperTime")
+      + '<button class="btn btn-pink" id="diaperSave">সংরক্ষণ করুন</button>');
+    let k = "wet";
+    document.querySelectorAll("#diaperSeg button").forEach(x => x.addEventListener("click", () => {
+      document.querySelectorAll("#diaperSeg button").forEach(y=>y.classList.remove("on")); x.classList.add("on"); k = x.dataset.k;
+    }));
+    document.getElementById("diaperSave").addEventListener("click", () => {
+      addEntry("diaper", { kind: k }, timeVal("diaperTime")); closeSheet(); toast("✅ ডায়াপার সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "sleep"){
+    const started = localStorage.getItem(SLEEP_KEY);
+    if(started){
+      const mins = Math.max(1, Math.round((Date.now() - parseInt(started,10)) / 60000));
+      openSheet(sheetHead("😴 ঘুম") + '<p>ঘুম শুরু হয়েছে <b>' + fmtTime(new Date(parseInt(started,10)).toISOString()) + '</b> — এখন পর্যন্ত প্রায় <b>' + mins + ' মিনিট</b>।</p>'
+        + '<button class="btn btn-green" id="sleepStop">ঘুম শেষ — সংরক্ষণ করুন</button>'
+        + '<button class="btn btn-ghost" id="sleepCancel">বাতিল করুন (টাইমার মুছুন)</button>');
+      document.getElementById("sleepStop").addEventListener("click", () => {
+        addEntry("sleep", { minutes: mins }); localStorage.removeItem(SLEEP_KEY); closeSheet(); toast("✅ ঘুম সংরক্ষিত হয়েছে");
+      });
+      document.getElementById("sleepCancel").addEventListener("click", () => {
+        localStorage.removeItem(SLEEP_KEY); closeSheet(); toast("টাইমার বাতিল করা হয়েছে");
+      });
+    } else {
+      openSheet(sheetHead("😴 ঘুম") + '<p class="muted">ঘুম শুরু করলে টাইমার চলবে। ঘুম থেকে উঠলে "ঘুম শেষ" চাপুন — সময় হিসাব করে সংরক্ষণ হবে।</p>'
+        + '<button class="btn btn-green" id="sleepStart">▶️ ঘুম শুরু করুন</button>'
+        + '<label>অথবা হাতে লিখুন</label><div class="row"><input id="sleepMin" type="number" min="1" placeholder="মিনিট (যেমন: 90)"></div>'
+        + timeInputHTML("sleepTime")
+        + '<button class="btn btn-pink" id="sleepManual">হাতে লেখা ঘুম সংরক্ষণ করুন</button>');
+      document.getElementById("sleepStart").addEventListener("click", () => {
+        localStorage.setItem(SLEEP_KEY, String(Date.now())); closeSheet(); toast("⏱️ ঘুমের টাইমার শুরু হয়েছে");
+      });
+      document.getElementById("sleepManual").addEventListener("click", () => {
+        const m = parseInt(document.getElementById("sleepMin").value, 10);
+        if(!m){ toast("মিনিট লিখুন"); return; }
+        addEntry("sleep", { minutes: m }, timeVal("sleepTime")); closeSheet(); toast("✅ ঘুম সংরক্ষিত হয়েছে");
+      });
+    }
+  }
+  if(kind === "temp"){
+    openSheet(sheetHead("🌡️ তাপমাত্রা") + '<label>তাপমাত্রা (°C)</label><input id="tempVal" type="number" step="0.1" min="34" max="42" placeholder="যেমন: 37.2">'
+      + '<p class="muted">৩৮°C বা তার বেশি হলে জ্বর হিসেবে চিহ্নিত হবে।</p>'
+      + timeInputHTML("tempTime")
+      + '<button class="btn btn-pink" id="tempSave">সংরক্ষণ করুন</button>');
+    document.getElementById("tempSave").addEventListener("click", () => {
+      const v = document.getElementById("tempVal").value;
+      if(!v){ toast("তাপমাত্রা লিখুন"); return; }
+      addEntry("temp", { value: v }, timeVal("tempTime")); closeSheet();
+      toast(parseFloat(v) >= 38 ? "⚠️ জ্বর! শিশু বিশেষজ্ঞের সাথে যোগাযোগ করুন" : "✅ তাপমাত্রা সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "growth"){
+    openSheet(sheetHead("⚖️ ওজন / উচ্চতা") + '<div class="row"><div><label>ওজন (কেজি)</label><input id="wKg" type="number" step="0.01" min="0" placeholder="যেমন: 5.4"></div><div><label>উচ্চতা (সেমি)</label><input id="hCm" type="number" step="0.1" min="0" placeholder="যেমন: 62"></div></div>'
+      + timeInputHTML("growthTime")
+      + '<button class="btn btn-pink" id="growthSave">সংরক্ষণ করুন</button>');
+    document.getElementById("growthSave").addEventListener("click", () => {
+      const kg = document.getElementById("wKg").value, cm = document.getElementById("hCm").value;
+      if(!kg && !cm){ toast("ওজন বা উচ্চতা লিখুন"); return; }
+      const t = timeVal("growthTime");
+      if(kg) addEntry("weight", { kg }, t);
+      if(cm) addEntry("height", { cm }, t);
+      closeSheet(); toast("✅ সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "medicine"){
+    openSheet(sheetHead("💊 ওষুধ") + '<label>ওষুধের নাম</label><input id="medName" placeholder="যেমন: প্যারাসিটামল">'
+      + '<label>ডোজ</label><input id="medDose" placeholder="যেমন: 2.5 ml">'
+      + timeInputHTML("medTime")
+      + '<button class="btn btn-pink" id="medSave">সংরক্ষণ করুন</button>');
+    document.getElementById("medSave").addEventListener("click", () => {
+      const n = document.getElementById("medName").value.trim();
+      if(!n){ toast("ওষুধের নাম লিখুন"); return; }
+      addEntry("medicine", { name: n, dose: document.getElementById("medDose").value.trim() }, timeVal("medTime"));
+      closeSheet(); toast("✅ ওষুধ সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "note"){
+    openSheet(sheetHead("📝 নোট") + '<label>নোট লিখুন</label><textarea id="noteText" rows="4" placeholder="যেমন: আজ প্রথমবার হাসলো 😊"></textarea>'
+      + timeInputHTML("noteTime")
+      + '<button class="btn btn-pink" id="noteSave">সংরক্ষণ করুন</button>');
+    document.getElementById("noteSave").addEventListener("click", () => {
+      const t = document.getElementById("noteText").value.trim();
+      if(!t){ toast("নোট লিখুন"); return; }
+      addEntry("note", { text: t }, timeVal("noteTime")); closeSheet(); toast("✅ নোট সংরক্ষিত হয়েছে");
+    });
+  }
+  if(kind === "vaccine"){
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+    document.querySelector('nav button[data-tab="vaccine"]').classList.add("on");
+    ["today","log","growth","vaccine","settings"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== "vaccine"));
+    window.scrollTo({top:0});
+  }
+}
+
+/* ---------- global clicks (delete, vaccines) ---------- */
+document.addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if(del){
+    if(confirm("এই লগটি মুছে ফেলবেন?")){
+      db.entries = db.entries.filter(x => x.id !== del.dataset.del);
+      save(); renderAll(); toast("মুছে ফেলা হয়েছে");
+    }
+    return;
+  }
+  const vac = e.target.closest("[data-vac]");
+  if(vac){
+    const id = vac.dataset.vac;
+    db.vaccines[id] = db.vaccines[id] || {};
+    db.vaccines[id].done = vac.checked;
+    if(!vac.checked) delete db.vaccines[id].date;
+    save(); renderVaccines(); toast(vac.checked ? "✅ টিকা সম্পন্ন" : "টিকা অসম্পন্ন করা হয়েছে");
+    return;
+  }
+  const vacd = e.target.closest("[data-vacdate]");
+  if(vacd){
+    vacd.addEventListener("change", () => {
+      const id = vacd.dataset.vacdate;
+      db.vaccines[id] = db.vaccines[id] || { done: true };
+      db.vaccines[id].date = vacd.value; save();
+    });
+  }
+});
+
+/* ---------- settings ---------- */
+document.getElementById("saveProfileBtn").addEventListener("click", () => {
+  const name = document.getElementById("babyName").value.trim();
+  const dob = document.getElementById("babyDob").value;
+  if(!name){ toast("বাচ্চার নাম লিখুন"); return; }
+  db.profile = { name, dob: dob || null };
+  save(); renderAll(); toast("✅ সংরক্ষিত হয়েছে");
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "baby-health-backup.json";
+  a.click();
+  toast("⬇️ ব্যাকআপ ডাউনলোড হচ্ছে");
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if(confirm("সব তথ্য স্থায়ীভাবে মুছে ফেলবেন? এই কাজটি ফেরানো যাবে না।")){
+    db = { profile: null, entries: [], vaccines: {} };
+    localStorage.removeItem(SLEEP_KEY);
+    save(); renderAll(); toast("সব তথ্য মুছে ফেলা হয়েছে");
+  }
+});
+document.getElementById("logFilter").addEventListener("change", renderAll);
+document.getElementById("addVacBtn").addEventListener("click", () => {
+  const n = document.getElementById("customVacName").value.trim();
+  if(!n){ toast("টিকার নাম লিখুন"); return; }
+  customVacs.push({ id: "custom-" + uid(), name: n, when: "নিজের মতো" });
+  document.getElementById("customVacName").value = "";
+  renderVaccines(); toast("✅ টিকা যোগ হয়েছে");
+});
+
+/* ---------- init ---------- */
+if(db.profile){
+  document.getElementById("babyName").value = db.profile.name || "";
+  document.getElementById("babyDob").value = db.profile.dob || "";
+}
+renderAll();
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
