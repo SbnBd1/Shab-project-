@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shab AI Job Hunter — চাকরি খুঁজুন</title>
+<meta name="description" content="Fontenay-sous-Bois এর ১০ কিমির মধ্যে হোটেল চাকরি খুঁজুন, আবেদন ট্র্যাক করুন, CV সংরক্ষণ করুন ও French cover letter তৈরি করুন।">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Job Hunter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f0fdfa;--card:#ffffff;--text:#0f2a2e;--muted:#5b7373;--accent:#0f766e;--accent2:#b45309;--border:#cfe8e2;--chip:#e0f2f1;--danger:#b91c1c}
+[data-theme="dark"]{--bg:#0b1b1c;--card:#122e30;--text:#e6f4f2;--muted:#9db8b4;--accent:#2dd4bf;--accent2:#fbbf24;--border:#23484a;--chip:#1c3f42;--danger:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px}
+header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.topbar{display:flex;gap:8px;justify-content:flex-end;padding:10px 12px 0}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+nav{display:flex;gap:6px;padding:12px 12px 0;flex-wrap:wrap}
+nav button{flex:1;min-width:70px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 4px;font-size:14px;cursor:pointer}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:12px;max-width:720px;margin:0 auto}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:17px}
+.card p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.5}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:var(--bg);color:var(--text)}
+textarea{min-height:150px;line-height:1.5}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;margin-top:10px;text-decoration:none}
+.btn.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:6px 10px;font-size:13px;margin-top:0}
+.joblink{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.joblink b{font-size:15px}
+.joblink span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-size:12px}
+.badge{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 8px;font-size:12px}
+select.status{width:auto;padding:4px 6px;font-size:13px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+footer{padding:16px;text-align:center;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">🔍 Shab AI Job Hunter</h1>
+  <p data-i18n="subtitle">Fontenay-sous-Bois এর ১০ কিমির মধ্যে হোটেল চাকরি — খুঁজুন, আবেদন করুন, ট্র্যাক করুন।</p>
+</header>
+<div class="topbar">
+  <button id="langBtn" onclick="toggleLang()">English</button>
+  <button id="themeBtn" onclick="toggleTheme()">🌙</button>
+</div>
+<nav>
+  <button class="active" onclick="showTab('search',this)" data-i18n="tabSearch">খুঁজুন</button>
+  <button onclick="showTab('apps',this)" data-i18n="tabApps">আবেদন</button>
+  <button onclick="showTab('cv',this)" data-i18n="tabCv">CV</button>
+  <button onclick="showTab('letter',this)" data-i18n="tabLetter">Cover Letter</button>
+</nav>
+<main>
+<!-- SEARCH -->
+<section id="search" class="active">
+  <div class="card">
+    <h2 data-i18n="searchTitle">চাকরি খুঁজুন — ১০ কিমির মধ্যে</h2>
+    <p data-i18n="searchHint">নিচে লিখুন কী চাকরি চান, তারপর যে সাইটে খুঁজতে চান সেটিতে চাপ দিন। সাইটটি আপনার ফোনের ব্রাউজারে খুলবে।</p>
+    <label data-i18n="kwLabel">পদের নাম</label>
+    <input id="kw" value="Réceptionniste" placeholder="Réceptionniste">
+    <label data-i18n="ctLabel">চুক্তির ধরন</label>
+    <select id="contract">
+      <option value="" data-i18n="ctAll">সব (CDI + CDD)</option>
+      <option value="CDI">CDI</option>
+      <option value="CDD">CDD</option>
+    </select>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <a class="btn" href="#" onclick="openSearch('hellowork');return false">Hellowork — 10 km</a>
+      <a class="btn" href="#" onclick="openSearch('francetravail');return false">France Travail</a>
+      <a class="btn" href="#" onclick="openSearch('indeed');return false">Indeed — 10 km</a>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="quickTitle">দ্রুত খোঁজ</h2>
+    <div id="quickLinks"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="alertTitle">প্রতিদিনের জব অ্যালার্ট</h2>
+    <p data-i18n="alertText">আপনার দৈনিক জব অ্যালার্ট পাতাটি এখানে খুলুন।</p>
+    <a class="btn secondary" href="https://sbnbd1.github.io/daily-job-alert/" target="_blank" rel="noopener">daily-job-alert খুলুন</a>
+  </div>
+</section>
+<!-- APPLICATIONS -->
+<section id="apps">
+  <div class="stats">
+    <div class="stat"><b id="statTotal">0</b><span data-i18n="statTotal">মোট আবেদন</span></div>
+    <div class="stat"><b id="statSent">0</b><span data-i18n="statSent">পাঠানো হয়েছে</span></div>
+    <div class="stat"><b id="statInt">0</b><span data-i18n="statInt">ইন্টারভিউ</span></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="addTitle">নতুন আবেদন যোগ করুন</h2>
+    <label data-i18n="fHotel">হোটেল / কোম্পানি</label>
+    <input id="fHotel" placeholder="Hôtel …">
+    <label data-i18n="fRole">পদ</label>
+    <input id="fRole" placeholder="Réceptionniste">
+    <label data-i18n="fType">চুক্তি</label>
+    <select id="fType"><option>CDI</option><option>CDD</option><option>Intérim</option></select>
+    <button class="btn" onclick="addApp()" data-i18n="addBtn">যোগ করুন</button>
+  </div>
+  <div class="card">
+    <h2 data-i18n="listTitle">আমার আবেদনগুলো</h2>
+    <p class="small" data-i18n="listHint">স্ট্যাটাস বদলাতে ড্রপডাউন ব্যবহার করুন। সব তথ্য শুধু আপনার ফোনেই থাকে।</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="thJob">চাকরি</th><th data-i18n="thDate">তারিখ</th><th data-i18n="thStatus">স্ট্যাটাস</th><th></th></tr></thead>
+      <tbody id="appRows"></tbody>
+    </table></div>
+  </div>
+</section>
+<!-- CV -->
+<section id="cv">
+  <div class="card">
+    <h2 data-i18n="cvTitle">আমার CV সংরক্ষণ করুন</h2>
+    <p data-i18n="cvText">আপনার CV PDF ফাইলটি এখানে আপলোড করুন। ফাইলটি শুধু আপনার ফোনেই থাকবে, কোথাও পাঠানো হবে না। তারপর যেকোনো সময় দেখতে বা ডাউনলোড করতে পারবেন।</p>
+    <input type="file" id="cvFile" accept=".pdf,.doc,.docx" style="margin-top:8px">
+    <div id="cvInfo" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="cvTipTitle">টিপস</h2>
+    <p data-i18n="cvTip">প্রতিটি আবেদনের আগে নিশ্চিত করুন CV-তে শুধু সত্য তথ্য আছে — Burger King, Bistro Burger, Franprix; CAP Accueil 2021; HACCP 2018; ইংরেজি intermediate।</p>
+  </div>
+</section>
+<!-- COVER LETTER -->
+<section id="letter">
+  <div class="card">
+    <h2 data-i18n="letterTitle">French Cover Letter তৈরি করুন</h2>
+    <label data-i18n="lHotel">হোটেলের নাম</label>
+    <input id="lHotel" placeholder="Hôtel …">
+    <label data-i18n="lRole">পদ</label>
+    <input id="lRole" value="Réceptionniste">
+    <label data-i18n="lRef">রেফারেন্স (যদি থাকে)</label>
+    <input id="lRef" placeholder="n° …">
+    <label data-i18n="lType">ধরন</label>
+    <select id="lType">
+      <option value="reception" data-i18n="ltRec">Réception</option>
+      <option value="roomservice" data-i18n="ltRs">Room Service</option>
+    </select>
+    <button class="btn" onclick="makeLetter()" data-i18n="genBtn">চিঠি তৈরি করুন</button>
+    <label data-i18n="lOut">আপনার চিঠি — কপি করে ব্যবহার করুন</label>
+    <textarea id="lOut" readonly></textarea>
+    <button class="btn secondary" onclick="copyLetter()" data-i18n="copyBtn">কপি করুন</button>
+  </div>
+</section>
+</main>
+<footer>
+  <p data-i18n="foot">সম্পূর্ণ বিনামূল্যে — কোনো সাবস্ক্রিপশন নেই। আপনার তথ্য শুধু আপনার ফোনেই থাকে।</p>
+  <p class="small">Fontenay-sous-Bois • 10 km • CDI / CDD</p>
+</footer>
+<script>
+const I18N = {
+bn: {title:"🔍 Shab AI Job Hunter",subtitle:"Fontenay-sous-Bois এর ১০ কিমির মধ্যে হোটেল চাকরি — খুঁজুন, আবেদন করুন, ট্র্যাক করুন।",tabSearch:"খুঁজুন",tabApps:"আবেদন",tabCv:"CV",tabLetter:"Cover Letter",searchTitle:"চাকরি খুঁজুন — ১০ কিমির মধ্যে",searchHint:"নিচে লিখুন কী চাকরি চান, তারপর যে সাইটে খুঁজতে চান সেটিতে চাপ দিন। সাইটটি আপনার ফোনের ব্রাউজারে খুলবে।",kwLabel:"পদের নাম",ctLabel:"চুক্তির ধরন",ctAll:"সব (CDI + CDD)",quickTitle:"দ্রুত খোঁজ",alertTitle:"প্রতিদিনের জব অ্যালার্ট",alertText:"আপনার দৈনিক জব অ্যালার্ট পাতাটি এখানে খুলুন।",addTitle:"নতুন আবেদন যোগ করুন",fHotel:"হোটেল / কোম্পানি",fRole:"পদ",fType:"চুক্তি",addBtn:"যোগ করুন",listTitle:"আমার আবেদনগুলো",listHint:"স্ট্যাটাস বদলাতে ড্রপডাউন ব্যবহার করুন। সব তথ্য শুধু আপনার ফোনেই থাকে।",thJob:"চাকরি",thDate:"তারিখ",thStatus:"স্ট্যাটাস",statTotal:"মোট আবেদন",statSent:"পাঠানো হয়েছে",statInt:"ইন্টারভিউ",cvTitle:"আমার CV সংরক্ষণ করুন",cvText:"আপনার CV PDF ফাইলটি এখানে আপলোড করুন। ফাইলটি শুধু আপনার ফোনেই থাকবে, কোথাও পাঠানো হবে না। তারপর যেকোনো সময় দেখতে বা ডাউনলোড করতে পারবেন।",cvTipTitle:"টিপস",cvTip:"প্রতিটি আবেদনের আগে নিশ্চিত করুন CV-তে শুধু সত্য তথ্য আছে — Burger King, Bistro Burger, Franprix; CAP Accueil 2021; HACCP 2018; ইংরেজি intermediate।",letterTitle:"French Cover Letter তৈরি করুন",lHotel:"হোটেলের নাম",lRole:"পদ",lRef:"রেফারেন্স (যদি থাকে)",lType:"ধরন",ltRec:"Réception",ltRs:"Room Service",genBtn:"চিঠি তৈরি করুন",lOut:"আপনার চিঠি — কপি করে ব্যবহার করুন",copyBtn:"কপি করুন",foot:"সম্পূর্ণ বিনামূল্যে — কোনো সাবস্ক্রিপশন নেই। আপনার তথ্য শুধু আপনার ফোনেই থাকে।",saved:"সংরক্ষিত হয়েছে ✅",copied:"কপি হয়েছে ✅",noCv:"এখনো কোনো CV সংরক্ষিত নেই।",view:"দেখুন",dl:"ডাউনলোড",rm:"মুছুন",needHotel:"হোটেলের নাম লিখুন",needRole:"পদের নাম লিখুন",sent:"পাঠানো হয়েছে",review:"পর্যালোচনাধীন",interview:"ইন্টারভিউ",refused:"প্রত্যাখ্যাত",hired:"চাকরি হয়েছে"},
+en: {title:"🔍 Shab AI Job Hunter",subtitle:"Hotel jobs within 10 km of Fontenay-sous-Bois — search, apply, track.",tabSearch:"Search",tabApps:"Applications",tabCv:"CV",tabLetter:"Cover Letter",searchTitle:"Search jobs — within 10 km",searchHint:"Type the job you want, then tap the site to search on. It opens in your phone's browser.",kwLabel:"Job title",ctLabel:"Contract type",ctAll:"All (CDI + CDD)",quickTitle:"Quick search",alertTitle:"Daily job alert",alertText:"Open your daily job alert page here.",addTitle:"Add a new application",fHotel:"Hotel / company",fRole:"Role",fType:"Contract",addBtn:"Add",listTitle:"My applications",listHint:"Use the dropdown to change a status. Everything stays only on your phone.",thJob:"Job",thDate:"Date",thStatus:"Status",statTotal:"Total applications",statSent:"Sent",statInt:"Interview",cvTitle:"Save my CV",cvText:"Upload your CV PDF here. The file stays only on your phone, it is never sent anywhere. Then view or download it anytime.",cvTipTitle:"Tip",cvTip:"Before every application, check your CV has only true facts — Burger King, Bistro Burger, Franprix; CAP Accueil 2021; HACCP 2018; English intermediate.",letterTitle:"Create a French cover letter",lHotel:"Hotel name",lRole:"Role",lRef:"Reference (if any)",lType:"Type",ltRec:"Reception",ltRs:"Room Service",genBtn:"Create letter",lOut:"Your letter — copy and use it",copyBtn:"Copy",foot:"Completely free — no subscription. Your data stays only on your phone.",saved:"Saved ✅",copied:"Copied ✅",noCv:"No CV saved yet.",view:"View",dl:"Download",rm:"Delete",needHotel:"Please type the hotel name",needRole:"Please type the role",sent:"Sent",review:"Under review",interview:"Interview",refused:"Refused",hired:"Hired"}
+};
+let lang = localStorage.getItem('sjh-lang') || 'bn';
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k; }
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.getElementById('langBtn').textContent = lang === 'bn' ? 'English' : 'বাংলা';
+  document.documentElement.lang = lang;
+  renderApps(); renderQuick(); renderCvInfo();
+}
+function toggleLang(){ lang = lang === 'bn' ? 'en' : 'bn'; localStorage.setItem('sjh-lang', lang); applyLang(); }
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('sjh-theme', cur);
+  document.getElementById('themeBtn').textContent = cur === 'dark' ? '☀️' : '🌙';
+}
+function showTab(id, btn){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function openSearch(site){
+  const kw = document.getElementById('kw').value.trim() || 'Réceptionniste';
+  const ct = document.getElementById('contract').value;
+  const q = encodeURIComponent(kw);
+  let url = '';
+  if(site === 'hellowork'){
+    url = 'https://www.hellowork.com/fr-fr/emploi/recherche.html?k=' + q + '&l=Fontenay-sous-Bois+94120' + (ct ? '&c=' + ct : '');
+  } else if(site === 'francetravail'){
+    url = 'https://candidat.francetravail.fr/offres/recherche?motsCles=' + q + '&rayon=10&lieux=94120-FONTENAY-SOUS-BOIS' + (ct ? '&typeContrat=' + ct : '');
+  } else {
+    url = 'https://fr.indeed.com/emplois?q=' + q + '&l=Fontenay-sous-Bois+%2894120%29&radius=10' + (ct === 'CDI' ? '&jt=permanent' : ct === 'CDD' ? '&jt=contract' : '');
+  }
+  window.open(url, '_blank');
+}
+const QUICK = [
+  {kw:'Réceptionniste', label:{bn:'Réceptionniste', en:'Receptionist'}},
+  {kw:'Room Service', label:{bn:'Room Service', en:'Room Service'}},
+  {kw:'Serveur', label:{bn:'Serveur', en:'Waiter'}},
+  {kw:'Réceptionniste de nuit', label:{bn:'Night receptionist', en:'Night receptionist'}},
+  {kw:'Chef de rang', label:{bn:'Chef de rang', en:'Chef de rang'}}
+];
+function renderQuick(){
+  const box = document.getElementById('quickLinks');
+  box.innerHTML = '';
+  QUICK.forEach(item=>{
+    const div = document.createElement('div');
+    div.className = 'joblink';
+    div.innerHTML = '<div><b>' + item.label[lang] + '</b><span>Hellowork • France Travail • Indeed</span></div>';
+    const b = document.createElement('button');
+    b.className = 'btn secondary'; b.style.marginTop = '0'; b.textContent = '🔍';
+    b.onclick = ()=>{ document.getElementById('kw').value = item.kw; openSearch('hellowork'); };
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+const SEED = [
+["Novotel Paris Orly Rungis","Réceptionniste","CDI","2026-12-08"],["ibis Paris Bercy Village","Réceptionniste de nuit","CDI","2026-12-08"],["Ibis Styles Gare de l'Est","Réceptionniste","CDD","2026-12-08"],["ibis Gare Montparnasse","Réceptionniste Polyvalent","CDD","2026-12-08"],["ibis Styles Place d'Italie","Réceptionniste","CDI","2026-12-09"],["MEININGER Porte de Vincennes","Réceptionniste de nuit","CDI","2026-12-09"],["Ritz Paris","Order Taker - Room Service","CDI","2026-12-09"],["Restaurant Sphère Paris 8e","Manager","CDI","2026-12-09"],["Fouquet's Paris","Commis Room Service","CDI","2026-12-09"],["AC Hôtel Porte Maillot","Réceptionniste","CDI","2026-12-09"],["Le Bristol Paris","Commis Room Service","CDI","2026-12-09"],["Hôtel La Fantaisie Paris 9e","Réceptionniste","CDI","2026-12-09"],["Hilton Garden Inn La Villette","Serveur","CDI","2026-12-09"],["Hôtel Sax Paris 7e","Chef de Rang","CDI","2026-12-09"],["Pullman Tour Eiffel","Chef de rang night","CDI","2026-12-09"],["Pullman Montparnasse","Serveur Fi'lia","CDI","2026-12-09"],["Hôtel Alfred Sommier","Réceptionniste / Guest Relation","CDI","2026-12-09"],["Hôtel Dame des Arts","Réceptionniste de nuit","CDI","2026-12-09"],["Lavorel Kopster Versailles","Réceptionniste tournant","CDD","2026-12-09"],["Van der Valk CDG","Réceptionniste nuit","CDI","2026-12-09"],["Mercure Montparnasse Raspail","Réceptionniste tournant","CDI","2026-12-09"],["Lavorel Kopster Versailles","Serveur petit-déjeuner","CDI","2026-12-09"],["ibis La Villette","Réceptionniste de nuit","CDI","2026-12-09"],["B&B HOTELS Paris 17e","Réceptionniste","CDI","2026-12-09"],["PROvidence Vitry","Réceptionniste Tournant","Intérim","2026-12-09"],["Hôtel Mijo's Fontenay","Réceptionniste","CDI","2026-12-09"],["Provinces Opéra","Réceptionniste de nuit","CDI","2026-12-10"],["Le Méridien Paris","Réceptionniste","CDI","2026-12-10"],["Hôtel Pont Royal","Réceptionniste / Réservation","CDI","2026-12-10"],["L'Adrienne Vendôme","Réceptionniste","CDI","2026-12-10"],["Grand Cœur Latin","Serveur Petit-Déjeuner","CDI","2026-12-10"],["Brach Paris","Réceptionniste","CDI","2026-12-10"],["MyConnectt Paris","Réceptionniste","CDI","2026-12-10"],["Mercato Paris","Réceptionniste","CDI","2026-12-10"],["Mercato Paris 20e","Réceptionniste","CDI","2026-12-10"],["LIP Tertiaire Paris 8e","Réceptionniste de Nuit","CDI","2026-12-10"],["Cheval Blanc Paris","Réceptionniste Spa","CDI","2026-12-10"],["Utf France Paris 15e","Réceptionniste de Jour","CDI","2026-12-10"],["Home Plazza Paris 11e","Réceptionniste Jour","CDI","2026-12-10"]
+];
+const LS_KEY = 'sjh-apps-v1';
+function loadApps(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ return JSON.parse(raw); }
+  }catch(e){}
+  const seeded = SEED.map((s,i)=>({id:i+1, hotel:s[0], role:s[1], type:s[2], date:s[3], status:'sent'}));
+  localStorage.setItem(LS_KEY, JSON.stringify(seeded));
+  return seeded;
+}
+function saveApps(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+function renderApps(){
+  const list = loadApps();
+  const rows = document.getElementById('appRows');
+  rows.innerHTML = '';
+  let sent = 0, intr = 0;
+  list.slice().reverse().forEach(a=>{
+    if(a.status === 'sent' || a.status === 'review') sent++;
+    if(a.status === 'interview') intr++;
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    td1.innerHTML = '<b></b> <span class="badge"></span><br><span style="color:var(--muted);font-size:13px"></span>';
+    td1.querySelector('b').textContent = a.hotel;
+    td1.querySelector('.badge').textContent = a.type;
+    td1.querySelector('span').textContent = a.role;
+    const td2 = document.createElement('td'); td2.textContent = a.date;
+    const td3 = document.createElement('td');
+    const sel = document.createElement('select'); sel.className = 'status';
+    [['sent','sent'],['review','review'],['interview','interview'],['refused','refused'],['hired','hired']].forEach(([v,k])=>{
+      const o = document.createElement('option'); o.value = v; o.textContent = t(k); if(a.status === v) o.selected = true; sel.appendChild(o);
+    });
+    sel.onchange = ()=>{ const l = loadApps(); const it = l.find(x=>x.id === a.id); if(it){ it.status = sel.value; saveApps(l); renderApps(); } };
+    td3.appendChild(sel);
+    const td4 = document.createElement('td');
+    const del = document.createElement('button'); del.className = 'btn danger'; del.textContent = '✕';
+    del.onclick = ()=>{ saveApps(loadApps().filter(x=>x.id !== a.id)); renderApps(); };
+    td4.appendChild(del);
+    tr.append(td1, td2, td3, td4);
+    rows.appendChild(tr);
+  });
+  document.getElementById('statTotal').textContent = list.length;
+  document.getElementById('statSent').textContent = sent;
+  document.getElementById('statInt').textContent = intr;
+}
+function addApp(){
+  const hotel = document.getElementById('fHotel').value.trim();
+  const role = document.getElementById('fRole').value.trim();
+  if(!hotel){ alert(t('needHotel')); return; }
+  if(!role){ alert(t('needRole')); return; }
+  const list = loadApps();
+  const today = new Date().toISOString().slice(0,10);
+  list.push({id: Date.now(), hotel: hotel, role: role, type: document.getElementById('fType').value, date: today, status:'sent'});
+  saveApps(list);
+  document.getElementById('fHotel').value = ''; document.getElementById('fRole').value = '';
+  renderApps();
+  alert(t('saved'));
+}
+const CV_KEY = 'sjh-cv-v1';
+document.getElementById('cvFile').addEventListener('change', function(){
+  const f = this.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      localStorage.setItem(CV_KEY, JSON.stringify({name: f.name, size: f.size, data: reader.result}));
+      renderCvInfo();
+      alert(t('saved'));
+    }catch(e){ alert('CV too large for phone storage.'); }
+  };
+  reader.readAsDataURL(f);
+});
+function renderCvInfo(){
+  const box = document.getElementById('cvInfo');
+  if(!box) return;
+  let cv = null;
+  try{ cv = JSON.parse(localStorage.getItem(CV_KEY) || 'null'); }catch(e){}
+  if(!cv){ box.innerHTML = '<p class="small">' + t('noCv') + '</p>'; return; }
+  box.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<b></b> <span class="badge"></span>';
+  p.querySelector('b').textContent = cv.name;
+  p.querySelector('.badge').textContent = Math.round(cv.size/1024) + ' KB';
+  const view = document.createElement('a');
+  view.className = 'btn secondary'; view.style.marginRight = '6px'; view.textContent = t('view');
+  view.href = cv.data; view.target = '_blank';
+  const dl = document.createElement('a');
+  dl.className = 'btn secondary'; dl.style.marginRight = '6px'; dl.textContent = t('dl');
+  dl.href = cv.data; dl.download = cv.name;
+  const rm = document.createElement('button');
+  rm.className = 'btn danger'; rm.textContent = t('rm');
+  rm.onclick = ()=>{ localStorage.removeItem(CV_KEY); renderCvInfo(); };
+  box.append(p, view, dl, rm);
+}
+function makeLetter(){
+  const hotel = document.getElementById('lHotel').value.trim();
+  const role = document.getElementById('lRole').value.trim() || 'Réceptionniste';
+  const ref = document.getElementById('lRef').value.trim();
+  const type = document.getElementById('lType').value;
+  if(!hotel){ alert(t('needHotel')); return; }
+  const today = new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  let body;
+  if(type === 'roomservice'){
+    body = "Titulaire du CAP Accueil (2021) et formé aux règles HACCP (2018), je dispose de plus de neuf ans d'expérience en restauration et en relation client, dont environ cinq ans comme manager de restaurant à Fontenay-sous-Bois. Habitué au service en chambre, au petit-déjeuner et au mini-bar, ainsi qu'à l'accueil, à la caisse et à la coordination du service, je veille à un service fluide et soigné, même aux heures de pointe. Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou. Je serais heureux de mettre mon expérience au service de votre établissement.";
+  } else {
+    body = "Titulaire du CAP Accueil (2021) et formé aux règles HACCP (2018), je dispose de plus de neuf ans d'expérience en restauration et en relation client, dont environ cinq ans comme manager de restaurant à Fontenay-sous-Bois. Habitué à l'accueil, aux arrivées et aux départs, à la caisse et à la coordination du service, je forme les nouveaux collaborateurs et je veille à un service fluide, même aux heures de pointe. Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou. Je serais heureux de mettre mon expérience au service de votre établissement.";
+  }
+  const subj = 'Candidature — ' + role + ' — ' + hotel + (ref ? ' — Réf. ' + ref : '');
+  const letter = 'Shab UDDIN\n2 rue du Berceau\n94120 Fontenay-sous-Bois\n07 83 88 90 98\nshahabuddin786@yahoo.com\n\nFontenay-sous-Bois, le ' + today + '\n\nObjet : ' + subj + '\n\nMadame, Monsieur,\n\n' + body + '\n\nCordialement,\nShab UDDIN';
+  document.getElementById('lOut').value = letter;
+}
+function copyLetter(){
+  const ta = document.getElementById('lOut');
+  if(!ta.value){ return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(()=>alert(t('copied')));
+  } else {
+    ta.select(); document.execCommand('copy'); alert(t('copied'));
+  }
+}
+(function init(){
+  const savedTheme = localStorage.getItem('sjh-theme');
+  const theme = savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+  applyLang();
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
+</script>
+</body>
+</html>
