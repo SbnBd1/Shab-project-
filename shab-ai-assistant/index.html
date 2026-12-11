@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>শাব AI অ্যাসিস্ট্যান্ট — Shab AI Assistant</title>
+<meta name="description" content="আপনার নিজের AI অ্যাসিস্ট্যান্ট — সময়মতো ফোন করে ওষুধের কথা মনে করাবে, বয়স্কদের খোঁজ নেবে, রিমাইন্ডার দেবে আর রিপোর্ট পাঠাবে। (ডেমো সংস্করণ)">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shab AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --teal:#0f766e; --teal-soft:#e6f4f1; --teal-dark:#0b5e57;
+    --cream:#f6f8f7; --card:#ffffff; --ink:#222b29; --muted:#6f7d7a;
+    --line:#e2e8e6; --input-bg:#ffffff; --input-border:#cbd8d4;
+    --ghost-bg:#eef4f2; --hint-bg:#e8f5ee; --hint-border:#bfe3cf;
+    --warn-bg:#fff7e0; --warn-border:#f0d48a;
+    --shadow:0 2px 10px rgba(0,0,0,.05); --radius:18px;
+  }
+  [data-theme="dark"]{
+    --teal:#2dd4bf; --teal-soft:#123f3a; --teal-dark:#2dd4bf;
+    --cream:#141a19; --card:#1f2a28; --ink:#edf5f2; --muted:#9db3ad;
+    --line:#33423e; --input-bg:#273431; --input-border:#45564f;
+    --ghost-bg:#2a3a36; --hint-bg:#1d2f26; --hint-border:#2f5240;
+    --warn-bg:#332d14; --warn-border:#6b5d25;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;padding-bottom:32px}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;text-align:center;box-shadow:0 2px 12px rgba(15,118,110,.3)}
+  header h1{font-size:22px}
+  header .sub{font-size:14px;opacity:.95;margin-top:2px}
+  .header-btns{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+  .header-btns button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:18px;margin-bottom:10px}
+  .muted{color:var(--muted);font-size:14px}
+  .hint{background:var(--hint-bg);border:1px solid var(--hint-border);border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  .warn{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  textarea{width:100%;padding:12px;border:1.5px solid var(--input-border);border-radius:12px;font-size:16px;font-family:inherit;background:var(--input-bg);color:var(--ink);resize:vertical;min-height:80px}
+  textarea:focus{outline:none;border-color:var(--teal)}
+  select,input[type="text"],input[type="tel"],input[type="time"]{width:100%;padding:12px;border:1.5px solid var(--input-border);border-radius:12px;font-size:16px;font-family:inherit;background:var(--input-bg);color:var(--ink);margin-bottom:10px}
+  select:focus,input:focus{outline:none;border-color:var(--teal)}
+  label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-ghost{background:var(--ghost-bg);color:var(--ink)}
+  .btn-small{width:auto;display:inline-block;padding:8px 14px;font-size:14px;margin:4px 4px 0 0}
+  .btn:active{opacity:.85}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .badge{display:inline-block;background:var(--teal-soft);color:var(--teal-dark);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;margin:4px 4px 0 0}
+  .badge-warn{background:var(--warn-bg);color:var(--ink)}
+  .badge-done{background:var(--hint-bg);color:var(--teal-dark)}
+  .item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--ghost-bg)}
+  .item .title{font-weight:700;font-size:16px}
+  .item .meta{font-size:14px;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:12px 0;font-size:14px}
+  .callbox{text-align:center;padding:8px 0}
+  .avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .avatar.ringing{animation:ring 1.2s ease-in-out infinite}
+  @keyframes ring{0%,100%{transform:scale(1)}50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(20,184,166,.18)}}
+  .callstatus{font-size:17px;font-weight:700;margin:6px 0}
+  .script{font-size:16px;background:var(--ghost-bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;text-align:left}
+  .heard{font-size:15px;color:var(--muted);min-height:22px}
+  .tg{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+  .tg-head{background:#229ed9;color:#fff;padding:8px 12px;font-size:14px;font-weight:700}
+  .tg-body{padding:12px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .tg-time{text-align:right;font-size:12px;color:var(--muted);padding:0 12px 8px}
+  .steps{padding-left:20px;font-size:15px}
+  .steps li{margin-bottom:8px}
+  footer{padding:8px 0 4px;text-align:center;color:var(--muted);font-size:13px}
+  a{color:var(--teal)}
+  .callbtns{display:flex;gap:10px;margin-top:12px}
+  .callbtns .btn{flex:1;margin-top:0}
+  .btn-yes{background:#16a34a;color:#fff}
+  .btn-no{background:#dc2626;color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-btns">
+    <button id="langToggle" title="Language / ভাষা">EN</button>
+    <button id="themeToggle" title="Dark / Light">🌙</button>
+  </div>
+  <h1 data-i18n="appTitle">📞 শাব AI অ্যাসিস্ট্যান্ট</h1>
+  <div class="sub" data-i18n="subtitle">নিজে ফোন করে খোঁজ নেবে, মনে করাবে, রিপোর্ট দেবে</div>
+</header>
+
+<div class="wrap">
+
+  <div class="warn" data-i18n-html="demoWarn">⚠️ <b>ডেমো সংস্করণ — এটা আসল ফোন কল নয়।</b> এই অ্যাপে কলটা আপনার ফোনেই কণ্ঠে হয় (সিমুলেটেড)। আসল ফোন কল করতে Vapi + Twilio লাগে — <a href="guide.html">আসল সিস্টেমের গাইড দেখুন →</a></div>
+
+  <div class="card" id="dueCard" style="display:none">
+    <h2 data-i18n="dueTitle">⏰ এখন কল করার সময়</h2>
+    <div id="dueList"></div>
+  </div>
+
+  <div class="card" id="callCard" style="display:none">
+    <div class="callbox">
+      <div class="avatar ringing" id="callAvatar">📞</div>
+      <div class="callstatus" id="callStatus">কল হচ্ছে…</div>
+      <div class="muted" id="callWho"></div>
+      <div class="script" id="callScript"></div>
+      <div class="heard" id="callHeard"></div>
+      <div class="callbtns" id="answerBtns" style="display:none">
+        <button class="btn btn-yes" id="yesBtn" data-i18n="yesBtn">✅ হ্যাঁ</button>
+        <button class="btn btn-no" id="noBtn" data-i18n="noBtn">❌ না</button>
+      </div>
+      <button class="btn btn-ghost" id="noAnswerBtn" style="display:none" data-i18n="noAnswerBtn">📵 উত্তর পাইনি / ধরেনি</button>
+      <button class="btn btn-ghost" id="endCallBtn" data-i18n="endCallBtn">কল শেষ করুন</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="todayTitle">📋 আজকের কলগুলো</h2>
+    <div id="todayList"></div>
+    <div id="followUpList"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="reportTitle">✈️ রিপোর্ট (Telegram-এর মতো)</h2>
+    <div id="reportList"><div class="empty" data-i18n="reportEmpty">এখনো কোনো কল হয়নি — একটা কল করলেই এখানে রিপোর্ট আসবে।</div></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="contactsTitle">👥 মানুষজন</h2>
+    <div id="contactList"></div>
+    <label for="cName" data-i18n="cNameLabel">নাম</label>
+    <input type="text" id="cName" data-i18n-ph="cNamePh" placeholder="যেমন: আম্মু">
+    <label for="cPhone" data-i18n="cPhoneLabel">ফোন নম্বর (আসল কলের জন্য লাগবে)</label>
+    <input type="tel" id="cPhone" placeholder="+880 1XXX-XXXXXX">
+    <label for="cRelation" data-i18n="cRelationLabel">সম্পর্ক</label>
+    <select id="cRelation">
+      <option value="মা" data-i18n="relMother">মা</option>
+      <option value="বাবা" data-i18n="relFather">বাবা</option>
+      <option value="স্ত্রী" data-i18n="relWife">স্ত্রী</option>
+      <option value="কর্মচারী" data-i18n="relEmployee">কর্মচারী</option>
+      <option value="ক্লায়েন্ট" data-i18n="relClient">ক্লায়েন্ট</option>
+      <option value="অন্য" data-i18n="relOther">অন্য</option>
+    </select>
+    <button class="btn btn-teal" id="addContactBtn" data-i18n="addContactBtn">➕ মানুষ যোগ করুন</button>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="tasksTitle">🗓️ কলের কাজ (সময়সূচি)</h2>
+    <div id="taskList"></div>
+    <label for="tContact" data-i18n="tContactLabel">কাকে কল করবে?</label>
+    <select id="tContact"></select>
+    <label for="tPurpose" data-i18n="tPurposeLabel">কীসের জন্য?</label>
+    <select id="tPurpose">
+      <option value="medicine" data-i18n="purMedicine">💊 ওষুধের সময়</option>
+      <option value="elderly" data-i18n="purElderly">👵 বয়স্কদের খোঁজ</option>
+      <option value="employee" data-i18n="purEmployee">💼 কর্মচারীর রিমাইন্ডার</option>
+      <option value="meeting" data-i18n="purMeeting">📅 মিটিংয়ের রিমাইন্ডার</option>
+      <option value="custom" data-i18n="purCustom">✏️ অন্য কিছু</option>
+    </select>
+    <label for="tTime" data-i18n="tTimeLabel">সময়</label>
+    <input type="time" id="tTime" value="10:00">
+    <label for="tScript" data-i18n="tScriptLabel">কী বলবে? (নিজের মতো লিখতে পারেন)</label>
+    <textarea id="tScript"></textarea>
+    <div class="row">
+      <button class="btn btn-ghost" id="defaultScriptBtn" data-i18n="defaultScriptBtn">📝 ডিফল্ট লেখা বসান</button>
+      <button class="btn btn-teal" id="addTaskBtn" data-i18n="addTaskBtn">➕ কাজ যোগ করুন</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="voiceTitle">🔊 কণ্ঠ পরীক্ষা</h2>
+    <p class="muted" data-i18n="voiceNote">কল করার আগে কণ্ঠটা পরীক্ষা করে নিন। বাংলা কণ্ঠ আপনার ফোনে না থাকলে ইংরেজি কণ্ঠে বলবে। কথা শোনার জন্য মাইকের অনুমতি লাগে আর ইন্টারনেট লাগে।</p>
+    <button class="btn btn-ghost" id="voiceTestBtn" data-i18n="voiceTestBtn">🔊 কণ্ঠ শুনুন — "আসসালামু আলাইকুম"</button>
+    <div class="muted" id="voiceStatus" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="howTitle">⚙️ এটা কীভাবে কাজ করে?</h2>
+    <ol class="steps">
+      <li data-i18n="how1">আপনি মানুষ আর সময় যোগ করেন — যেমন আম্মুর ওষুধ সকাল ১০টায়।</li>
+      <li data-i18n="how2">সময় হলে অ্যাসিস্ট্যান্ট কণ্ঠে জিজ্ঞেস করে — "ওষুধ খেয়েছেন কি?"</li>
+      <li data-i18n="how3">"না" বললে ১০ মিনিট পর আবার ফোন করে। "হ্যাঁ" বললে কাজ শেষ।</li>
+      <li data-i18n="how4">প্রতিটা কলের পর আপনাকে Telegram-এর মতো রিপোর্ট পাঠায়।</li>
+    </ol>
+    <p class="muted" style="margin-top:10px" data-i18n-html="howReal">আসল ফোন কল চান? <a href="guide.html">Vapi + Twilio + n8n + Telegram দিয়ে আসল সিস্টেম বানানোর গাইড →</a></p>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="logTitle">🕘 কলের ইতিহাস</h2>
+    <div id="logList"><div class="empty" data-i18n="logEmpty">এখনো কোনো কল হয়নি।</div></div>
+  </div>
+
+  <footer data-i18n="footer">Shab UDDIN-এর জন্য বানানো • আপনার তথ্য শুধু আপনার ফোনেই থাকে • ডেমো — আসল ফোন কল নয়</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- profile ---------- */
+const PROFILE = { name: "Shab UDDIN" };
+
+/* ---------- default scripts (video wording) ---------- */
+const DEFAULT_SCRIPTS = {
+  medicine: "আসসালামু আলাইকুম {name}, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। ওষুধ খাওয়ার সময় হয়েছে, খেয়েছেন কি?",
+  elderly: "আসসালামু আলাইকুম {name}, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। আপনি কেমন আছেন? সব ঠিক আছে তো?",
+  employee: "আসসালামু আলাইকুম {name}, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। আজকের কাজের কথা মনে করিয়ে দিচ্ছি — কাজটা কি শেষ হয়েছে?",
+  meeting: "আসসালামু আলাইকুম {name}, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। আপনার মিটিংয়ের সময় হয়ে গেছে, মনে আছে তো?",
+  custom: "আসসালামু আলাইকুম {name}, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট।"
+};
+const FOLLOWUP_LINES = {
+  medicine: "তাহলে খেয়ে নিন। আমি ১০ মিনিট পর আবার ফোন করছি।",
+  elderly: "ঠিক আছে, আমি ১০ মিনিট পর আবার ফোন করছি।",
+  employee: "ঠিক আছে, আমি ১০ মিনিট পর আবার ফোন করছি।",
+  meeting: "ঠিক আছে, আমি ১০ মিনিট পর আবার ফোন করছি।",
+  custom: "ঠিক আছে, আমি ১০ মিনিট পর আবার ফোন করছি।"
+};
+const CLOSING_LINE = "ধন্যবাদ! ভালো থাকবেন। আল্লাহ হাফেজ।";
+
+/* ---------- i18n ---------- */
+const I18N = {
+  bn: {
+    appTitle: "📞 শাব AI অ্যাসিস্ট্যান্ট", subtitle: "নিজে ফোন করে খোঁজ নেবে, মনে করাবে, রিপোর্ট দেবে",
+    demoWarn: "⚠️ <b>ডেমো সংস্করণ — এটা আসল ফোন কল নয়।</b> এই অ্যাপে কলটা আপনার ফোনেই কণ্ঠে হয় (সিমুলেটেড)। আসল ফোন কল করতে Vapi + Twilio লাগে — <a href=\"guide.html\">আসল সিস্টেমের গাইড দেখুন →</a>",
+    dueTitle: "⏰ এখন কল করার সময়", todayTitle: "📋 আজকের কলগুলো",
+    reportTitle: "✈️ রিপোর্ট (Telegram-এর মতো)", reportEmpty: "এখনো কোনো কল হয়নি — একটা কল করলেই এখানে রিপোর্ট আসবে।",
+    contactsTitle: "👥 মানুষজন", cNameLabel: "নাম", cNamePh: "যেমন: আম্মু",
+    cPhoneLabel: "ফোন নম্বর (আসল কলের জন্য লাগবে)", cRelationLabel: "সম্পর্ক",
+    relMother: "মা", relFather: "বাবা", relWife: "স্ত্রী", relEmployee: "কর্মচারী", relClient: "ক্লায়েন্ট", relOther: "অন্য",
+    addContactBtn: "➕ মানুষ যোগ করুন",
+    tasksTitle: "🗓️ কলের কাজ (সময়সূচি)", tContactLabel: "কাকে কল করবে?", tPurposeLabel: "কীসের জন্য?",
+    purMedicine: "💊 ওষুধের সময়", purElderly: "👵 বয়স্কদের খোঁজ", purEmployee: "💼 কর্মচারীর রিমাইন্ডার",
+    purMeeting: "📅 মিটিংয়ের রিমাইন্ডার", purCustom: "✏️ অন্য কিছু",
+    tTimeLabel: "সময়", tScriptLabel: "কী বলবে? (নিজের মতো লিখতে পারেন)",
+    defaultScriptBtn: "📝 ডিফল্ট লেখা বসান", addTaskBtn: "➕ কাজ যোগ করুন",
+    voiceTitle: "🔊 কণ্ঠ পরীক্ষা", voiceNote: "কল করার আগে কণ্ঠটা পরীক্ষা করে নিন। বাংলা কণ্ঠ আপনার ফোনে না থাকলে ইংরেজি কণ্ঠে বলবে। কথা শোনার জন্য মাইকের অনুমতি লাগে আর ইন্টারনেট লাগে।",
+    voiceTestBtn: "🔊 কণ্ঠ শুনুন — \"আসসালামু আলাইকুম\"",
+    howTitle: "⚙️ এটা কীভাবে কাজ করে?",
+    how1: "আপনি মানুষ আর সময় যোগ করেন — যেমন আম্মুর ওষুধ সকাল ১০টায়।",
+    how2: "সময় হলে অ্যাসিস্ট্যান্ট কণ্ঠে জিজ্ঞেস করে — \"ওষুধ খেয়েছেন কি?\"",
+    how3: "\"না\" বললে ১০ মিনিট পর আবার কল করে। \"হ্যাঁ\" বললে কাজ শেষ।",
+    how4: "প্রতিটা কলের পর আপনাকে Telegram-এর মতো রিপোর্ট পাঠায়।",
+    howReal: "আসল ফোন কল চান? <a href=\"guide.html\">Vapi + Twilio + n8n + Telegram দিয়ে আসল সিস্টেম বানানোর গাইড →</a>",
+    logTitle: "🕘 কলের ইতিহাস", logEmpty: "এখনো কোনো কল হয়নি।",
+    footer: "Shab UDDIN-এর জন্য বানানো • আপনার তথ্য শুধু আপনার ফোনেই থাকে • ডেমো — আসল ফোন কল নয়",
+    yesBtn: "✅ হ্যাঁ", noBtn: "❌ না", noAnswerBtn: "📵 উত্তর পাইনি / ধরেনি", endCallBtn: "কল শেষ করুন",
+    callNow: "📞 ডেমো কল করুন", callNowFollow: "📞 এখনই কল করুন (টেস্ট)",
+    doneToday: "✅ আজ হয়ে গেছে", upcoming: "আসছে", due: "সময় হয়েছে!",
+    followUpDue: "🔁 ফলো-আপ কল বাকি", followUpAt: "আবার কল: ",
+    delBtn: "🗑️ মুছুন", saveBtn: "💾 লেখা সেভ করুন",
+    noPhone: "নম্বর যোগ করা হয়নি", exampleTag: "উদাহরণ",
+    needName: "আগে নাম লিখুন।", addedContact: "যোগ হয়েছে ✅", addedTask: "কাজ যোগ হয়েছে ✅",
+    deleted: "মুছে দেওয়া হয়েছে।", saved: "সেভ হয়েছে ✅",
+    statusDialing: "কল হচ্ছে… (সিমুলেটেড)", statusSpeaking: "🗣️ কথা বলছি…", statusListening: "👂 উত্তর শুনছি… বলুন: হ্যাঁ / না",
+    statusHeardYes: "শুনেছি: হ্যাঁ ✅", statusHeardNo: "শুনেছি: না", statusNoSpeech: "উত্তর শোনা যায়নি — নিচের বোতাম চাপুন।",
+    statusEnded: "কল শেষ।", voiceOk: "কণ্ঠ ঠিক আছে ✅", voiceNoBn: "বাংলা কণ্ঠ পাওয়া যায়নি — ইংরেজি কণ্ঠে বলা হবে।",
+    voiceNoSR: "এই ব্রাউজারে কথা শোনা যাবে না — উত্তরের জন্য নিচের বোতাম ব্যবহার করুন।",
+    reportYes: "✅ {name}: হ্যাঁ — {purpose} নিশ্চিত হয়েছে।",
+    reportNo: "❓ {name}: না — এখনো হয়নি। ১০ মিনিট পর আবার কল করা হবে।",
+    reportNoAns: "📵 {name}: উত্তর পাওয়া যায়নি — ১০ মিনিট পর আবার চেষ্টা করা হবে।",
+    reportQ: "জিজ্ঞেস করা হয়েছিল: ", reportA: "উত্তর: ", reportNext: "পরের ধাপ: ",
+    ansYes: "হ্যাঁ", ansNo: "না", ansNoAns: "উত্তর পাইনি",
+    nextDone: "কাজ শেষ ✅", nextFollow: "১০ মিনিট পর আবার কল",
+    simulatedTag: "সিমুলেটেড কল • আসল ফোন কল নয়",
+    logYes: "✅ হ্যাঁ", logNo: "❌ না", logNoAns: "📵 উত্তর পাইনি",
+    confirmDelContact: "এই মানুষটাকে মুছবেন? তার কলের কাজগুলোও মুছে যাবে।"
+  },
+  en: {
+    appTitle: "📞 Shab AI Assistant", subtitle: "Calls by itself, reminds, checks in, reports back",
+    demoWarn: "⚠️ <b>Demo version — this is NOT a real phone call.</b> Calls here happen by voice on your own phone (simulated). Real phone calls need Vapi + Twilio — <a href=\"guide.html\">see the real-system guide →</a>",
+    dueTitle: "⏰ Time to call now", todayTitle: "📋 Today's calls",
+    reportTitle: "✈️ Reports (like Telegram)", reportEmpty: "No calls yet — make a call and the report will appear here.",
+    contactsTitle: "👥 People", cNameLabel: "Name", cNamePh: "e.g. Ammu",
+    cPhoneLabel: "Phone number (needed for real calls)", cRelationLabel: "Relation",
+    relMother: "Mother", relFather: "Father", relWife: "Wife", relEmployee: "Employee", relClient: "Client", relOther: "Other",
+    addContactBtn: "➕ Add person",
+    tasksTitle: "🗓️ Call jobs (schedule)", tContactLabel: "Who to call?", tPurposeLabel: "What for?",
+    purMedicine: "💊 Medicine time", purElderly: "👵 Elderly check-in", purEmployee: "💼 Employee reminder",
+    purMeeting: "📅 Meeting reminder", purCustom: "✏️ Something else",
+    tTimeLabel: "Time", tScriptLabel: "What should it say? (write your own)",
+    defaultScriptBtn: "📝 Insert default text", addTaskBtn: "➕ Add job",
+    voiceTitle: "🔊 Voice test", voiceNote: "Test the voice before calling. If no Bengali voice is on your phone, it will speak in English. Listening needs mic permission and internet.",
+    voiceTestBtn: "🔊 Hear the voice — \"Assalamu Alaikum\"",
+    howTitle: "⚙️ How does it work?",
+    how1: "You add people and times — e.g. Ammu's medicine at 10:00 AM.",
+    how2: "At the time, the assistant asks by voice — \"Did you take your medicine?\"",
+    how3: "If the answer is \"no\", it calls again after 10 minutes. If \"yes\", the job is done.",
+    how4: "After every call it sends you a Telegram-style report.",
+    howReal: "Want real phone calls? <a href=\"guide.html\">Guide: build the real system with Vapi + Twilio + n8n + Telegram →</a>",
+    logTitle: "🕘 Call history", logEmpty: "No calls yet.",
+    footer: "Made for Shab UDDIN • Your data stays only on your phone • Demo — not a real phone call",
+    yesBtn: "✅ Yes", noBtn: "❌ No", noAnswerBtn: "📵 No answer / not picked up", endCallBtn: "End call",
+    callNow: "📞 Demo call", callNowFollow: "📞 Call now (test)",
+    doneToday: "✅ Done today", upcoming: "Upcoming", due: "Due now!",
+    followUpDue: "🔁 Follow-up call pending", followUpAt: "Call again: ",
+    delBtn: "🗑️ Delete", saveBtn: "💾 Save text",
+    noPhone: "No number added", exampleTag: "example",
+    needName: "Please enter a name first.", addedContact: "Added ✅", addedTask: "Job added ✅",
+    deleted: "Deleted.", saved: "Saved ✅",
+    statusDialing: "Calling… (simulated)", statusSpeaking: "🗣️ Speaking…", statusListening: "👂 Listening… say: yes / no",
+    statusHeardYes: "Heard: yes ✅", statusHeardNo: "Heard: no", statusNoSpeech: "Could not hear an answer — tap a button below.",
+    statusEnded: "Call ended.", voiceOk: "Voice is OK ✅", voiceNoBn: "No Bengali voice found — it will speak in English.",
+    voiceNoSR: "This browser cannot listen — use the buttons below to answer.",
+    reportYes: "✅ {name}: Yes — {purpose} confirmed.",
+    reportNo: "❓ {name}: No — not yet. Will call again in 10 minutes.",
+    reportNoAns: "📵 {name}: No answer — will try again in 10 minutes.",
+    reportQ: "Asked: ", reportA: "Answer: ", reportNext: "Next step: ",
+    ansYes: "Yes", ansNo: "No", ansNoAns: "No answer",
+    nextDone: "Done ✅", nextFollow: "Call again in 10 minutes",
+    simulatedTag: "Simulated call • not a real phone call",
+    logYes: "✅ Yes", logNo: "❌ No", logNoAns: "📵 No answer",
+    confirmDelContact: "Delete this person? Their call jobs will be deleted too."
+  }
+};
+let lang = localStorage.getItem("shab-ai-lang") || "bn";
+const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k;
+const PURPOSE_LABEL = {
+  medicine: () => lang === "bn" ? "ওষুধ" : "Medicine",
+  elderly: () => lang === "bn" ? "বয়স্কদের খোঁজ" : "Elderly check-in",
+  employee: () => lang === "bn" ? "কর্মচারীর রিমাইন্ডার" : "Employee reminder",
+  meeting: () => lang === "bn" ? "মিটিংয়ের রিমাইন্ডার" : "Meeting reminder",
+  custom: () => lang === "bn" ? "অন্য কাজ" : "Other"
+};
+function applyLang() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.getElementById("langToggle").textContent = lang === "bn" ? "EN" : "বাং";
+  document.documentElement.lang = lang;
+  renderAll();
+}
+function applyTheme() {
+  const theme = localStorage.getItem("shab-ai-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
+}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("shab-ai-theme", next); applyTheme();
+});
+document.getElementById("langToggle").addEventListener("click", () => {
+  lang = lang === "bn" ? "en" : "bn";
+  localStorage.setItem("shab-ai-lang", lang); applyLang();
+});
+
+/* ---------- data (local only) ---------- */
+const LS_KEY = "shab-ai-assistant-v1";
+function uid() { return "id-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36); }
+function seed() {
+  return {
+    contacts: [
+      { id: "c-ammu", name: "আম্মু", phone: "", relation: "মা" },
+      { id: "c-rahim", name: "রহিম (উদাহরণ)", phone: "", relation: "কর্মচারী", example: true },
+      { id: "c-client", name: "ক্লায়েন্ট (উদাহরণ)", phone: "", relation: "ক্লায়েন্ট", example: true }
+    ],
+    tasks: [
+      { id: "t-med", contactId: "c-ammu", purpose: "medicine", time: "10:00", script: DEFAULT_SCRIPTS.medicine, enabled: true, lastDoneDate: "" },
+      { id: "t-emp", contactId: "c-rahim", purpose: "employee", time: "09:00", script: DEFAULT_SCRIPTS.employee, enabled: true, lastDoneDate: "" },
+      { id: "t-meet", contactId: "c-client", purpose: "meeting", time: "15:00", script: DEFAULT_SCRIPTS.meeting, enabled: true, lastDoneDate: "" }
+    ],
+    logs: [],
+    followUps: []
+  };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) { const s = seed(); save(s); return s; }
+    const d = JSON.parse(raw);
+    if (!d.contacts || !d.tasks) return seed();
+    d.logs = d.logs || []; d.followUps = d.followUps || [];
+    return d;
+  } catch (e) { return seed(); }
+}
+function save(d) { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch (e) {} }
+let DB = load();
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+const fmtDateTime = (ts) => new Date(ts).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const contactById = (id) => DB.contacts.find((c) => c.id === id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+/* ---------- rendering ---------- */
+function renderContacts() {
+  const box = document.getElementById("contactList");
+  const sel = document.getElementById("tContact");
+  if (!DB.contacts.length) { box.innerHTML = '<div class="empty">—</div>'; sel.innerHTML = ""; return; }
+  box.innerHTML = "";
+  sel.innerHTML = "";
+  DB.contacts.forEach((c) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="title">' + esc(c.name) + (c.example ? ' <span class="badge">' + t("exampleTag") + "</span>" : "") + "</div>" +
+      '<div class="meta">' + esc(c.relation) + " • " + (c.phone ? esc(c.phone) : t("noPhone")) + "</div>" +
+      '<button class="btn btn-ghost btn-small" data-del-contact="' + c.id + '">' + t("delBtn") + "</button>";
+    box.appendChild(div);
+    const opt = document.createElement("option");
+    opt.value = c.id; opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+  box.querySelectorAll("[data-del-contact]").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (!confirm(t("confirmDelContact"))) return;
+      const id = b.dataset.delContact;
+      DB.contacts = DB.contacts.filter((c) => c.id !== id);
+      DB.tasks = DB.tasks.filter((tk) => tk.contactId !== id);
+      DB.followUps = DB.followUps.filter((f) => f.contactId !== id);
+      save(DB); renderAll();
+    });
+  });
+}
+function renderTasks() {
+  const box = document.getElementById("taskList");
+  if (!DB.tasks.length) { box.innerHTML = '<div class="empty">—</div>'; return; }
+  box.innerHTML = "";
+  const sorted = DB.tasks.slice().sort((a, b) => a.time.localeCompare(b.time));
+  sorted.forEach((tk) => {
+    const c = contactById(tk.contactId);
+    if (!c) return;
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="title">' + esc(c.name) + " — " + esc(PURPOSE_LABEL[tk.purpose]()) + "</div>" +
+      '<div class="meta">🕙 ' + esc(tk.time) + " • " + (tk.enabled ? t("upcoming") : "⏸") + "</div>" +
+      '<textarea data-script-for="' + tk.id + '">' + esc(tk.script) + "</textarea>" +
+      '<button class="btn btn-ghost btn-small" data-save-script="' + tk.id + '">' + t("saveBtn") + "</button>" +
+      '<button class="btn btn-ghost btn-small" data-del-task="' + tk.id + '">' + t("delBtn") + "</button>";
+    box.appendChild(div);
+  });
+  box.querySelectorAll("[data-del-task]").forEach((b) => {
+    b.addEventListener("click", () => {
+      DB.tasks = DB.tasks.filter((tk) => tk.id !== b.dataset.delTask);
+      save(DB); renderAll();
+    });
+  });
+  box.querySelectorAll("[data-save-script]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const ta = box.querySelector('[data-script-for="' + b.dataset.saveScript + '"]');
+      const tk = DB.tasks.find((x) => x.id === b.dataset.saveScript);
+      if (tk && ta) { tk.script = ta.value; save(DB); b.textContent = t("saved"); setTimeout(renderAll, 1200); }
+    });
+  });
+}
+function renderToday() {
+  const box = document.getElementById("todayList");
+  box.innerHTML = "";
+  const sorted = DB.tasks.slice().sort((a, b) => a.time.localeCompare(b.time));
+  if (!sorted.length) { box.innerHTML = '<div class="empty">—</div>'; }
+  sorted.forEach((tk) => {
+    const c = contactById(tk.contactId);
+    if (!c) return;
+    const done = tk.lastDoneDate === todayStr();
+    const due = tk.enabled && !done && tk.time <= nowHM();
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="title">' + esc(c.name) + " — " + esc(PURPOSE_LABEL[tk.purpose]()) + "</div>" +
+      '<div class="meta">🕙 ' + esc(tk.time) + " • " +
+      (done ? '<span class="badge badge-done">' + t("doneToday") + "</span>"
+        : due ? '<span class="badge badge-warn">' + t("due") + "</span>"
+        : '<span class="badge">' + t("upcoming") + "</span>") + "</div>" +
+      '<button class="btn btn-teal btn-small" data-call-task="' + tk.id + '">' + t("callNow") + "</button>";
+    box.appendChild(div);
+  });
+  box.querySelectorAll("[data-call-task]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const tk = DB.tasks.find((x) => x.id === b.dataset.callTask);
+      if (tk) startCall(tk, null);
+    });
+  });
+  /* follow-ups */
+  const fbox = document.getElementById("followUpList");
+  fbox.innerHTML = "";
+  const pending = DB.followUps.filter((f) => !f.done).sort((a, b) => a.dueAt - b.dueAt);
+  pending.forEach((f) => {
+    const c = contactById(f.contactId);
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="title">' + t("followUpDue") + " — " + esc(c ? c.name : f.contactName) + "</div>" +
+      '<div class="meta">' + t("followUpAt") + fmtDateTime(f.dueAt) + (f.dueAt <= Date.now() ? ' • <span class="badge badge-warn">' + t("due") + "</span>" : "") + "</div>" +
+      '<button class="btn btn-teal btn-small" data-call-follow="' + f.id + '">' + t("callNowFollow") + "</button>";
+    fbox.appendChild(div);
+  });
+  fbox.querySelectorAll("[data-call-follow]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const f = DB.followUps.find((x) => x.id === b.dataset.callFollow);
+      if (f) startCall(null, f);
+    });
+  });
+}
+function renderReports() {
+  const box = document.getElementById("reportList");
+  const logs = DB.logs.slice(0, 5);
+  if (!logs.length) { box.innerHTML = '<div class="empty">' + t("reportEmpty") + "</div>"; return; }
+  box.innerHTML = "";
+  logs.forEach((lg) => {
+    const div = document.createElement("div");
+    div.className = "tg";
+    const head = lg.answer === "yes" ? t("reportYes") : lg.answer === "no" ? t("reportNo") : t("reportNoAns");
+    const body = head.replace("{name}", lg.contactName).replace("{purpose}", PURPOSE_LABEL[lg.purpose]()) + "\n\n" +
+      t("reportQ") + lg.question + "\n" +
+      t("reportA") + (lg.answer === "yes" ? t("ansYes") : lg.answer === "no" ? t("ansNo") : t("ansNoAns")) + "\n" +
+      t("reportNext") + (lg.answer === "yes" ? t("nextDone") : t("nextFollow"));
+    div.innerHTML = '<div class="tg-head">✈️ Shab AI Assistant Bot</div><div class="tg-body">' + esc(body) + "</div>" +
+      '<div class="tg-time">' + fmtDateTime(lg.ts) + " • " + t("simulatedTag") + "</div>";
+    box.appendChild(div);
+  });
+}
+function renderLog() {
+  const box = document.getElementById("logList");
+  const logs = DB.logs.slice(0, 20);
+  if (!logs.length) { box.innerHTML = '<div class="empty">' + t("logEmpty") + "</div>"; return; }
+  box.innerHTML = "";
+  logs.forEach((lg) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="title">' + esc(lg.contactName) + " — " + esc(PURPOSE_LABEL[lg.purpose]()) + "</div>" +
+      '<div class="meta">' + fmtDateTime(lg.ts) + " • " +
+      (lg.answer === "yes" ? t("logYes") : lg.answer === "no" ? t("logNo") : t("logNoAns")) +
+      (lg.followUp ? " • 🔁" : "") + "</div>";
+    box.appendChild(div);
+  });
+}
+function renderDue() {
+  const card = document.getElementById("dueCard");
+  const list = document.getElementById("dueList");
+  const items = [];
+  DB.tasks.forEach((tk) => {
+    if (tk.enabled && tk.lastDoneDate !== todayStr() && tk.time <= nowHM()) items.push({ type: "task", tk: tk });
+  });
+  DB.followUps.forEach((f) => {
+    if (!f.done && f.dueAt <= Date.now()) items.push({ type: "follow", f: f });
+  });
+  if (!items.length) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  list.innerHTML = "";
+  items.forEach((it) => {
+    const div = document.createElement("div");
+    if (it.type === "task") {
+      const c = contactById(it.tk.contactId);
+      div.innerHTML = '<div class="item"><div class="title">' + esc(c ? c.name : "?") + " — " + esc(PURPOSE_LABEL[it.tk.purpose]()) + " (" + esc(it.tk.time) + ")</div>" +
+        '<button class="btn btn-teal btn-small" data-due-task="' + it.tk.id + '">' + t("callNow") + "</button></div>";
+    } else {
+      div.innerHTML = '<div class="item"><div class="title">' + t("followUpDue") + " — " + esc(it.f.contactName) + "</div>" +
+        '<button class="btn btn-teal btn-small" data-due-follow="' + it.f.id + '">' + t("callNowFollow") + "</button></div>";
+    }
+    list.appendChild(div);
+  });
+  list.querySelectorAll("[data-due-task]").forEach((b) => b.addEventListener("click", () => {
+    const tk = DB.tasks.find((x) => x.id === b.dataset.dueTask);
+    if (tk) startCall(tk, null);
+  }));
+  list.querySelectorAll("[data-due-follow]").forEach((b) => b.addEventListener("click", () => {
+    const f = DB.followUps.find((x) => x.id === b.dataset.dueFollow);
+    if (f) startCall(null, f);
+  }));
+}
+function renderAll() {
+  renderContacts(); renderTasks(); renderToday(); renderReports(); renderLog(); renderDue();
+  const pur = document.getElementById("tPurpose").value;
+  document.getElementById("tScript").value = DEFAULT_SCRIPTS[pur] || DEFAULT_SCRIPTS.custom;
+}
+
+/* ---------- voice: speak + listen (Web Speech API) ---------- */
+let bnVoice = null;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  bnVoice = voices.find((v) => v.lang && v.lang.toLowerCase().indexOf("bn") === 0) || null;
+  return bnVoice;
+}
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+  pickVoice();
+}
+function speak(text) {
+  return new Promise((resolve) => {
+    if (!("speechSynthesis" in window)) { resolve(false); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "bn-BD";
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.rate = 0.95;
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(true); } };
+    u.onend = finish; u.onerror = finish;
+    window.speechSynthesis.speak(u);
+    setTimeout(finish, 30000); /* safety: never hang the call */
+  });
+}
+function hasSR() {
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+function listen(timeoutMs) {
+  return new Promise((resolve) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { resolve(null); return; }
+    let rec;
+    try {
+      rec = new SR();
+    } catch (e) { resolve(null); return; }
+    rec.lang = "bn-BD";
+    rec.interimResults = false;
+    rec.maxAlternatives = 3;
+    let done = false;
+    const finish = (val) => { if (!done) { done = true; try { rec.stop(); } catch (e) {} resolve(val); } };
+    const timer = setTimeout(() => finish(null), timeoutMs || 10000);
+    rec.onresult = (e) => {
+      clearTimeout(timer);
+      let best = "";
+      for (let i = 0; i < e.results.length; i++) {
+        for (let j = 0; j < e.results[i].length; j++) best += " " + e.results[i][j].transcript;
+      }
+      finish(best.trim());
+    };
+    rec.onerror = () => { clearTimeout(timer); finish(null); };
+    rec.onend = () => { clearTimeout(timer); finish(null); };
+    try { rec.start(); } catch (e) { clearTimeout(timer); finish(null); }
+  });
+}
+function parseAnswer(heard) {
+  if (!heard) return null;
+  const s = " " + heard.toLowerCase().replace(/[.,!?।]+/g, " ") + " ";
+  if (/(^|\s)(না|নাহ|no|not|খাইনি|খাই নি|হয়নি|হয় নি)(\s|$)/.test(s)) return "no";
+  if (/(হ্যাঁ|হ্যা|yes|খেয়েছি|খেয়েছি|হয়েছে|হয়ে গেছে|done|ok)/.test(s)) return "yes";
+  return null;
+}
+
+/* ---------- call flow ---------- */
+let callActive = false;
+let currentResolve = null;
+function setCallUI(status, who, script, heard) {
+  document.getElementById("callStatus").textContent = status;
+  if (who !== undefined) document.getElementById("callWho").textContent = who;
+  if (script !== undefined) document.getElementById("callScript").textContent = script;
+  if (heard !== undefined) document.getElementById("callHeard").textContent = heard;
+}
+function showAnswerBtns(show) {
+  document.getElementById("answerBtns").style.display = show ? "flex" : "none";
+  document.getElementById("noAnswerBtn").style.display = show ? "block" : "none";
+}
+function fillScript(template, name) { return template.replace(/\{name\}/g, name); }
+
+async function startCall(task, followUp) {
+  if (callActive) return;
+  callActive = true;
+  const isFollow = !!followUp;
+  const tk = task || DB.tasks.find((x) => x.id === (followUp && followUp.taskId));
+  const contact = contactById(isFollow ? followUp.contactId : task.contactId);
+  const name = contact ? contact.name : (isFollow ? followUp.contactName : "?");
+  const purpose = isFollow ? followUp.purpose : task.purpose;
+  const script = fillScript(isFollow ? followUp.script : task.script, name);
+  const card = document.getElementById("callCard");
+  card.style.display = "block";
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("callAvatar").textContent = name.trim().charAt(0) || "📞";
+  setCallUI(t("statusDialing"), name + (contact && contact.phone ? " • " + contact.phone : "") + " • " + PURPOSE_LABEL[purpose](), script, "");
+  showAnswerBtns(false);
+  await new Promise((r) => setTimeout(r, 1200));
+  if (!callActive) return;
+  setCallUI(t("statusSpeaking"));
+  await speak(script);
+  if (!callActive) return;
+  /* listen for the answer */
+  setCallUI(t("statusListening"));
+  showAnswerBtns(true);
+  let answer = null;
+  let heardText = "";
+  if (hasSR()) {
+    heardText = await listen(12000);
+    if (heardText) {
+      answer = parseAnswer(heardText);
+      setCallUI(answer === "yes" ? t("statusHeardYes") : answer === "no" ? t("statusHeardNo") : t("statusNoSpeech"), undefined, undefined, "🗣️ \"" + heardText + "\"");
+    }
+  } else {
+    setCallUI(t("statusNoSpeech"));
+    document.getElementById("voiceStatus").textContent = t("voiceNoSR");
+  }
+  if (answer === null) {
+    /* wait for a manual tap (or no-answer button) */
+    answer = await new Promise((resolve) => { currentResolve = resolve; });
+  }
+  showAnswerBtns(false);
+  await finishCall(answer, { task: tk, followUp: followUp, contactName: name, purpose: purpose, script: script });
+  callActive = false;
+  currentResolve = null;
+  setCallUI(t("statusEnded"));
+  setTimeout(() => { document.getElementById("callCard").style.display = "none"; renderAll(); }, 2500);
+}
+document.getElementById("yesBtn").addEventListener("click", () => { if (currentResolve) currentResolve("yes"); });
+document.getElementById("noBtn").addEventListener("click", () => { if (currentResolve) currentResolve("no"); });
+document.getElementById("noAnswerBtn").addEventListener("click", () => { if (currentResolve) currentResolve("no-answer"); });
+document.getElementById("endCallBtn").addEventListener("click", () => {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (currentResolve) currentResolve("no-answer");
+  else { callActive = false; document.getElementById("callCard").style.display = "none"; renderAll(); }
+});
+
+async function finishCall(answer, ctx) {
+  const log = {
+    id: uid(), taskId: ctx.task ? ctx.task.id : (ctx.followUp ? ctx.followUp.taskId : ""),
+    contactName: ctx.contactName, purpose: ctx.purpose,
+    question: ctx.script, answer: answer, ts: Date.now(), followUp: false
+  };
+  if (answer === "yes") {
+    setCallUI(t("statusHeardYes"));
+    await speak(CLOSING_LINE);
+    if (ctx.task) ctx.task.lastDoneDate = todayStr();
+    if (ctx.followUp) ctx.followUp.done = true;
+  } else {
+    const line = FOLLOWUP_LINES[ctx.purpose] || FOLLOWUP_LINES.custom;
+    setCallUI(answer === "no" ? t("statusHeardNo") : t("statusNoSpeech"));
+    await speak(line);
+    log.followUp = true;
+    DB.followUps.push({
+      id: uid(), taskId: log.taskId, contactId: ctx.task ? ctx.task.contactId : ctx.followUp.contactId,
+      contactName: ctx.contactName, purpose: ctx.purpose,
+      script: ctx.task ? ctx.task.script : ctx.followUp.script,
+      dueAt: Date.now() + 10 * 60 * 1000, done: false
+    });
+    if (ctx.followUp) ctx.followUp.done = true;
+  }
+  DB.logs.unshift(log);
+  DB.logs = DB.logs.slice(0, 30);
+  save(DB);
+  renderAll();
+}
+
+/* ---------- add forms ---------- */
+document.getElementById("addContactBtn").addEventListener("click", () => {
+  const name = document.getElementById("cName").value.trim();
+  if (!name) { alert(t("needName")); return; }
+  DB.contacts.push({
+    id: uid(), name: name,
+    phone: document.getElementById("cPhone").value.trim(),
+    relation: document.getElementById("cRelation").value
+  });
+  document.getElementById("cName").value = "";
+  document.getElementById("cPhone").value = "";
+  save(DB); renderAll();
+});
+document.getElementById("defaultScriptBtn").addEventListener("click", () => {
+  const pur = document.getElementById("tPurpose").value;
+  document.getElementById("tScript").value = DEFAULT_SCRIPTS[pur] || DEFAULT_SCRIPTS.custom;
+});
+document.getElementById("tPurpose").addEventListener("change", () => {
+  document.getElementById("tScript").value = DEFAULT_SCRIPTS[document.getElementById("tPurpose").value] || DEFAULT_SCRIPTS.custom;
+});
+document.getElementById("addTaskBtn").addEventListener("click", () => {
+  const contactId = document.getElementById("tContact").value;
+  if (!contactId) return;
+  const script = document.getElementById("tScript").value.trim() || DEFAULT_SCRIPTS[document.getElementById("tPurpose").value];
+  DB.tasks.push({
+    id: uid(), contactId: contactId, purpose: document.getElementById("tPurpose").value,
+    time: document.getElementById("tTime").value || "10:00",
+    script: script, enabled: true, lastDoneDate: ""
+  });
+  save(DB); renderAll();
+});
+document.getElementById("voiceTestBtn").addEventListener("click", async () => {
+  const st = document.getElementById("voiceStatus");
+  const v = pickVoice();
+  st.textContent = v ? t("voiceOk") : t("voiceNoBn");
+  await speak("আসসালামু আলাইকুম, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট।");
+});
+
+/* ---------- due checker (every 30s) ---------- */
+setInterval(renderDue, 30000);
+
+/* ---------- init ---------- */
+applyTheme();
+applyLang();
+renderAll();
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+</script>
+</body>
+</html>

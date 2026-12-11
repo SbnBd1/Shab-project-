@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>আসল সিস্টেমের গাইড — Shab AI Assistant</title>
+<meta name="description" content="Vapi + Twilio + n8n + Telegram দিয়ে আসল ফোন-করা AI অ্যাসিস্ট্যান্ট বানানোর ধাপে ধাপে গাইড।">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --teal:#0f766e; --teal-soft:#e6f4f1; --teal-dark:#0b5e57;
+    --cream:#f6f8f7; --card:#ffffff; --ink:#222b29; --muted:#6f7d7a;
+    --line:#e2e8e6; --input-bg:#ffffff; --input-border:#cbd8d4;
+    --ghost-bg:#eef4f2; --hint-bg:#e8f5ee; --hint-border:#bfe3cf;
+    --warn-bg:#fff7e0; --warn-border:#f0d48a;
+    --shadow:0 2px 10px rgba(0,0,0,.05); --radius:18px;
+  }
+  [data-theme="dark"]{
+    --teal:#2dd4bf; --teal-soft:#123f3a; --teal-dark:#2dd4bf;
+    --cream:#141a19; --card:#1f2a28; --ink:#edf5f2; --muted:#9db3ad;
+    --line:#33423e; --input-bg:#273431; --input-border:#45564f;
+    --ghost-bg:#2a3a36; --hint-bg:#1d2f26; --hint-border:#2f5240;
+    --warn-bg:#332d14; --warn-border:#6b5d25;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;padding-bottom:32px}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;text-align:center;box-shadow:0 2px 12px rgba(15,118,110,.3)}
+  header h1{font-size:22px}
+  header .sub{font-size:14px;opacity:.95;margin-top:2px}
+  .header-btns{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+  .header-btns button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:18px;margin-bottom:10px}
+  .card h3{font-size:16px;margin:14px 0 6px}
+  .muted{color:var(--muted);font-size:14px}
+  .hint{background:var(--hint-bg);border:1px solid var(--hint-border);border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  .warn{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:var(--radius);padding:14px 16px;font-size:14px;margin-bottom:14px}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-ghost{background:var(--ghost-bg);color:var(--ink)}
+  .btn-small{width:auto;display:inline-block;padding:8px 14px;font-size:14px;margin:4px 4px 0 0}
+  .btn:active{opacity:.85}
+  ol.steps{padding-left:20px;font-size:15px}
+  ol.steps li{margin-bottom:10px}
+  ul{padding-left:20px;font-size:15px}
+  ul li{margin-bottom:6px}
+  pre{background:var(--ghost-bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;overflow-x:auto}
+  code{background:var(--ghost-bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:14px}
+  .stepnum{display:inline-block;background:var(--teal);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;text-align:center;font-weight:700;margin-right:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:8px;text-align:left}
+  th{background:var(--ghost-bg)}
+  footer{padding:8px 0 4px;text-align:center;color:var(--muted);font-size:13px}
+  a{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-btns">
+    <button id="themeToggle" title="Dark / Light">🌙</button>
+  </div>
+  <h1>📖 আসল সিস্টেমের গাইড</h1>
+  <div class="sub">Vapi + Twilio + n8n + Telegram — আসল ফোন-করা AI অ্যাসিস্ট্যান্ট</div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <p><a href="index.html">← ডেমো অ্যাপে ফিরে যান</a></p>
+    <h2>এই গাইডটা কী?</h2>
+    <p>ভিডিওতে দেখানো অ্যাসিস্ট্যান্টটা আসলে ফোন কল করে — আম্মুকে ওষুধের কথা জিজ্ঞেস করে, "না" বললে ১০ মিনিট পর আবার কল করে, তারপর আপনাকে রিপোর্ট পাঠায়। এই গাইডে সেই আসল সিস্টেমটা বানানোর ৪টা ধাপ আছে।</p>
+  </div>
+
+  <div class="warn">💰 <b>খরচের কথা আগে জেনে নিন:</b> এই সিস্টেমটা ফ্রি নয়। Vapi আর Twilio — দুটোতেই প্রতি মিনিট / প্রতি কলে টাকা দিতে হয়। ঠিক দাম সময়ের সাথে বদলায়, তাই এখানে কোনো দাম লেখা হয়নি — অফিসিয়াল pricing পেজ দেখুন: <a href="https://vapi.ai/pricing" target="_blank" rel="noopener">vapi.ai/pricing</a> • <a href="https://www.twilio.com/en-us/pricing" target="_blank" rel="noopener">twilio.com/pricing</a> • <a href="https://n8n.io/pricing" target="_blank" rel="noopener">n8n.io/pricing</a>। শুরুতে trial credit দিয়ে কয়েকটা কল টেস্ট করা যায়। Telegram Bot সম্পূর্ণ ফ্রি। n8n নিজের কম্পিউটারে চালালে ফ্রি, n8n Cloud-এ টাকা লাগে।</div>
+
+  <div class="hint">🔐 <b>নিরাপত্তা:</b> API key, ফোন নম্বর, Telegram token — এগুলো কাউকে দেবেন না, আর এই গাইডের ফাইলে আসল key লিখবেন না। key শুধু Vapi / Twilio / n8n-এর নিজের সাইটে বসাবেন।</div>
+
+  <div class="card">
+    <h2><span class="stepnum">১</span>Vapi AI — কণ্ঠের অ্যাসিস্ট্যান্ট</h2>
+    <p>Vapi হলো সেই AI যে ফোনে কথা বলবে।</p>
+    <ol class="steps">
+      <li><a href="https://vapi.ai" target="_blank" rel="noopener">vapi.ai</a>-তে গিয়ে অ্যাকাউন্ট খুলুন।</li>
+      <li><b>Create Assistant</b> চাপুন। নাম দিন: <code>Shab AI Assistant</code>।</li>
+      <li><b>Voice</b>-এ বাংলা বলতে পারে এমন কণ্ঠ বেছে নিন (যেমন ElevenLabs-এর Bengali কণ্ঠ)।</li>
+      <li><b>System Prompt</b>-এ নিচের লেখাটা কপি করে বসান:</li>
+    </ol>
+    <pre id="vapiPrompt">তুমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। তুমি ফোনে কথা বলছো।
+
+নিয়ম:
+- সবসময় বাংলায় কথা বলো, ভদ্রভাবে, ছোট ছোট বাক্যে।
+- প্রথমে সালাম দাও: "আসসালামু আলাইকুম, আমি শাবের ব্যক্তিগত AI অ্যাসিস্ট্যান্ট।"
+- তারপর কাজের কথা জিজ্ঞেস করো (নিচে কাজ অনুযায়ী লাইন দেওয়া আছে)।
+- উত্তর "হ্যাঁ" হলে: ধন্যবাদ জানিয়ে কল শেষ করো।
+- উত্তর "না" হলে: "তাহলে করে নিন। আমি ১০ মিনিট পর আবার ফোন করছি।" বলে কল শেষ করো।
+- ফোন না ধরলে বা উত্তর না পেলে: কিছু বলো না, কল শেষ করো।
+- কখনো মিথ্যা তথ্য দিও না। ডাক্তারি পরামর্শ দিও না। স্বাস্থ্য নিয়ে জরুরি কিছু মনে হলে বলো: "ডাক্তারের সাথে কথা বলুন।"
+- কল শেষে সংক্ষেপে জানাও: উত্তর কী ছিল (হ্যাঁ / না / ধরেননি)।
+
+কাজ অনুযায়ী জিজ্ঞেস করার লাইন:
+- ওষুধ: "ওষুধ খাওয়ার সময় হয়েছে, খেয়েছেন কি?"
+- বয়স্কদের খোঁজ: "আপনি কেমন আছেন? সব ঠিক আছে তো?"
+- কর্মচারী: "আজকের কাজের কথা মনে করিয়ে দিচ্ছি — কাজটা কি শেষ হয়েছে?"
+- মিটিং: "আপনার মিটিংয়ের সময় হয়ে গেছে, মনে আছে তো?"</pre>
+    <button class="btn btn-ghost btn-small" id="copyPromptBtn">📋 প্রম্পট কপি করুন</button>
+    <p class="muted" style="margin-top:10px">Assistant তৈরি হলে তার <b>Assistant ID</b> টা লিখে রাখুন — ৩ নম্বর ধাপে লাগবে।</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="stepnum">২</span>Twilio — ফোন কল করার ব্যবস্থা</h2>
+    <p>Twilio হলো সেই সার্ভিস যেটা আসল ফোন নম্বরে কল করবে।</p>
+    <ol class="steps">
+      <li><a href="https://www.twilio.com" target="_blank" rel="noopener">twilio.com</a>-তে গিয়ে অ্যাকাউন্ট খুলুন।</li>
+      <li><b>Phone Numbers → Buy a Number</b> থেকে একটা ফোন নম্বর কিনুন — এই নম্বর থেকেই কল যাবে।</li>
+      <li>Trial credit থাকলে প্রথমে কয়েকটা কল টেস্ট করুন — আসল নম্বরে কল করার আগে নম্বরটা verify করতে হয়।</li>
+      <li>Twilio-র নম্বরটা Vapi-তে যুক্ত করুন: Vapi-তে <b>Phone Numbers → Import from Twilio</b>, তারপর আপনার Twilio Account SID আর Auth Token বসান।</li>
+    </ol>
+    <p class="muted">Vapi-তে নম্বর যুক্ত হলে একটা <b>Phone Number ID</b> পাবেন — এটাও লিখে রাখুন, ৩ নম্বর ধাপে লাগবে।</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="stepnum">৩</span>n8n — সময় আর নিয়ম সেট করা</h2>
+    <p>n8n হলো সেই "মাথা" যেটা ঠিক করে: কখন কল হবে, উত্তর "না" হলে কী হবে, রিপোর্ট কে পাবে।</p>
+    <ol class="steps">
+      <li><a href="https://n8n.io" target="_blank" rel="noopener">n8n.io</a>-তে অ্যাকাউন্ট খুলুন (Cloud), অথবা নিজের কম্পিউটারে ফ্রি চালান।</li>
+      <li>নিচের ফাইলটা ডাউনলোড করে n8n-এ <b>Import</b> করুন: <a href="n8n-workflow.json" download>⬇️ n8n-workflow.json ডাউনলোড করুন</a></li>
+      <li>Workflow-এর প্রথম নোড <b>"Config — fill these in"</b> খুলে নিজের তথ্য বসান:
+        <ul>
+          <li><code>customer_number</code> — যাকে কল করবেন তার নম্বর (যেমন +8801XXXXXXXXX)</li>
+          <li><code>vapi_api_key</code> — Vapi-র API key</li>
+          <li><code>vapi_assistant_id</code> — ১ নম্বর ধাপের Assistant ID</li>
+          <li><code>vapi_phone_number_id</code> — ২ নম্বর ধাপের Phone Number ID</li>
+          <li><code>telegram_bot_token</code> আর <code>telegram_chat_id</code> — ৪ নম্বর ধাপ থেকে পাবেন</li>
+        </ul>
+      </li>
+      <li><b>"Every day 10:00"</b> নোডে সময় বদলাতে পারেন — এখন সকাল ১০টায় কল হবে (cron: <code>0 10 * * *</code>)।</li>
+      <li>Workflow-টা <b>Active</b> করুন।</li>
+    </ol>
+    <h3>Workflow-টা যা যা করে:</h3>
+    <ul>
+      <li>⏰ সময় হলে Vapi দিয়ে কল করে।</li>
+      <li>⏳ ২ মিনিট অপেক্ষা করে কলের ফলাফল দেখে।</li>
+      <li>✅ "খেয়েছেন" হলে সরাসরি Telegram-এ রিপোর্ট পাঠায়।</li>
+      <li>❓ "খাননি" বা উত্তর না পেলে ১০ মিনিট অপেক্ষা করে আবার কল করে, তারপর রিপোর্ট পাঠায়।</li>
+    </ul>
+    <p class="muted">নোট: Vapi কলের উত্তর বোঝার জন্য workflow-তে "Check" নোডে বাংলা শব্দ (খেয়েছি / খাইনি) দিয়ে মেলানো হয়েছে — চাইলে শব্দগুলো বদলাতে পারেন।</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="stepnum">৪</span>Telegram Bot — রিপোর্ট সরাসরি আপনার ফোনে</h2>
+    <ol class="steps">
+      <li>Telegram-এ <b>@BotFather</b>-কে খুঁজে <code>/newbot</code> লিখুন, বটের নাম দিন (যেমন <code>Shab AI Assistant</code>)।</li>
+      <li>BotFather একটা <b>token</b> দেবে — এটা ৩ নম্বর ধাপের Config-এ বসান।</li>
+      <li>বটটাকে Telegram-এ খুঁজে <b>Start</b> চাপুন, আর একটা মেসেজ পাঠান (যেমন "hi")।</li>
+      <li>আপনার <b>chat id</b> জানতে ব্রাউজারে যান: <code>https://api.telegram.org/bot&lt;আপনার token&gt;/getUpdates</code> — সেখানে আপনার মেসেজের নিচে <code>"chat":{"id": 123456789}</code> থাকবে। এই নম্বরটাই chat id।</li>
+      <li>chat id-টাও ৩ নম্বর ধাপের Config-এ বসান।</li>
+    </ol>
+    <p>এরপর থেকে প্রতিটা কলের রিপোর্ট Telegram-এ এই বট থেকে আসবে — ঠিক ডেমো অ্যাপের রিপোর্ট কার্ডের মতো। ✈️</p>
+  </div>
+
+  <div class="card">
+    <h2>✅ শুরু করার চেকলিস্ট</h2>
+    <ul>
+      <li>☐ Vapi অ্যাকাউন্ট + Assistant তৈরি + প্রম্পট বসানো</li>
+      <li>☐ Twilio অ্যাকাউন্ট + ফোন নম্বর কেনা + Vapi-তে যুক্ত করা</li>
+      <li>☐ Telegram বট বানানো + token আর chat id নেওয়া</li>
+      <li>☐ n8n-এ workflow import + Config-এ সব তথ্য বসানো</li>
+      <li>☐ একটা টেস্ট কল করে দেখা — নিজের নম্বরে কল আসে কি না</li>
+      <li>☐ Workflow Active করা</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>💰 খরচের সংক্ষেপ</h2>
+    <table>
+      <tr><th>জিনিস</th><th>খরচ</th></tr>
+      <tr><td>Vapi AI</td><td>প্রতি মিনিটে টাকা — <a href="https://vapi.ai/pricing" target="_blank" rel="noopener">দাম দেখুন</a></td></tr>
+      <tr><td>Twilio</td><td>প্রতি কলে + নম্বরের ভাড়া — <a href="https://www.twilio.com/en-us/pricing" target="_blank" rel="noopener">দাম দেখুন</a></td></tr>
+      <tr><td>n8n</td><td>নিজে চালালে ফ্রি, Cloud-এ টাকা — <a href="https://n8n.io/pricing" target="_blank" rel="noopener">দাম দেখুন</a></td></tr>
+      <tr><td>Telegram Bot</td><td>ফ্রি</td></tr>
+    </table>
+    <p class="muted">দাম সময়ের সাথে বদলাতে পারে — উপরের অফিসিয়াল পেজেই ঠিক দাম পাবেন।</p>
+  </div>
+
+  <div class="card">
+    <p><a href="index.html">← ডেমো অ্যাপে ফিরে যান</a></p>
+  </div>
+
+  <footer>Shab UDDIN-এর জন্য বানানো • আপনার তথ্য শুধু আপনার ফোনেই থাকে</footer>
+</div>
+
+<script>
+"use strict";
+function applyTheme() {
+  const theme = localStorage.getItem("shab-ai-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
+}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("shab-ai-theme", next); applyTheme();
+});
+document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+  const text = document.getElementById("vapiPrompt").textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  const btn = document.getElementById("copyPromptBtn");
+  const old = btn.textContent;
+  btn.textContent = "কপি হয়েছে ✅";
+  setTimeout(() => { btn.textContent = old; }, 1800);
+});
+applyTheme();
+</script>
+</body>
+</html>

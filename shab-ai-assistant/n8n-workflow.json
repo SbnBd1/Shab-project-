@@ -1,0 +1,406 @@
+{
+  "name": "Shab AI Assistant — medicine reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            }
+          ]
+        }
+      },
+      "id": "f885005d-0395-452b-b656-54fb5fa24201",
+      "name": "Every day 10:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "customer_number",
+              "value": "+8801XXXXXXXXX"
+            },
+            {
+              "name": "customer_name",
+              "value": "Ammu"
+            },
+            {
+              "name": "vapi_api_key",
+              "value": "YOUR_VAPI_API_KEY"
+            },
+            {
+              "name": "vapi_assistant_id",
+              "value": "YOUR_VAPI_ASSISTANT_ID"
+            },
+            {
+              "name": "vapi_phone_number_id",
+              "value": "YOUR_VAPI_PHONE_NUMBER_ID"
+            },
+            {
+              "name": "telegram_bot_token",
+              "value": "YOUR_TELEGRAM_BOT_TOKEN"
+            },
+            {
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0655adc2-4aea-4470-bc1c-10d766e87813",
+      "name": "Config — fill these in",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config — fill these in').item.json.vapi_api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"{{ $('Config — fill these in').item.json.vapi_assistant_id }}\",\n  \"phoneNumberId\": \"{{ $('Config — fill these in').item.json.vapi_phone_number_id }}\",\n  \"customer\": {\n    \"number\": \"{{ $('Config — fill these in').item.json.customer_number }}\",\n    \"name\": \"{{ $('Config — fill these in').item.json.customer_name }}\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "384cf56a-f016-47cb-a1f3-8d0f7de75c25",
+      "name": "Call via Vapi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "id": "0cdeadb4-409c-45c2-a7d8-c2cee301c0a6",
+      "name": "Wait 2 minutes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.vapi.ai/call/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config — fill these in').item.json.vapi_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "2ac23800-cfd6-4158-a627-e3865601ec9e",
+      "name": "Get call result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads the Vapi call result and decides if the medicine was taken.\n// It looks for Bengali/English words in the call summary + transcript.\n// Adjust the words below if your assistant phrases answers differently.\nconst j = $input.first().json;\nconst text = ((j.analysis && j.analysis.summary) || '') + ' ' + (j.transcript || '');\nconst notTaken = /খাইনি|খাই নি|not taken|didn't take|did not take/i.test(text);\nconst taken = /খেয়েছি|খেয়েছি|taken|i took/i.test(text);\nreturn [{ json: { ...j, medicineTaken: taken && !notTaken, checkText: text.slice(0, 500) } }];\n"
+      },
+      "id": "a13ea1d0-ad54-461b-b87a-8419ac4a7d2a",
+      "name": "Check: medicine taken?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "3f9985e0-0668-438b-8f88-c7978ca236fe",
+              "leftValue": "={{ $json.medicineTaken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true
+      },
+      "id": "71419dfb-6e76-4ca0-beb9-46b5e18675ed",
+      "name": "IF: not taken",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $('Config — fill these in').item.json.telegram_bot_token }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "= {\n  \"chat_id\": \"{{ $('Config — fill these in').item.json.telegram_chat_id }}\",\n  \"text\": \"✅ রিপোর্ট: \" + $('Config — fill these in').item.json.customer_name + \" ওষুধ খেয়েছেন।\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "f6ac756e-9da5-4a50-b001-405f4146f2e1",
+      "name": "Report: taken ✅",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "minutes"
+      },
+      "id": "54316e68-14d0-4eaf-80a3-8e272e5fc83e",
+      "name": "Wait 10 minutes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config — fill these in').item.json.vapi_api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"{{ $('Config — fill these in').item.json.vapi_assistant_id }}\",\n  \"phoneNumberId\": \"{{ $('Config — fill these in').item.json.vapi_phone_number_id }}\",\n  \"customer\": {\n    \"number\": \"{{ $('Config — fill these in').item.json.customer_number }}\",\n    \"name\": \"{{ $('Config — fill these in').item.json.customer_name }}\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "48427517-9670-4ae1-a316-a487aec3c0fd",
+      "name": "Call again (Vapi)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $('Config — fill these in').item.json.telegram_bot_token }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "= {\n  \"chat_id\": \"{{ $('Config — fill these in').item.json.telegram_chat_id }}\",\n  \"text\": \"🔁 রিপোর্ট: \" + $('Config — fill these in').item.json.customer_name + \"-কে ১০ মিনিট পর আবার কল করা হয়েছে।\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "2815ab8b-523f-4b8b-be06-57ce39fe3474",
+      "name": "Report: follow-up done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Every day 10:00": {
+      "main": [
+        [
+          {
+            "node": "Config — fill these in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config — fill these in": {
+      "main": [
+        [
+          {
+            "node": "Call via Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call via Vapi": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get call result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get call result": {
+      "main": [
+        [
+          {
+            "node": "Check: medicine taken?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check: medicine taken?": {
+      "main": [
+        [
+          {
+            "node": "IF: not taken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: not taken": {
+      "main": [
+        [
+          {
+            "node": "Report: taken ✅",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10 minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Call again (Vapi)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call again (Vapi)": {
+      "main": [
+        [
+          {
+            "node": "Report: follow-up done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
