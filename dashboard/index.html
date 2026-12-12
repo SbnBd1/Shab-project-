@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shab Alert Dashboard — চাকরি ও খবর</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --text:#101a2a; --muted:#5b6b82;
+  --border:#dbe4f2; --accent:#1d4ed8; --accent2:#0ea5e9;
+  --radius:18px; --shadow:0 4px 18px rgba(30,64,175,.10);
+}
+[data-theme="dark"]{
+  --bg:#0a0f1a; --surface:#121a2a; --surface2:#1a2538; --text:#e8effc; --muted:#93a5c0;
+  --border:#24334d; --accent:#60a5fa; --accent2:#38bdf8;
+  --shadow:0 4px 18px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:22px}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px}
+h2.sec{font-size:16px;margin-bottom:12px}
+.item{display:block;padding:11px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}
+.item:last-child{border-bottom:none}
+.item b{font-size:14.5px;line-height:1.5;display:block}
+.item span{font-size:12.5px;color:var(--muted)}
+.job{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;text-decoration:none;color:var(--text);margin-bottom:9px}
+.job:active{transform:scale(.98)}
+.job b{font-size:14.5px}
+.job .arr{margin-left:auto;color:var(--muted);font-size:18px}
+.note{font-size:13.5px;color:var(--muted);line-height:1.7}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🤖 Shab Alert Dashboard</h1>
+    <button class="hbtn" id="themeBtn">🌙 / ☀️</button>
+  </div>
+  <p class="sub">প্রতিদিন সকালে অটোমেটিক আপডেট হয় · <span id="updated">লোড হচ্ছে…</span></p>
+
+  <div class="card">
+    <h2 class="sec">📰 ফ্রান্সের খবর</h2>
+    <div id="news"><p class="empty">লোড হচ্ছে…</p></div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">💼 চাকরি খুঁজুন — Fontenay-sous-Bois</h2>
+    <div id="jobs"><p class="empty">লোড হচ্ছে…</p></div>
+    <p class="note">লিংকে চাপ দিলেই সরাসরি সার্চ রেজাল্ট খুলবে। নতুন চাকরি দেখলে Muse-কে বলুন, আবেদন তৈরি করে দেবে।</p>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">📱 Telegram-এ পেতে চান?</h2>
+    <p class="note">বট সেটআপের ধাপগুলো <b>telegram-bot/README.md</b> ফাইলে বাংলায় দেওয়া আছে। একবার সেটআপ করলেই প্রতিদিন সকালে এই আপডেট Telegram-এও যাবে।</p>
+  </div>
+
+  <footer>Shab Alert Bot · GitHub Actions দিয়ে চলে · সম্পূর্ণ ফ্রি</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let theme = 'light';
+try{ theme = localStorage.getItem('dash_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch(e){}
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  try{ localStorage.setItem('dash_theme', theme); }catch(e){}
+  applyTheme();
+});
+
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function load(){
+  try{
+    const res = await fetch('alerts.json?t=' + Date.now());
+    if(!res.ok) throw new Error('no data');
+    const data = await res.json();
+    const d = new Date(data.updated);
+    $('updated').textContent = 'শেষ আপডেট: ' + d.toLocaleString('bn-BD', {timeZone:'Europe/Paris', dateStyle:'medium', timeStyle:'short'});
+    if(data.news && data.news.length){
+      $('news').innerHTML = data.news.map(n =>
+        `<a class="item" href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b><span>${esc(n.source)}</span></a>`
+      ).join('');
+    } else {
+      $('news').innerHTML = '<p class="empty">আজ খবর আনা যায়নি।</p>';
+    }
+    if(data.jobs && data.jobs.length){
+      $('jobs').innerHTML = data.jobs.map(j =>
+        `<a class="job" href="${esc(j.url)}" target="_blank" rel="noopener"><b>${esc(j.label)}</b><span class="arr">›</span></a>`
+      ).join('');
+    }
+  }catch(e){
+    $('updated').textContent = 'ডেটা এখনো তৈরি হয়নি — প্রথম রান আগামীকাল সকালে।';
+    $('news').innerHTML = '<p class="empty">এখনো কোনো আপডেট নেই।</p>';
+    $('jobs').innerHTML = '<p class="empty">এখনো কোনো আপডেট নেই।</p>';
+  }
+}
+load();
+</script>
+</body>
+</html>
