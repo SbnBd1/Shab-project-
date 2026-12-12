@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CV মেকার — ফরাসি CV বানান</title>
+<meta name="description" content="বাংলা নির্দেশনায় ধাপে ধাপে সুন্দর ফরাসি CV বানান, PDF ডাউনলোড করুন। ফ্রি।">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --text:#101a2a; --muted:#5b6b82;
+  --border:#dbe4f2; --accent:#1d4ed8; --accent2:#0ea5e9; --danger:#dc2626;
+  --radius:18px; --shadow:0 4px 18px rgba(30,64,175,.10);
+}
+[data-theme="dark"]{
+  --bg:#0a0f1a; --surface:#121a2a; --surface2:#1a2538; --text:#e8effc; --muted:#93a5c0;
+  --border:#24334d; --accent:#60a5fa; --accent2:#38bdf8;
+  --shadow:0 4px 18px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.55}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+@media(min-width:980px){.layout{grid-template-columns:minmax(380px,1fr) 1.15fr;align-items:start}
+  .preview-col{position:sticky;top:14px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h2.sec{font-size:16px;margin-bottom:6px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field label small{color:var(--muted);font-weight:600}
+.field input[type=text],.field input[type=tel],.field input[type=email],.field textarea,.field select{
+  width:100%;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  border-radius:11px;padding:11px 12px;font-size:15px;font-family:inherit}
+.field textarea{resize:vertical;min-height:74px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.small{padding:8px 13px;font-size:13px}
+.btn.danger-ghost{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.entry{border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--surface2)}
+.entry .entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.entry .entry-head b{font-size:13.5px}
+.entry input,.entry textarea,.entry select{background:var(--surface)!important}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:4px 0 10px}
+.check input{width:19px;height:19px;accent-color:var(--accent)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-weight:600;font-family:inherit}
+.chip:active{transform:scale(.95)}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.tpl-row{display:flex;gap:9px;flex-wrap:wrap}
+.tpl-btn{flex:1;min-width:96px;border:2px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:12px 8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px}
+.tpl-btn.sel{border-color:var(--accent)}
+.tpl-btn .sw{display:block;height:34px;border-radius:8px;margin-bottom:7px}
+.colors{display:flex;gap:9px;margin-top:13px}
+.color-dot{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.color-dot.sel{border-color:var(--text)}
+.photo-row{display:flex;align-items:center;gap:14px}
+.photo-prev{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--border);background:var(--surface2)}
+.note{font-size:13px;color:var(--muted);line-height:1.65}
+.fab-bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;z-index:50}
+.fab-bar .btn{flex:1;max-width:300px;justify-content:center}
+@media(min-width:980px){.fab-bar{display:none}.wrap{padding-bottom:48px}}
+body.show-preview .form-col{display:none}
+@media(min-width:980px){body.show-preview .form-col{display:block}}
+
+/* ---------- CV page (A4) ---------- */
+.preview-shell{background:#94a3b8;border-radius:var(--radius);padding:14px;overflow:hidden}
+[data-theme="dark"] .preview-shell{background:#1e293b}
+#cvScale{transform-origin:top left}
+#cvPage{width:794px;height:1123px;background:#fff;color:#1f2937;overflow:hidden;position:relative;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#cvPage .cv-accent{color:var(--cv-accent,#1d4ed8)}
+#cvPage h3.cv-sec{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--cv-accent,#1d4ed8);
+  border-bottom:2px solid var(--cv-accent,#1d4ed8);padding-bottom:5px;margin:20px 0 11px}
+#cvPage .exp-item{margin-bottom:14px}
+#cvPage .exp-top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+#cvPage .exp-role{font-weight:700;font-size:16.5px;color:#111827}
+#cvPage .exp-date{font-size:13px;color:#6b7280;white-space:nowrap;font-weight:600}
+#cvPage .exp-comp{font-size:14.5px;color:var(--cv-accent,#1d4ed8);font-weight:600;margin:1px 0 4px}
+#cvPage .exp-desc{font-size:13.8px;line-height:1.5;color:#374151;white-space:pre-line}
+#cvPage .edu-item{margin-bottom:9px;font-size:14.5px}
+#cvPage .edu-item b{color:#111827}
+#cvPage .skill-list{display:flex;flex-wrap:wrap;gap:7px}
+#cvPage .skill-tag{background:#eef2f9;border:1px solid #dbe4f2;color:#1f2937;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+#cvPage .lang-item{display:flex;justify-content:space-between;font-size:14.5px;padding:4px 0;border-bottom:1px dotted #d1d5db}
+#cvPage .summary{font-size:14.5px;line-height:1.6;color:#374151}
+/* modern */
+#cvPage.tpl-modern{display:grid;grid-template-columns:262px 1fr}
+#cvPage.tpl-modern .cv-side{background:var(--cv-accent,#1d4ed8);color:#fff;padding:36px 26px}
+#cvPage.tpl-modern .cv-side img{width:148px;height:148px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.85);display:block;margin:0 auto 18px}
+#cvPage.tpl-modern .cv-side h3.cv-sec{color:#fff;border-color:rgba(255,255,255,.6)}
+#cvPage.tpl-modern .cv-side .contact-line{font-size:13.8px;line-height:1.5;margin-bottom:9px;word-break:break-word}
+#cvPage.tpl-modern .cv-side .skill-tag{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+#cvPage.tpl-modern .cv-side .lang-item{border-color:rgba(255,255,255,.35)}
+#cvPage.tpl-modern .cv-main{padding:38px 36px}
+#cvPage.tpl-modern .cv-name{font-size:33px;font-weight:800;color:#111827;line-height:1.12}
+#cvPage.tpl-modern .cv-title{font-size:17px;color:var(--cv-accent,#1d4ed8);font-weight:700;margin-top:5px}
+/* classic */
+#cvPage.tpl-classic{padding:44px 52px}
+#cvPage.tpl-classic .cv-head{text-align:center;border-bottom:3px solid var(--cv-accent,#1d4ed8);padding-bottom:18px}
+#cvPage.tpl-classic .cv-head img{width:112px;height:112px;border-radius:50%;object-fit:cover;margin-bottom:10px}
+#cvPage.tpl-classic .cv-name{font-size:32px;font-weight:800;color:#111827}
+#cvPage.tpl-classic .cv-title{font-size:16.5px;color:var(--cv-accent,#1d4ed8);font-weight:700;margin-top:4px}
+#cvPage.tpl-classic .cv-contact{font-size:13.8px;color:#4b5563;margin-top:8px}
+/* minimal */
+#cvPage.tpl-minimal{padding:46px 54px}
+#cvPage.tpl-minimal .cv-head{display:flex;gap:24px;align-items:center}
+#cvPage.tpl-minimal .cv-head img{width:104px;height:104px;border-radius:18px;object-fit:cover}
+#cvPage.tpl-minimal .cv-name{font-size:31px;font-weight:800;color:#111827}
+#cvPage.tpl-minimal .cv-title{font-size:16px;color:var(--cv-accent,#1d4ed8);font-weight:700;margin-top:3px}
+#cvPage.tpl-minimal .cv-contact{font-size:13.8px;color:#4b5563;margin-top:7px;line-height:1.6}
+#cvPage.tpl-minimal h3.cv-sec{border-bottom:1px solid #e5e7eb}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .wrap,.fab-bar{display:none!important}
+  #printArea{display:block!important}
+  #printArea #cvPage{box-shadow:none;width:210mm;height:297mm}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>📄 CV মেকার</h1>
+      <p class="sub">বাংলা নির্দেশনায় তথ্য বসান, সুন্দর ফরাসি CV তৈরি হয়ে যাবে। আপনার তথ্য আগেই বসানো আছে — বদলে নিজের মতো করুন। সব তথ্য আপনার ফোনেই থাকে।</p>
+    </div>
+    <button class="hbtn" id="themeBtn">🌙 / ☀️</button>
+  </div>
+
+  <div class="layout">
+    <div class="form-col" id="formCol"></div>
+    <div class="preview-col">
+      <div class="card">
+        <h2 class="sec">🎨 ডিজাইন বেছে নিন</h2>
+        <div class="tpl-row" id="tplRow"></div>
+        <div class="colors" id="colorRow"></div>
+        <div class="row">
+          <button class="btn primary" id="pdfBtn">⬇️ PDF ডাউনলোড</button>
+          <button class="btn ghost" id="resetBtn">🗑️ খালি করুন</button>
+        </div>
+        <p class="note" style="margin-top:11px">📱 <b>iPhone-এ PDF:</b> ডাউনলোড বাটনে চাপ দিলে প্রিন্ট পেজ খুলবে — সেখানে দুই আঙুলে ছবিটা বড় করুন (pinch), তারপর শেয়ার বাটনে চাপ দিয়ে <b>Save to Files</b> বেছে নিন।</p>
+      </div>
+      <div class="preview-shell" id="previewShell">
+        <div id="cvScale"><div id="cvPage"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fab-bar">
+  <button class="btn ghost" id="toggleViewBtn">👁️ CV দেখুন</button>
+  <button class="btn primary" id="pdfBtn2">⬇️ PDF</button>
+</div>
+
+<div id="printArea"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let theme = 'light';
+try{ theme = localStorage.getItem('cvm_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark'?'light':'dark';
+  try{ localStorage.setItem('cvm_theme', theme); }catch(e){}
+  applyTheme();
+});
+
+// ---------- default data (Shahab) ----------
+const DEFAULT_STATE = {
+  name:'Shab UDDIN',
+  title:'Responsable de restauration',
+  phone:'07 83 88 90 98',
+  email:'shahabuddin786@yahoo.com',
+  city:'Fontenay-sous-Bois (94120)',
+  photo:'',
+  summary:"Titulaire du CAP Accueil (2021) et formé aux règles HACCP (2018), je dispose de plus de neuf ans d'expérience en restauration et en relation client, dont environ cinq ans comme manager de restaurant. Habitué à l'accueil, à la caisse et à la coordination du service, je forme les nouveaux collaborateurs et je veille à un service fluide, même aux heures de pointe.",
+  experiences:[
+    {role:'Responsable', company:'TJ Grocery', city:'Fontenay-sous-Bois', start:'Nov. 2025', end:'', current:true,
+     desc:"Gestion du magasin au quotidien : accueil des clients, caisse, réception et mise en rayon des produits, inventaires et coordination de l'équipe."},
+    {role:'Manager de restaurant', company:'Burger King', city:'Fontenay-sous-Bois', start:'Janv. 2021', end:'Oct. 2025', current:false,
+     desc:"Management du restaurant : organisation du service, formation des équipiers, gestion des stocks et des commandes, caisse et relation client."},
+    {role:'Équipier polyvalent', company:'Burger King', city:'Fontenay-sous-Bois', start:'Nov. 2018', end:'Janv. 2021', current:false,
+     desc:"Accueil des clients, prise de commandes, préparation et service, entretien du restaurant."},
+    {role:'Cuisinier', company:'Bistro Burger', city:'Paris 1er', start:'Juin 2017', end:'Sept. 2018', current:false,
+     desc:"Préparation des plats, cuisson, dressage et respect des règles d'hygiène (HACCP)."},
+    {role:'Équipier polyvalent', company:'Franprix', city:'Fontenay-sous-Bois', start:'Mars 2016', end:'Mai 2017', current:false,
+     desc:"Mise en rayon, caisse, accueil et conseil aux clients."},
+    {role:'Réceptionniste', company:'Hôtel Particulier Montmartre', city:'Paris', start:'Mars 2016', end:'Juin 2016', current:false,
+     desc:"Accueil des clients, arrivées et départs, renseignements et service en chambre."},
+  ],
+  education:[
+    {title:'CAP Accueil', school:'', year:'2021'},
+    {title:'Formation HACCP (hygiène alimentaire)', school:'', year:'2018'},
+  ],
+  skills:['Management d\'équipe','Accueil client','Service en salle','Caisse','HACCP','Gestion des stocks','Formation du personnel','Room service'],
+  languages:[
+    {name:'Bengali', level:'Langue maternelle'},
+    {name:'Français', level:'Courant'},
+    {name:'Anglais', level:'Intermédiaire (B1)'},
+    {name:'Hindi', level:'Courant'},
+    {name:'Ourdou', level:'Courant'},
+  ],
+  interests:'',
+  tpl:'modern',
+  color:'#1d4ed8',
+};
+const EMPTY_STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+EMPTY_STATE.name=''; EMPTY_STATE.title=''; EMPTY_STATE.phone=''; EMPTY_STATE.email='';
+EMPTY_STATE.city=''; EMPTY_STATE.summary=''; EMPTY_STATE.photo='';
+EMPTY_STATE.experiences=[{role:'',company:'',city:'',start:'',end:'',current:false,desc:''}];
+EMPTY_STATE.education=[{title:'',school:'',year:''}];
+EMPTY_STATE.skills=[]; EMPTY_STATE.languages=[{name:'',level:'Courant'}];
+
+let S;
+try{
+  const saved = localStorage.getItem('cvm_state');
+  S = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+}catch(e){ S = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+
+function save(){
+  try{ localStorage.setItem('cvm_state', JSON.stringify(S)); }catch(e){}
+}
+
+const SKILL_SUGGESTIONS = ['Accueil client','Service en salle','Room service','Réception','Caisse','HACCP',
+  'Management d\'équipe','Gestion des stocks','Inventaire','Formation du personnel','Cuisine','Barista',
+  'Vente','Mise en rayon','Relation client','Travail en équipe','Permis B','Anglais'];
+const SUMMARY_TEMPLATES = [
+  {label:'🍽️ রেস্তোরাঁ', text:"Professionnel de la restauration avec plus de neuf ans d'expérience, dont environ cinq ans comme manager. Organisé et rigoureux, je maîtrise l'accueil des clients, la coordination du service et la formation des équipes, dans le respect des règles d'hygiène HACCP."},
+  {label:'🏨 হোটেল / রিসেপশন', text:"Expérience en réception hôtelière et en relation client, avec un excellent sens de l'accueil et du service. À l'aise avec les arrivées et départs, les renseignements aux clients et le travail en équipe, je parle français couramment ainsi que bengali, hindi et ourdou."},
+  {label:'🛒 দোকান / বিক্রি', text:"Expérience en commerce et en grande distribution : accueil et conseil aux clients, caisse, mise en rayon et gestion des stocks. Sérieux, ponctuel et doté d'un bon relationnel, je m'adapte rapidement à un nouvel environnement de travail."},
+];
+const LANG_LEVELS = ['Langue maternelle','Courant','Intermédiaire (B1)','Débutant (A2)'];
+const TEMPLATES = [
+  {id:'modern', label:'আধুনিক', sw:'linear-gradient(90deg,#1d4ed8 32%,#eef2f9 32%)'},
+  {id:'classic', label:'ক্লাসিক', sw:'linear-gradient(180deg,#eef2f9 30%,#1d4ed8 30%,#1d4ed8 38%,#fff 38%)'},
+  {id:'minimal', label:'সিম্পল', sw:'linear-gradient(180deg,#fff 55%,#eef2f9 55%)'},
+];
+const COLORS = ['#1d4ed8','#0f766e','#7c3aed','#b91c1c','#b45309','#111827'];
+
+// ---------- form ----------
+function field(label, inner, hint){
+  return `<div class="field"><label>${label}${hint?` <small>${hint}</small>`:''}</label>${inner}</div>`;
+}
+function textInput(path, value, ph, type){
+  return `<input type="${type||'text'}" data-path="${path}" value="${esc(value)}" placeholder="${esc(ph||'')}">`;
+}
+
+function renderForm(){
+  const expHtml = S.experiences.map((e,i)=>`
+    <div class="entry">
+      <div class="entry-head"><b>কাজ ${i+1}</b>
+        <button class="btn small danger-ghost" data-del-exp="${i}">🗑️ মুছুন</button></div>
+      <div class="grid2">
+        ${field('পদের নাম (ফরাসি)', textInput(`exp.${i}.role`, e.role, 'Ex : Manager de restaurant'))}
+        ${field('কোম্পানি / হোটেল', textInput(`exp.${i}.company`, e.company, 'Ex : Burger King'))}
+      </div>
+      <div class="grid2">
+        ${field('শহর', textInput(`exp.${i}.city`, e.city, 'Ex : Paris'))}
+        ${field('শুরু', textInput(`exp.${i}.start`, e.start, 'Ex : Janv. 2021'))}
+      </div>
+      <label class="check"><input type="checkbox" data-path="exp.${i}.current" ${e.current?'checked':''}> এখনো এখানে কাজ করি</label>
+      ${e.current?'':field('শেষ', textInput(`exp.${i}.end`, e.end, 'Ex : Oct. 2025'))}
+      ${field('কাজের বিবরণ (ফরাসি)', `<textarea data-path="exp.${i}.desc" placeholder="Ex : Accueil des clients, caisse, service en salle...">${esc(e.desc)}</textarea>`)}
+    </div>`).join('');
+
+  const eduHtml = S.education.map((e,i)=>`
+    <div class="entry">
+      <div class="entry-head"><b>শিক্ষা ${i+1}</b>
+        <button class="btn small danger-ghost" data-del-edu="${i}">🗑️ মুছুন</button></div>
+      ${field('ডিপ্লোমা / ট্রেনিং', textInput(`edu.${i}.title`, e.title, 'Ex : CAP Accueil'))}
+      <div class="grid2">
+        ${field('স্কুল / প্রতিষ্ঠান', textInput(`edu.${i}.school`, e.school, 'ঐচ্ছিক'))}
+        ${field('বছর', textInput(`edu.${i}.year`, e.year, 'Ex : 2021'))}
+      </div>
+    </div>`).join('');
+
+  const langHtml = S.languages.map((l,i)=>`
+    <div class="entry">
+      <div class="entry-head"><b>ভাষা ${i+1}</b>
+        <button class="btn small danger-ghost" data-del-lang="${i}">🗑️ মুছুন</button></div>
+      <div class="grid2">
+        ${field('ভাষার নাম (ফরাসি)', textInput(`lang.${i}.name`, l.name, 'Ex : Français'))}
+        ${field('স্তর', `<select data-path="lang.${i}.level">${LANG_LEVELS.map(lv=>
+          `<option ${lv===l.level?'selected':''}>${lv}</option>`).join('')}</select>`)}
+      </div>
+    </div>`).join('');
+
+  $('formCol').innerHTML = `
+  <div class="card">
+    <h2 class="sec">👤 ব্যক্তিগত তথ্য</h2>
+    <p class="hint">CV-তে যা দেখা যাবে। নাম ও পদের নাম ফরাসিতে লিখুন।</p>
+    <div class="photo-row" style="margin-bottom:14px">
+      <img class="photo-prev" id="photoPrev" src="${S.photo||''}" alt="" style="${S.photo?'':'display:none'}">
+      <div>
+        <label class="btn ghost small" for="photoInput">📷 ছবি বসান</label>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        ${S.photo?'<button class="btn small danger-ghost" id="photoDel" style="margin-left:7px">ছবি মুছুন</button>':''}
+        <p class="hint" style="margin:7px 0 0">ছবি ঐচ্ছিক, তবে হোটেলের কাজে ছবি থাকলে ভালো।</p>
+      </div>
+    </div>
+    <div class="grid2">
+      ${field('পুরো নাম', textInput('name', S.name, 'Ex : Shab UDDIN'))}
+      ${field('পদের নাম', textInput('title', S.title, 'Ex : Responsable de restauration'))}
+    </div>
+    <div class="grid2">
+      ${field('ফোন', textInput('phone', S.phone, 'Ex : 07 83 88 90 98', 'tel'))}
+      ${field('ইমেইল', textInput('email', S.email, 'Ex : nom@email.com', 'email'))}
+    </div>
+    ${field('শহর', textInput('city', S.city, 'Ex : Fontenay-sous-Bois (94120)'))}
+  </div>
+
+  <div class="card">
+    <h2 class="sec">✍️ নিজের সম্পর্কে (Profil)</h2>
+    <p class="hint">২-৩ লাইনে নিজের অভিজ্ঞতা। তৈরি লেখা বেছে নিয়ে বদলে নিতে পারেন:</p>
+    <div class="chips" style="margin:0 0 12px">
+      ${SUMMARY_TEMPLATES.map((t,i)=>`<button class="chip" data-summary="${i}">${t.label}</button>`).join('')}
+    </div>
+    <div class="field"><textarea data-path="summary" style="min-height:110px" placeholder="Ex : Professionnel de la restauration avec...">${esc(S.summary)}</textarea></div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">💼 কাজের অভিজ্ঞতা</h2>
+    <p class="hint">সবচেয়ে নতুন কাজটা সবার উপরে রাখুন।</p>
+    ${expHtml}
+    <button class="btn ghost" id="addExp">➕ আরেকটা কাজ যোগ করুন</button>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🎓 শিক্ষা ও ট্রেনিং</h2>
+    ${eduHtml}
+    <button class="btn ghost" id="addEdu">➕ আরেকটা যোগ করুন</button>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">⭐ দক্ষতা (Compétences)</h2>
+    <p class="hint">নিচের বাটনে চাপ দিয়ে বেছে নিন, বা নিজে লিখুন (কমা দিয়ে আলাদা করুন)।</p>
+    <div class="field"><input type="text" id="skillsInput" value="${esc(S.skills.join(', '))}" placeholder="Ex : Accueil client, Caisse, HACCP"></div>
+    <div class="chips">
+      ${SKILL_SUGGESTIONS.map(s=>`<button class="chip ${S.skills.includes(s)?'on':''}" data-skill="${esc(s)}">${esc(s)}</button>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🌍 ভাষা (Langues)</h2>
+    ${langHtml}
+    <button class="btn ghost" id="addLang">➕ আরেকটা ভাষা যোগ করুন</button>
+    <div style="margin-top:16px">
+      ${field('শখ / অন্যান্য (ঐচ্ছিক)', textInput('interests', S.interests, 'Ex : Football, cuisine, musique'))}
+    </div>
+  </div>`;
+
+  bindForm();
+}
+
+function setPath(path, value){
+  const parts = path.split('.');
+  if(parts.length === 1){ S[parts[0]] = value; return; }
+  const [kind, idx, key] = parts;
+  const list = kind==='exp' ? S.experiences : kind==='edu' ? S.education : S.languages;
+  if(list[Number(idx)]) list[Number(idx)][key] = value;
+}
+
+function bindForm(){
+  document.querySelectorAll('[data-path]').forEach(el=>{
+    const ev = el.type==='checkbox' || el.tagName==='SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, ()=>{
+      const val = el.type==='checkbox' ? el.checked : el.value;
+      setPath(el.dataset.path, val);
+      save(); renderPreview();
+      if(el.type==='checkbox') renderForm();
+    });
+  });
+  document.querySelectorAll('[data-summary]').forEach(el=>el.addEventListener('click',()=>{
+    S.summary = SUMMARY_TEMPLATES[Number(el.dataset.summary)].text;
+    save(); renderForm(); renderPreview();
+  }));
+  document.querySelectorAll('[data-skill]').forEach(el=>el.addEventListener('click',()=>{
+    const s = el.dataset.skill;
+    const i = S.skills.indexOf(s);
+    if(i>=0) S.skills.splice(i,1); else S.skills.push(s);
+    save(); renderForm(); renderPreview();
+  }));
+  const si = $('skillsInput');
+  if(si) si.addEventListener('input', ()=>{
+    S.skills = si.value.split(',').map(x=>x.trim()).filter(Boolean);
+    save(); renderPreview();
+  });
+  const add = (id, fn)=>{ const el = $(id); if(el) el.addEventListener('click', fn); };
+  add('addExp', ()=>{ S.experiences.push({role:'',company:'',city:'',start:'',end:'',current:false,desc:''}); save(); renderForm(); renderPreview(); });
+  add('addEdu', ()=>{ S.education.push({title:'',school:'',year:''}); save(); renderForm(); renderPreview(); });
+  add('addLang', ()=>{ S.languages.push({name:'',level:'Courant'}); save(); renderForm(); renderPreview(); });
+  document.querySelectorAll('[data-del-exp]').forEach(el=>el.addEventListener('click',()=>{
+    S.experiences.splice(Number(el.dataset.delExp),1); save(); renderForm(); renderPreview();
+  }));
+  document.querySelectorAll('[data-del-edu]').forEach(el=>el.addEventListener('click',()=>{
+    S.education.splice(Number(el.dataset.delEdu),1); save(); renderForm(); renderPreview();
+  }));
+  document.querySelectorAll('[data-del-lang]').forEach(el=>el.addEventListener('click',()=>{
+    S.languages.splice(Number(el.dataset.delLang),1); save(); renderForm(); renderPreview();
+  }));
+  const pi = $('photoInput');
+  if(pi) pi.addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const img = new Image();
+    img.onload = ()=>{
+      const size = Math.min(img.width, img.height);
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 360;
+      cv.getContext('2d').drawImage(img, (img.width-size)/2, Math.max(0,(img.height-size)*0.18), size, size, 0, 0, 360, 360);
+      S.photo = cv.toDataURL('image/jpeg', 0.82);
+      save(); renderForm(); renderPreview();
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  const pd = $('photoDel');
+  if(pd) pd.addEventListener('click', ()=>{ S.photo=''; save(); renderForm(); renderPreview(); });
+}
+
+// ---------- preview ----------
+function expHtml(){
+  return S.experiences.filter(e=>e.role||e.company).map(e=>`
+    <div class="exp-item">
+      <div class="exp-top"><span class="exp-role">${esc(e.role)}</span>
+        <span class="exp-date">${esc(e.start)}${e.start?' — ':''}${e.current?"Aujourd'hui":esc(e.end)}</span></div>
+      <div class="exp-comp">${esc(e.company)}${e.city?' · '+esc(e.city):''}</div>
+      ${e.desc?`<div class="exp-desc">${esc(e.desc)}</div>`:''}
+    </div>`).join('');
+}
+function eduHtml(){
+  return S.education.filter(e=>e.title).map(e=>`
+    <div class="edu-item"><b>${esc(e.title)}</b>${e.school?' — '+esc(e.school):''}${e.year?' <span style="color:#6b7280">('+esc(e.year)+')</span>':''}</div>`).join('');
+}
+function skillsHtml(){
+  return S.skills.length ? `<div class="skill-list">${S.skills.map(s=>`<span class="skill-tag">${esc(s)}</span>`).join('')}</div>` : '';
+}
+function langsHtml(){
+  return S.languages.filter(l=>l.name).map(l=>
+    `<div class="lang-item"><span>${esc(l.name)}</span><b>${esc(l.level)}</b></div>`).join('');
+}
+function contactLines(sep){
+  return [S.phone && '📞 '+esc(S.phone), S.email && '✉️ '+esc(S.email), S.city && '📍 '+esc(S.city)]
+    .filter(Boolean).join(sep);
+}
+
+function renderPreview(){
+  const page = $('cvPage');
+  page.className = 'tpl-' + S.tpl;
+  page.style.setProperty('--cv-accent', S.color);
+  const photo = S.photo ? `<img src="${S.photo}" alt="">` : '';
+  const mainSections = `
+    ${S.summary?`<h3 class="cv-sec">Profil</h3><p class="summary">${esc(S.summary)}</p>`:''}
+    ${expHtml()?`<h3 class="cv-sec">Expérience professionnelle</h3>${expHtml()}`:''}
+    ${eduHtml()?`<h3 class="cv-sec">Formation</h3>${eduHtml()}`:''}`;
+  const sideSections = `
+    ${skillsHtml()?`<h3 class="cv-sec">Compétences</h3>${skillsHtml()}`:''}
+    ${langsHtml()?`<h3 class="cv-sec">Langues</h3>${langsHtml()}`:''}
+    ${S.interests?`<h3 class="cv-sec">Centres d'intérêt</h3><p style="font-size:14px;line-height:1.55">${esc(S.interests)}</p>`:''}`;
+
+  if(S.tpl === 'modern'){
+    page.innerHTML = `
+      <div class="cv-side">
+        ${photo}
+        <h3 class="cv-sec" style="margin-top:0">Contact</h3>
+        ${[S.phone,S.email,S.city].filter(Boolean).map(c=>`<div class="contact-line">${esc(c)}</div>`).join('')}
+        ${sideSections}
+      </div>
+      <div class="cv-main">
+        <div class="cv-name">${esc(S.name)||'Votre Nom'}</div>
+        <div class="cv-title">${esc(S.title)}</div>
+        ${mainSections}
+      </div>`;
+  } else if(S.tpl === 'classic'){
+    page.innerHTML = `
+      <div class="cv-head">
+        ${photo}
+        <div class="cv-name">${esc(S.name)||'Votre Nom'}</div>
+        <div class="cv-title">${esc(S.title)}</div>
+        <div class="cv-contact">${contactLines(' &nbsp;·&nbsp; ')}</div>
+      </div>
+      ${mainSections}
+      ${skillsHtml()?`<h3 class="cv-sec">Compétences</h3>${skillsHtml()}`:''}
+      ${langsHtml()?`<h3 class="cv-sec">Langues</h3>${langsHtml()}`:''}
+      ${S.interests?`<h3 class="cv-sec">Centres d'intérêt</h3><p style="font-size:14.5px">${esc(S.interests)}</p>`:''}`;
+  } else {
+    page.innerHTML = `
+      <div class="cv-head">
+        ${photo}
+        <div>
+          <div class="cv-name">${esc(S.name)||'Votre Nom'}</div>
+          <div class="cv-title">${esc(S.title)}</div>
+          <div class="cv-contact">${contactLines('<br>')}</div>
+        </div>
+      </div>
+      ${mainSections}
+      ${skillsHtml()?`<h3 class="cv-sec">Compétences</h3>${skillsHtml()}`:''}
+      ${langsHtml()?`<h3 class="cv-sec">Langues</h3>${langsHtml()}`:''}
+      ${S.interests?`<h3 class="cv-sec">Centres d'intérêt</h3><p style="font-size:14.5px">${esc(S.interests)}</p>`:''}`;
+  }
+  fitPreview();
+}
+
+function fitPreview(){
+  const shell = $('previewShell');
+  if(!shell) return;
+  const avail = shell.clientWidth - 28;
+  const scale = Math.min(1, avail / 794);
+  $('cvScale').style.transform = `scale(${scale})`;
+  shell.style.height = (1123*scale + 28) + 'px';
+}
+window.addEventListener('resize', fitPreview);
+
+// ---------- design pickers ----------
+function renderDesign(){
+  $('tplRow').innerHTML = TEMPLATES.map(t=>
+    `<button class="tpl-btn ${S.tpl===t.id?'sel':''}" data-tpl="${t.id}"><span class="sw" style="background:${t.sw}"></span>${t.label}</button>`).join('');
+  document.querySelectorAll('[data-tpl]').forEach(el=>el.addEventListener('click',()=>{
+    S.tpl = el.dataset.tpl; save(); renderDesign(); renderPreview();
+  }));
+  $('colorRow').innerHTML = COLORS.map(c=>
+    `<button class="color-dot ${S.color===c?'sel':''}" data-color="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  document.querySelectorAll('[data-color]').forEach(el=>el.addEventListener('click',()=>{
+    S.color = el.dataset.color; save(); renderDesign(); renderPreview();
+  }));
+}
+
+// ---------- actions ----------
+function downloadPdf(){
+  const clone = $('cvPage').cloneNode(true);
+  clone.id = 'cvPage';
+  $('printArea').innerHTML = '';
+  $('printArea').appendChild(clone);
+  document.title = 'CV - ' + (S.name || 'CV');
+  window.print();
+}
+$('pdfBtn').addEventListener('click', downloadPdf);
+$('pdfBtn2').addEventListener('click', downloadPdf);
+$('resetBtn').addEventListener('click', ()=>{
+  if(confirm('সব তথ্য মুছে খালি CV শুরু করবেন?')){
+    const tpl = S.tpl, color = S.color;
+    S = JSON.parse(JSON.stringify(EMPTY_STATE));
+    S.tpl = tpl; S.color = color;
+    save(); renderForm(); renderDesign(); renderPreview();
+  }
+});
+$('toggleViewBtn').addEventListener('click', ()=>{
+  const showing = document.body.classList.toggle('show-preview');
+  $('toggleViewBtn').textContent = showing ? '✏️ এডিট করুন' : '👁️ CV দেখুন';
+  if(showing) setTimeout(fitPreview, 50);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderForm();
+renderDesign();
+renderPreview();
+</script>
+</body>
+</html>
