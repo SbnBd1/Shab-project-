@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Reels Clip Maker — রিলস ক্লিপ মেকার</title>
-<meta name="description" content="লম্বা ভিডিও থেকে vertical Reels clip বানান, বাংলা caption সহ — ফ্রি, ফোনেই।">
+<meta name="description" content="লম্বা ভিডিও থেকে vertical Reels clip — বাংলা caption, গান যোগ, ফিল্টার, অ্যানিমেটেড লেখা। ফ্রি, ফোনেই।">
 <style>
 :root{
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#eaf0fa; --text:#101a2a; --muted:#5b6b82;
@@ -49,6 +49,10 @@ input[type=text]{width:100%;border:1px solid var(--border);border-radius:12px;pa
 .seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
 .seg button{border:none;background:transparent;color:var(--text);border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
 .seg button.sel{background:var(--accent);color:var(--on-accent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;font-weight:700}
+.chip.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.chip:active{transform:scale(.96)}
 label.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--muted);flex:1;min-width:150px}
 .trim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .trim-row .lab{font-size:13.5px;font-weight:700;width:86px;flex:none}
@@ -56,6 +60,8 @@ label.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weig
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatch{width:38px;height:38px;border-radius:50%;border:3px solid var(--border);cursor:pointer;padding:0}
 .swatch.sel{border-color:var(--accent);transform:scale(1.1)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:9px 14px}
+.toggle input{accent-color:var(--accent);width:17px;height:17px}
 .progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:12px}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .2s}
 .note{font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px}
@@ -89,7 +95,7 @@ video#srcVideo{display:none}
   <div class="stage-wrap">
     <canvas id="stage" width="720" height="1280"></canvas>
   </div>
-  <video id="srcVideo" playsinline webkit-playsinline crossorigin="anonymous"></video>
+  <video id="srcVideo" playsinline webkit-playsinline></video>
 
   <div class="transport">
     <button class="play-btn" id="playBtn" disabled aria-label="Play">
@@ -142,7 +148,42 @@ video#srcVideo{display:none}
         <button data-pos="middle"></button>
       </div>
     </div>
-    <div class="swatches" id="colorSwatches"></div>
+    <div class="swatches" id="colorSwatches" style="margin-bottom:12px"></div>
+    <h3 class="sec" id="filterTitle">ফিল্টার</h3>
+    <div class="chips" id="filterChips" style="margin-bottom:12px"></div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="zoomToggle"><span id="zoomLabel"></span></label>
+      <label class="toggle"><input type="checkbox" id="animToggle" checked><span id="animLabel"></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="musicTitle">৪. গান / মিউজিক</h3>
+    <div class="chips" id="moodChips" style="margin-bottom:12px"></div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn ghost" id="musicUploadBtn"></button>
+      <input type="file" id="musicInput" accept="audio/*" class="hidden">
+      <span class="time" id="musicName"></span>
+    </div>
+    <div class="trim-row">
+      <span class="lab" id="origVolLab">আসল শব্দ</span>
+      <input type="range" id="origVol" min="0" max="100" step="1" value="100">
+      <span class="val" id="origVolVal">100%</span>
+    </div>
+    <div class="trim-row">
+      <span class="lab" id="musicVolLab">গানের শব্দ</span>
+      <input type="range" id="musicVol" min="0" max="100" step="1" value="60">
+      <span class="val" id="musicVolVal">60%</span>
+    </div>
+    <div class="trim-row hidden" id="musicStartRow">
+      <span class="lab" id="musicStartLab">গান শুরু</span>
+      <input type="range" id="musicStart" min="0" max="100" step="0.5" value="0">
+      <span class="val" id="musicStartVal">0:00</span>
+    </div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="muteOrig"><span id="muteOrigLabel"></span></label>
+    </div>
+    <p class="note" id="musicNote"></p>
   </div>
 
   <div class="card">
@@ -180,15 +221,20 @@ const T = {
     titlePh:'উপরে বড় লেখা (যেমন: জানেন কি?)',
     captionPh:'নিচে বাংলা caption লিখুন…',
     size:'লেখার আকার', posBottom:'নিচে', posMiddle:'মাঝে',
+    filterTitle:'ফিল্টার', zoom:'🔍 ধীরে জুম', anim:'✨ অ্যানিমেটেড caption',
+    musicTitle:'৪. গান / মিউজিক',
+    moods:{none:'গান নেই', happy:'😊 খুশি', calm:'🌿 শান্ত', sad:'💧 দুঃখ', energy:'⚡ এনার্জি'},
+    musicUpload:'🎵 নিজের গান দিন',
+    origVol:'আসল শব্দ', musicVol:'গানের শব্দ', musicStart:'গান শুরু',
+    muteOrig:'🔇 আসল শব্দ বন্ধ (কথা/গান সব বাদ)',
+    musicNote:'<b>কী পারবেন:</b> গান যোগ করা, আসল শব্দ কমানো/বন্ধ করা, দুটো মিশিয়ে শোনা। <b>কী পারবেন না:</b> ভিডিওর ভেতর থেকে শুধু গান বা শুধু কথা আলাদা করে মুছা — সেটা AI ছাড়া হয় না। তবে আসল শব্দ বন্ধ করে নিজের গান বসালে একই ফল পাবেন।',
     export:'⬇️ ক্লিপ বানান (Export)', exporting:(p)=>`বানানো হচ্ছে… ${p}%`,
     download:'⬇️ ডাউনলোড', share:'শেয়ার করুন',
     resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
-    exportNote:'<b>সত্যি কথা:</b> AI নিজে ক্লিপ বেছে দেবে না — শুরু-শেষ আপনাকেই ঠিক করতে হবে। Export রিয়েল-টাইমে হয় (৩০ সেকেন্ডের ক্লিপ বানাতে ৩০ সেকেন্ড লাগবে)। পুরনো iPhone-এ Export নাও চলতে পারে — তখন স্ক্রিন রেকর্ডিং করে নিন।',
-    foot:'ভিডিও আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।',
-    noVideo:'প্রথমে ভিডিও দিন 🎬',
+    exportNote:'<b>সত্যি কথা:</b> Export রিয়েল-টাইমে হয় (৩০ সেকেন্ডের ক্লিপ বানাতে ৩০ সেকেন্ড লাগবে)। পুরনো iPhone-এ Export নাও চলতে পারে — তখন স্ক্রিন রেকর্ডিং করে নিন।',
+    foot:'ভিডিও ও গান আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।',
     stageHint:'ভিডিও দিলে এখানে\nvertical clip দেখাবে',
-    exportFail:'Export চলল না এই ফোনে 😔 স্ক্রিন রেকর্ডিং করে নিন, অথবা Chrome-এ চেষ্টা করুন।',
-    noAudio:'শব্দ ছাড়া বানানো হয়েছে (এই ফোনে শব্দ ধরা যায়নি)।'
+    exportFail:'Export চলল না এই ফোনে 😔 স্ক্রিন রেকর্ডিং করে নিন, অথবা Chrome-এ চেষ্টা করুন।'
   },
   en:{
     title:'Reels Clip Maker', sub:'রিলস ক্লিপ মেকার', langBtn:'বাংলা',
@@ -200,19 +246,32 @@ const T = {
     titlePh:'Big title on top (e.g. জানেন কি?)',
     captionPh:'Write the Bengali caption…',
     size:'Text size', posBottom:'Bottom', posMiddle:'Middle',
+    filterTitle:'Filter', zoom:'🔍 Slow zoom', anim:'✨ Animated caption',
+    musicTitle:'4. Song / Music',
+    moods:{none:'No music', happy:'😊 Happy', calm:'🌿 Calm', sad:'💧 Sad', energy:'⚡ Energy'},
+    musicUpload:'🎵 Add your song',
+    origVol:'Original', musicVol:'Music', musicStart:'Song start',
+    muteOrig:'🔇 Mute original (voice & music off)',
+    musicNote:'<b>You can:</b> add music, lower or mute the original sound, and mix both. <b>You cannot:</b> remove only the music or only the voice from inside a video — that needs AI separation. Muting the original and adding your own song gives the same result.',
     export:'⬇️ Make clip (Export)', exporting:(p)=>`Making clip… ${p}%`,
     download:'⬇️ Download', share:'Share',
     resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
-    exportNote:'<b>Honest note:</b> no AI picks the clip for you — you set start and end yourself. Export runs in real time (a 30s clip takes 30s). On older iPhones export may fail — use screen recording then.',
-    foot:'Your video stays on your phone, never uploaded.',
-    noVideo:'Add a video first 🎬',
+    exportNote:'<b>Honest note:</b> export runs in real time (a 30s clip takes 30s). On older iPhones export may fail — use screen recording then.',
+    foot:'Your video and song stay on your phone, never uploaded.',
     stageHint:'Your vertical clip\nwill appear here',
-    exportFail:'Export did not work on this phone 😔 Use screen recording, or try Chrome.',
-    noAudio:'Made without sound (this phone could not capture audio).'
+    exportFail:'Export did not work on this phone 😔 Use screen recording, or try Chrome.'
   }
 };
 
 const COLORS = ['#ffffff','#fde047','#4ade80','#f472b6','#60a5fa','#fb923c','#111827'];
+const FILTERS = [
+  {id:'none', bn:'আসল', en:'Original', css:'none'},
+  {id:'warm', bn:'উষ্ণ', en:'Warm', css:'sepia(.35) saturate(1.35) brightness(1.03)'},
+  {id:'vivid', bn:'ঝলমলে', en:'Vivid', css:'saturate(1.65) contrast(1.12)'},
+  {id:'cold', bn:'ঠান্ডা', en:'Cold', css:'hue-rotate(-14deg) saturate(1.15) brightness(1.05)'},
+  {id:'vintage', bn:'পুরনো', en:'Vintage', css:'sepia(.55) contrast(.95) brightness(1.06)'},
+  {id:'bw', bn:'সাদা-কালো', en:'B&W', css:'grayscale(1) contrast(1.08)'}
+];
 
 // ---------- state ----------
 const video = $('srcVideo');
@@ -223,6 +282,8 @@ let hasVideo = false, duration = 0;
 let fitMode = store.get('fit','blur');
 let captionPos = store.get('pos','bottom');
 let textColor = store.get('color','#ffffff');
+let filterId = store.get('filter','none');
+let mood = store.get('mood','none');       // none|happy|calm|sad|energy|upload
 let exporting = false;
 const blurCanvas = document.createElement('canvas');
 blurCanvas.width = 36; blurCanvas.height = 64;
@@ -235,6 +296,10 @@ function fmt(s){
 }
 function clipStart(){ return parseFloat($('startRange').value); }
 function clipEnd(){ return parseFloat($('endRange').value); }
+function clipProgress(){
+  const len = Math.max(0.1, clipEnd()-clipStart());
+  return Math.min(1, Math.max(0, (video.currentTime - clipStart())/len));
+}
 
 // ---------- render UI text ----------
 function render(){
@@ -262,17 +327,37 @@ function render(){
     b.textContent = b.dataset.pos==='bottom' ? t.posBottom : t.posMiddle;
     b.classList.toggle('sel', b.dataset.pos===captionPos);
   });
-  if(!exporting) $('exportBtn').textContent = t.export;
-  $('downloadBtn').textContent = t.download;
-  $('shareBtn').textContent = t.share;
-  $('exportNote').innerHTML = t.exportNote;
-  $('footNote').textContent = t.foot;
+  $('filterTitle').textContent = t.filterTitle;
+  $('zoomLabel').textContent = t.zoom;
+  $('animLabel').textContent = t.anim;
+  $('filterChips').innerHTML = FILTERS.map(f=>
+    `<button class="chip ${f.id===filterId?'sel':''}" data-filter="${f.id}">${lang==='bn'?f.bn:f.en}</button>`).join('');
+  document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>{
+    filterId = el.dataset.filter; store.set('filter',filterId); render();
+  }));
   $('colorSwatches').innerHTML = COLORS.map(c=>
     `<button class="swatch ${c===textColor?'sel':''}" data-color="${c}" style="background:${c}" aria-label="Text colour"></button>`).join('');
   document.querySelectorAll('[data-color]').forEach(el=>el.addEventListener('click',()=>{
     textColor = el.dataset.color; store.set('color',textColor); render();
   }));
-  updateTrimUI();
+  $('musicTitle').textContent = t.musicTitle;
+  $('moodChips').innerHTML = Object.keys(t.moods).map(m=>
+    `<button class="chip ${m===mood?'sel':''}" data-mood="${m}">${t.moods[m]}</button>`).join('');
+  document.querySelectorAll('[data-mood]').forEach(el=>el.addEventListener('click',()=>{
+    setMood(el.dataset.mood);
+  }));
+  $('musicUploadBtn').textContent = t.musicUpload;
+  $('origVolLab').textContent = t.origVol;
+  $('musicVolLab').textContent = t.musicVol;
+  $('musicStartLab').textContent = t.musicStart;
+  $('muteOrigLabel').textContent = t.muteOrig;
+  $('musicNote').innerHTML = t.musicNote;
+  if(!exporting) $('exportBtn').textContent = t.export;
+  $('downloadBtn').textContent = t.download;
+  $('shareBtn').textContent = t.share;
+  $('exportNote').innerHTML = t.exportNote;
+  $('footNote').textContent = t.foot;
+  updateTrimUI(); updateVolUI();
 }
 
 function updateTrimUI(){
@@ -280,34 +365,13 @@ function updateTrimUI(){
   $('endVal').textContent = fmt(clipEnd());
   $('clipInfo').innerHTML = T[lang].clipInfo(fmt(Math.max(0, clipEnd()-clipStart())));
 }
+function updateVolUI(){
+  $('origVolVal').textContent = $('origVol').value + '%';
+  $('musicVolVal').textContent = $('musicVol').value + '%';
+  $('musicStartVal').textContent = fmt(parseFloat($('musicStart').value));
+}
 
 // ---------- canvas drawing ----------
-function wrapText(text, maxWidth){
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  for(const w of words){
-    const test = line ? line + ' ' + w : w;
-    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
-    else line = test;
-  }
-  if(line) lines.push(line);
-  return lines.slice(0,4);
-}
-function drawTextBlock(text, centerY, fontPx, bold){
-  if(!text.trim()) return;
-  ctx.font = `${bold?'800':'700'} ${fontPx}px system-ui, "Noto Sans Bengali", sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const lines = wrapText(text.trim(), W-110);
-  const lineH = fontPx*1.32;
-  const blockH = lines.length*lineH + 34;
-  const top = centerY - blockH/2;
-  ctx.fillStyle = 'rgba(8,10,18,.58)';
-  const bw = Math.min(W-56, Math.max(...lines.map(l=>ctx.measureText(l).width)) + 56);
-  roundRect((W-bw)/2, top, bw, blockH, 26); ctx.fill();
-  ctx.fillStyle = textColor;
-  lines.forEach((l,i)=>ctx.fillText(l, W/2, top + 17 + lineH*(i+0.5)));
-}
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
   ctx.moveTo(x+r,y);
@@ -315,13 +379,74 @@ function roundRect(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
   ctx.closePath();
 }
-function drawCover(src, sw, sh){
-  const scale = Math.max(W/sw, H/sh);
+function wrapWords(words, maxWidth){
+  const lines = []; let line = [];
+  for(const w of words){
+    const test = line.concat(w).join(' ');
+    if(ctx.measureText(test).width > maxWidth && line.length){ lines.push(line); line = [w]; }
+    else line.push(w);
+  }
+  if(line.length) lines.push(line);
+  return lines.slice(0,4);
+}
+function drawTitle(text, centerY, fontPx){
+  if(!text.trim()) return;
+  ctx.font = `800 ${fontPx}px system-ui, "Noto Sans Bengali", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lines = wrapWords(text.trim().split(/\s+/), W-110).map(l=>l.join(' '));
+  const lineH = fontPx*1.32, blockH = lines.length*lineH + 34;
+  const top = centerY - blockH/2;
+  ctx.fillStyle = 'rgba(8,10,18,.58)';
+  const bw = Math.min(W-56, Math.max(...lines.map(l=>ctx.measureText(l).width)) + 56);
+  roundRect((W-bw)/2, top, bw, blockH, 26); ctx.fill();
+  ctx.fillStyle = textColor;
+  lines.forEach((l,i)=>ctx.fillText(l, W/2, top + 17 + lineH*(i+0.5)));
+}
+function drawCaption(text, centerY, fontPx){
+  if(!text.trim()) return;
+  const words = text.trim().split(/\s+/);
+  ctx.font = `700 ${fontPx}px system-ui, "Noto Sans Bengali", sans-serif`;
+  ctx.textBaseline = 'middle';
+  const lines = wrapWords(words, W-130);
+  const lineH = fontPx*1.38, blockH = lines.length*lineH + 36;
+  const top = centerY - blockH/2;
+  const lineWidths = lines.map(l=>ctx.measureText(l.join(' ')).width);
+  const bw = Math.min(W-56, Math.max(...lineWidths) + 60);
+  ctx.fillStyle = 'rgba(8,10,18,.58)';
+  roundRect((W-bw)/2, top, bw, blockH, 26); ctx.fill();
+  const animated = $('animToggle').checked && hasVideo;
+  const activeIdx = animated ? Math.min(words.length-1, Math.floor(clipProgress()*words.length)) : -1;
+  let wi = 0;
+  lines.forEach((line,li)=>{
+    const y = top + 18 + lineH*(li+0.5);
+    let x = (W - lineWidths[li])/2;
+    ctx.textAlign = 'left';
+    line.forEach(w=>{
+      const ww = ctx.measureText(w).width;
+      const spaceW = ctx.measureText(' ').width;
+      if(wi === activeIdx){
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        roundRect(x-7, y-fontPx*0.62, ww+14, fontPx*1.24, 12); ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillText(w, x, y);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = textColor;
+        ctx.fillText(w, x, y);
+      }
+      x += ww + spaceW;
+      wi++;
+    });
+  });
+}
+function drawCover(src, sw, sh, zoom){
+  const scale = Math.max(W/sw, H/sh) * zoom;
   const dw = sw*scale, dh = sh*scale;
   ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
 }
-function drawContain(src, sw, sh){
-  const scale = Math.min(W/sw, H/sh);
+function drawContain(src, sw, sh, zoom){
+  const scale = Math.min(W/sw, H/sh) * zoom;
   const dw = sw*scale, dh = sh*scale;
   ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
 }
@@ -329,20 +454,28 @@ function draw(){
   ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,W,H);
   if(hasVideo && video.videoWidth){
     const vw = video.videoWidth, vh = video.videoHeight;
+    const zoom = $('zoomToggle').checked ? 1 + 0.13*clipProgress() : 1;
+    const f = FILTERS.find(x=>x.id===filterId);
+    try{ ctx.filter = f ? f.css : 'none'; }catch(e){}
     if(fitMode==='fill'){
-      drawCover(video, vw, vh);
+      drawCover(video, vw, vh, zoom);
     } else if(fitMode==='fit'){
+      try{ ctx.filter = 'none'; }catch(e){}
       const g = ctx.createLinearGradient(0,0,0,H);
       g.addColorStop(0,'#1e293b'); g.addColorStop(1,'#0b1220');
       ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-      drawContain(video, vw, vh);
-    } else { // blur background
+      try{ ctx.filter = f ? f.css : 'none'; }catch(e){}
+      drawContain(video, vw, vh, zoom);
+    } else {
       blurCtx.drawImage(video, 0, 0, 36, 64);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(blurCanvas, -60, -60, W+120, H+120);
+      try{ ctx.filter = 'none'; }catch(e){}
       ctx.fillStyle = 'rgba(5,8,16,.38)'; ctx.fillRect(0,0,W,H);
-      drawContain(video, vw, vh);
+      try{ ctx.filter = f ? f.css : 'none'; }catch(e){}
+      drawContain(video, vw, vh, zoom);
     }
+    try{ ctx.filter = 'none'; }catch(e){}
   } else {
     const g = ctx.createLinearGradient(0,0,W,H);
     g.addColorStop(0,'#2563eb'); g.addColorStop(1,'#7c3aed');
@@ -353,17 +486,168 @@ function draw(){
     T[lang].stageHint.split('\n').forEach((l,i)=>ctx.fillText(l, W/2, H/2 + (i-0.5)*62));
   }
   const size = parseInt($('sizeRange').value,10);
-  drawTextBlock($('titleText').value, 118, Math.round(size*1.18), true);
-  drawTextBlock($('captionText').value, captionPos==='bottom' ? H-150 : H/2, size, false);
+  drawTitle($('titleText').value, 118, Math.round(size*1.18));
+  drawCaption($('captionText').value, captionPos==='bottom' ? H-150 : H/2, size);
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
 
-// ---------- video loading ----------
+// ---------- audio engine ----------
+let actx = null, videoGain, musicGain, masterGain, streamDest;
+const musicEl = new Audio();
+musicEl.loop = true; musicEl.preload = 'auto';
+let musicTimer = null, nextNoteTime = 0, stepIdx = 0;
+
+function ensureAudio(){
+  if(actx){ if(actx.state==='suspended') actx.resume().catch(()=>{}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  actx = new AC();
+  masterGain = actx.createGain();
+  masterGain.connect(actx.destination);
+  streamDest = actx.createMediaStreamDestination();
+  masterGain.connect(streamDest);
+  videoGain = actx.createGain(); videoGain.connect(masterGain);
+  actx.createMediaElementSource(video).connect(videoGain);
+  musicGain = actx.createGain(); musicGain.connect(masterGain);
+  actx.createMediaElementSource(musicEl).connect(musicGain);
+  applyVolumes();
+}
+function applyVolumes(){
+  if(!actx) return;
+  const t = actx.currentTime;
+  videoGain.gain.setTargetAtTime($('muteOrig').checked ? 0 : $('origVol').value/100, t, 0.03);
+  musicGain.gain.setTargetAtTime($('musicVol').value/100 * 0.9, t, 0.03);
+}
+
+// procedural music loops
+const MOODS = {
+  happy: {bpm:112, style:'arp',  chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]], bass:[48,43,45,41]},
+  calm:  {bpm:72,  style:'pad',  chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass:[45,41,48,43]},
+  sad:   {bpm:66,  style:'arpD', chords:[[57,60,64],[52,55,59],[53,57,60],[52,56,59]], bass:[45,40,41,40]},
+  energy:{bpm:128, style:'beat', chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass:[45,41,48,43]}
+};
+const mf = m => 440*Math.pow(2,(m-69)/12);
+function tone(midi, time, dur, type, vol, attack){
+  const o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+  o.type = type; o.frequency.value = mf(midi);
+  f.type = 'lowpass'; f.frequency.value = 2400;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(vol, time + (attack||0.012));
+  g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+  o.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(time); o.stop(time + dur + 0.05);
+}
+function kick(time){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(150, time);
+  o.frequency.exponentialRampToValueAtTime(48, time + 0.12);
+  g.gain.setValueAtTime(0.5, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+  o.connect(g); g.connect(musicGain);
+  o.start(time); o.stop(time + 0.2);
+}
+function hat(time){
+  const len = actx.sampleRate * 0.04;
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+  const g = actx.createGain(); g.gain.value = 0.12;
+  src.connect(f); f.connect(g); g.connect(musicGain);
+  src.start(time);
+}
+function scheduleStep(step, time){
+  const m = MOODS[mood]; if(!m) return;
+  const bar = Math.floor(step/8) % 4, s = step % 8;
+  const chord = m.chords[bar], bass = m.bass[bar];
+  const stepDur = 60/m.bpm/2;
+  if(m.style==='pad'){
+    if(s===0){
+      chord.forEach(n=>tone(n, time, stepDur*8.4, 'sine', 0.10, stepDur*2.2));
+      tone(bass, time, stepDur*8.4, 'sine', 0.16, stepDur*1.5);
+    }
+    if(s===4) tone(chord[2]+12, time, stepDur*3.4, 'triangle', 0.07, 0.03);
+  } else if(m.style==='arp' || m.style==='arpD'){
+    const seq = m.style==='arp' ? [0,1,2,1,0,1,2,1] : [2,1,0,1,2,1,0,1];
+    tone(chord[seq[s]]+12, time, stepDur*1.9, 'triangle', 0.14);
+    if(s===0 || s===4) tone(bass, time, stepDur*3.6, 'sine', 0.22);
+    if(s===0) chord.forEach(n=>tone(n, time, stepDur*7.6, 'sine', 0.045, 0.25));
+  } else if(m.style==='beat'){
+    if(s%2===0) kick(time);
+    if(s%2===1) hat(time);
+    tone(bass+12, time, stepDur*0.92, 'sawtooth', 0.055);
+    if(s===0) chord.forEach(n=>tone(n+12, time, stepDur*7.6, 'triangle', 0.05, 0.02));
+    if(s===6) tone(chord[2]+24, time, stepDur*1.8, 'triangle', 0.08);
+  }
+}
+function startProcedural(){
+  stopProcedural();
+  if(!actx || !MOODS[mood]) return;
+  stepIdx = 0;
+  nextNoteTime = actx.currentTime + 0.06;
+  const stepDur = 60/MOODS[mood].bpm/2;
+  musicTimer = setInterval(()=>{
+    while(nextNoteTime < actx.currentTime + 0.14){
+      scheduleStep(stepIdx, nextNoteTime);
+      nextNoteTime += stepDur;
+      stepIdx++;
+    }
+  }, 27);
+}
+function stopProcedural(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+}
+function startMusic(){
+  ensureAudio();
+  if(!actx) return;
+  if(mood==='upload' && musicEl.src){
+    musicEl.currentTime = parseFloat($('musicStart').value) || 0;
+    musicEl.play().catch(()=>{});
+  } else if(MOODS[mood]){
+    startProcedural();
+  }
+}
+function stopMusic(){
+  stopProcedural();
+  try{ musicEl.pause(); }catch(e){}
+}
+function setMood(m){
+  mood = m; store.set('mood', m);
+  render();
+  if(!video.paused && hasVideo){ stopMusic(); startMusic(); }
+}
+
+// ---------- music upload & volumes ----------
+$('musicUploadBtn').addEventListener('click',()=>$('musicInput').click());
+$('musicInput').addEventListener('change',e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(musicEl.src) URL.revokeObjectURL(musicEl.src);
+  musicEl.src = URL.createObjectURL(f);
+  $('musicName').textContent = f.name;
+  mood = 'upload'; store.set('mood','upload');
+  musicEl.addEventListener('loadedmetadata',()=>{
+    $('musicStart').max = Math.max(0, (musicEl.duration||0) - 1);
+    $('musicStartRow').classList.remove('hidden');
+  }, {once:true});
+  render();
+  if(!video.paused && hasVideo){ stopMusic(); startMusic(); }
+});
+['origVol','musicVol'].forEach(id=>$(id).addEventListener('input',()=>{
+  store.set(id, +$(id).value); updateVolUI(); applyVolumes();
+}));
+$('muteOrig').addEventListener('change',()=>{ store.set('muteOrig',$('muteOrig').checked); applyVolumes(); });
+$('musicStart').addEventListener('input',updateVolUI);
+
+// ---------- video loading & transport ----------
 $('uploadBtn').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',e=>{
   const f = e.target.files && e.target.files[0];
   if(!f) return;
+  stopMusic(); video.pause();
   if(video.src) URL.revokeObjectURL(video.src);
   video.src = URL.createObjectURL(f);
   $('fileName').textContent = f.name;
@@ -372,9 +656,7 @@ $('fileInput').addEventListener('change',e=>{
 video.addEventListener('loadedmetadata',()=>{
   hasVideo = true;
   duration = video.duration || 0;
-  ['seekRange','startRange','endRange'].forEach(id=>{
-    $(id).max = duration; $(id).disabled = false;
-  });
+  ['seekRange','startRange','endRange'].forEach(id=>{ $(id).max = duration; $(id).disabled = false; });
   $('startRange').value = 0;
   $('endRange').value = Math.min(duration, 60);
   $('seekRange').value = 0;
@@ -387,7 +669,7 @@ video.addEventListener('timeupdate',()=>{
   $('timeNow').textContent = fmt(video.currentTime);
   if(document.activeElement !== $('seekRange')) $('seekRange').value = video.currentTime;
   if(!exporting && !video.paused && video.currentTime >= clipEnd()){
-    video.pause();
+    video.pause(); stopMusic();
     video.currentTime = clipStart();
   }
 });
@@ -396,10 +678,12 @@ video.addEventListener('pause',()=>{ $('playIcon').innerHTML = '<path d="M8 5v14
 
 $('playBtn').addEventListener('click',()=>{
   if(!hasVideo) return;
+  ensureAudio();
   if(video.paused){
     if(video.currentTime < clipStart() || video.currentTime >= clipEnd()) video.currentTime = clipStart();
+    startMusic();
     video.play().catch(()=>{});
-  } else video.pause();
+  } else { video.pause(); stopMusic(); }
 });
 $('seekRange').addEventListener('input',()=>{ if(hasVideo) video.currentTime = parseFloat($('seekRange').value); });
 
@@ -434,12 +718,15 @@ document.querySelectorAll('#posSeg button').forEach(b=>b.addEventListener('click
 $('titleText').addEventListener('input',()=>store.set('title',$('titleText').value));
 $('captionText').addEventListener('input',()=>store.set('caption',$('captionText').value));
 $('sizeRange').addEventListener('input',()=>store.set('size',+$('sizeRange').value));
+$('zoomToggle').addEventListener('change',()=>store.set('zoom',$('zoomToggle').checked));
+$('animToggle').addEventListener('change',()=>store.set('anim',$('animToggle').checked));
 
 // ---------- export ----------
 let resultBlob = null, resultName = 'reels-clip.mp4';
 $('exportBtn').addEventListener('click', async ()=>{
   if(!hasVideo || exporting) return;
   const t = T[lang];
+  ensureAudio();
   if(typeof MediaRecorder === 'undefined' || !canvas.captureStream){
     $('exportNote').innerHTML = '<b>' + t.exportFail + '</b>';
     return;
@@ -452,11 +739,7 @@ $('exportBtn').addEventListener('click', async ()=>{
   const start = clipStart(), end = clipEnd(), len = Math.max(0.3, end-start);
 
   const stream = canvas.captureStream(30);
-  let hasAudio = false;
-  try{
-    const vs = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
-    if(vs) vs.getAudioTracks().forEach(tr=>{ stream.addTrack(tr); hasAudio = true; });
-  }catch(e){}
+  if(streamDest) streamDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
   const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']
     .find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } }) || '';
   let recorder;
@@ -472,6 +755,7 @@ $('exportBtn').addEventListener('click', async ()=>{
   recorder.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise(res=>{ recorder.onstop = res; });
 
+  stopMusic();
   video.pause();
   video.currentTime = start;
   await new Promise(res=>{
@@ -480,6 +764,7 @@ $('exportBtn').addEventListener('click', async ()=>{
     setTimeout(res, 1200);
   });
   recorder.start(250);
+  startMusic();
   const t0 = performance.now();
   const prog = setInterval(()=>{
     const p = Math.min(100, Math.round((video.currentTime-start)/len*100));
@@ -487,7 +772,7 @@ $('exportBtn').addEventListener('click', async ()=>{
     $('exportBtn').textContent = t.exporting(Math.max(0,p));
     if(video.currentTime >= end || performance.now()-t0 > (len+3)*1000){
       clearInterval(prog);
-      video.pause();
+      video.pause(); stopMusic();
       try{ recorder.stop(); }catch(e){}
     }
   }, 150);
@@ -498,11 +783,9 @@ $('exportBtn').addEventListener('click', async ()=>{
   resultBlob = new Blob(chunks, {type});
   const ext = type.includes('mp4') ? 'mp4' : 'webm';
   resultName = 'reels-clip.' + ext;
-  const url = URL.createObjectURL(resultBlob);
   const dl = $('downloadBtn');
-  dl.href = url; dl.download = resultName;
-  $('resultInfo').textContent = t.resultInfo((resultBlob.size/1048576).toFixed(1), ext.toUpperCase())
-    + (hasAudio ? '' : ' · ' + t.noAudio);
+  dl.href = URL.createObjectURL(resultBlob); dl.download = resultName;
+  $('resultInfo').textContent = t.resultInfo((resultBlob.size/1048576).toFixed(1), ext.toUpperCase());
   $('resultRow').classList.remove('hidden');
   $('exportProg').classList.add('hidden');
   exporting = false;
@@ -514,9 +797,7 @@ $('shareBtn').addEventListener('click', async ()=>{
   const file = new File([resultBlob], resultName, {type:resultBlob.type});
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file]}); }catch(e){}
-  } else {
-    $('downloadBtn').click();
-  }
+  } else $('downloadBtn').click();
 });
 
 // ---------- lang & theme ----------
@@ -534,6 +815,12 @@ $('themeBtn').addEventListener('click',()=>{
 $('titleText').value = store.get('title','');
 $('captionText').value = store.get('caption','');
 $('sizeRange').value = store.get('size',44);
+$('zoomToggle').checked = store.get('zoom',false);
+$('animToggle').checked = store.get('anim',true);
+$('origVol').value = store.get('origVol',100);
+$('musicVol').value = store.get('musicVol',60);
+$('muteOrig').checked = store.get('muteOrig',false);
+if(mood==='upload') mood = 'none'; // uploaded song does not persist across reloads
 applyTheme();
 render();
 </script>
