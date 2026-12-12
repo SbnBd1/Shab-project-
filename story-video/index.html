@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>গল্প থেকে ভিডিও — Story Video</title>
+<meta name="description" content="গল্প লিখুন, অ্যাপ সিন ভাগ করে animated character, বাংলা caption আর মিউজিক দিয়ে vertical ভিডিও বানিয়ে দেবে।">
+<style>
+:root{
+  --bg:#f2f8f2; --surface:#ffffff; --surface2:#e7f3e7; --text:#12241a; --muted:#57705f;
+  --border:#d3e6d3; --accent:#16a34a; --accent2:#f59e0b; --on-accent:#ffffff;
+  --radius:16px; --shadow:0 2px 12px rgba(22,101,52,.10);
+}
+[data-theme="dark"]{
+  --bg:#0a120c; --surface:#12201a; --surface2:#1a2c22; --text:#e6f4ea; --muted:#93b39c;
+  --border:#22392b; --accent:#4ade80; --accent2:#fbbf24; --on-accent:#0a1a10;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.logo h1{font-size:20px;line-height:1.15}
+.logo p{font-size:12.5px;color:var(--muted)}
+.hbtns{display:flex;gap:8px}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.hbtn:active{transform:scale(.97)}
+.stage-wrap{display:flex;justify-content:center;margin-top:14px}
+canvas#stage{width:min(100%,380px);aspect-ratio:9/16;border-radius:18px;box-shadow:var(--shadow);background:#0b1a10;display:block}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px}
+.play-btn{width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.play-btn:active{transform:scale(.94)}
+.time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress{flex:1;height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .2s}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
+h3.sec{font-size:13px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.grad{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.big{width:100%;justify-content:center;font-size:17px;padding:16px;border-radius:14px}
+.btn.rec{background:#dc2626;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--surface);color:var(--text);font-family:inherit;resize:vertical;line-height:1.6}
+input[type=text]{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--surface);color:var(--text);font-family:inherit;margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;font-weight:700}
+.chip.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.chip:active{transform:scale(.96)}
+label.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--muted);flex:1;min-width:150px}
+input[type=range]{flex:1;accent-color:var(--accent);min-width:60px}
+.scene{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--surface2)}
+.scene-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.scene-head b{font-size:13.5px}
+.scene textarea{min-height:56px;font-size:15px}
+.scene .row{margin-top:8px}
+.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+.icon-btn:active{transform:scale(.95)}
+.note{font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px}
+.note b{color:var(--text)}
+.hidden{display:none!important}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+svg{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+      </div>
+      <div>
+        <h1 id="appTitle">গল্প থেকে ভিডিও</h1>
+        <p id="appSub">Story Video Maker</p>
+      </div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="langBtn">English</button>
+      <button class="hbtn" id="themeBtn" aria-label="Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+  </div>
+
+  <div class="transport">
+    <button class="play-btn" id="playBtn" aria-label="Play">
+      <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <span class="time" id="sceneInfo">—</span>
+    <div class="progress"><i id="playBar"></i></div>
+    <span class="time" id="timeInfo">0:00</span>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="storyTitle">১. গল্প / বিষয় লিখুন</h3>
+    <input type="text" id="titleText">
+    <textarea id="storyText" rows="6"></textarea>
+    <div class="chips" id="templateChips" style="margin:12px 0"></div>
+    <button class="btn primary big" id="splitBtn"></button>
+  </div>
+
+  <div class="card hidden" id="scenesCard">
+    <h3 class="sec" id="scenesTitle">২. সিনগুলো ঠিক করুন</h3>
+    <div id="sceneList"></div>
+    <button class="btn ghost" id="addSceneBtn"></button>
+    <p class="note" id="voiceNote"></p>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="lookTitle">৩. চরিত্র ও দৃশ্য</h3>
+    <div class="chips" id="charChips" style="margin-bottom:12px"></div>
+    <div class="chips" id="bgChips" style="margin-bottom:12px"></div>
+    <div class="chips" id="moodChips" style="margin-bottom:12px"></div>
+    <div class="row">
+      <label class="slider"><span id="musicVolLab"></span><input type="range" id="musicVol" min="0" max="100" step="1" value="45"></label>
+      <label class="slider"><span id="speedLab"></span><input type="range" id="speedRange" min="0.7" max="1.3" step="0.05" value="0.95"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="btn grad big" id="exportBtn"></button>
+    <div class="progress hidden" id="exportProg" style="margin-top:12px"><i id="exportBar"></i></div>
+    <div class="row hidden" id="resultRow" style="margin-top:12px">
+      <a class="btn primary" id="downloadBtn" download="story-video.mp4"></a>
+      <button class="btn ghost" id="shareBtn"></button>
+      <span class="time" id="resultInfo"></span>
+    </div>
+    <div class="note" id="exportNote"></div>
+  </div>
+
+  <footer id="footNote"></footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('sv_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('sv_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get('lang','bn');
+let theme = store.get('theme', (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+
+const T = {
+  bn:{
+    title:'গল্প থেকে ভিডিও', sub:'Story Video Maker', langBtn:'English',
+    storyTitle:'১. গল্প / বিষয় লিখুন',
+    titlePh:'ভিডিওর শিরোনাম (যেমন: চালাক খরগোশ)',
+    storyPh:'এখানে গল্পটা লিখুন… প্রতি বাক্য একটা সিন হবে। যেমন: এক ছিল চালাক খরগোশ। সে প্রতিদিন সকালে বনে ঘুরত। একদিন সে একটা বড় গাজর দেখল।',
+    split:'🎬 সিন বানান',
+    scenesTitle:'২. সিনগুলো ঠিক করুন', scene:'সিন', addScene:'➕ সিন যোগ করুন',
+    record:'🎙️ নিজের গলা রেকর্ড', recording:'⏹️ থামান', recorded:'✅ গলা রেকর্ড হয়েছে', del:'মুছুন',
+    voiceNote:'<b>গলা নিয়ে সত্যি কথা:</b> প্রিভিউতে অ্যাপ বাংলা গলায় পড়ে শোনাবে। কিন্তু Export করা ভিডিওতে সেই গলা ঢোকানো যায় না (ফোনের নিয়ম)। ভিডিওতে গলা চাইলে প্রতি সিনে 🎙️ চেপে <b>নিজের গলা রেকর্ড</b> করুন — সেটা ভিডিওতে যাবে, আর আপনার পেজের জন্য সেটাই সবচেয়ে ভালো। রেকর্ড না করলে ভিডিওতে মিউজিক + caption থাকবে।',
+    lookTitle:'৩. চরিত্র ও দৃশ্য',
+    chars:{girl:'👧 মেয়ে', boy:'👦 ছেলে', grandpa:'👴 দাদু', kid:'🧒 বাচ্চা'},
+    bgs:{nature:'🌳 প্রকৃতি', night:'🌙 রাত', city:'🏙️ শহর', sea:'🌊 সমুদ্র', festival:'🎉 উৎসব', dark:'🌑 অন্ধকার'},
+    moods:{none:'গান নেই', happy:'😊 খুশি', calm:'🌿 শান্ত', sad:'💧 দুঃখ', energy:'⚡ এনার্জি'},
+    musicVol:'গানের শব্দ', speed:'গলার গতি',
+    export:'⬇️ ভিডিও বানান (Export)', exporting:(p)=>`বানানো হচ্ছে… ${p}%`,
+    download:'⬇️ ডাউনলোড', share:'শেয়ার করুন',
+    resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
+    exportNote:'<b>মনে রাখুন:</b> Export রিয়েল-টাইমে হয়। পুরনো iPhone-এ Export নাও চলতে পারে — তখন ▶️ চালিয়ে স্ক্রিন রেকর্ডিং করে নিন।',
+    foot:'সবকিছু আপনার ফোনেই হয়, কোথাও আপলোড হয় না।',
+    noStory:'আগে গল্পটা লিখুন ✍️',
+    exportFail:'Export চলল না এই ফোনে 😔 ▶️ চালিয়ে স্ক্রিন রেকর্ডিং করে নিন।',
+    micFail:'মাইক চালু হলো না 😔 ব্রাউজারে মাইকের অনুমতি দিন।'
+  },
+  en:{
+    title:'Story Video', sub:'গল্প থেকে ভিডিও', langBtn:'বাংলা',
+    storyTitle:'1. Write the story / topic',
+    titlePh:'Video title (e.g. চালাক খরগোশ)',
+    storyPh:'Write the story here… each sentence becomes a scene.',
+    split:'🎬 Make scenes',
+    scenesTitle:'2. Fix the scenes', scene:'Scene', addScene:'➕ Add scene',
+    record:'🎙️ Record my voice', recording:'⏹️ Stop', recorded:'✅ Voice recorded', del:'Delete',
+    voiceNote:'<b>About the voice:</b> preview reads aloud in a Bengali voice, but that voice cannot be put into the exported video (phone rules). For voice in the video, tap 🎙️ on each scene and <b>record your own voice</b> — best for your page anyway. Without recordings, the video has music + captions.',
+    lookTitle:'3. Character & scenery',
+    chars:{girl:'👧 Girl', boy:'👦 Boy', grandpa:'👴 Grandpa', kid:'🧒 Kid'},
+    bgs:{nature:'🌳 Nature', night:'🌙 Night', city:'🏙️ City', sea:'🌊 Sea', festival:'🎉 Festival', dark:'🌑 Dark'},
+    moods:{none:'No music', happy:'😊 Happy', calm:'🌿 Calm', sad:'💧 Sad', energy:'⚡ Energy'},
+    musicVol:'Music volume', speed:'Voice speed',
+    export:'⬇️ Make video (Export)', exporting:(p)=>`Making video… ${p}%`,
+    download:'⬇️ Download', share:'Share',
+    resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
+    exportNote:'<b>Note:</b> export runs in real time. On older iPhones export may fail — press ▶️ and screen-record instead.',
+    foot:'Everything happens on your phone, never uploaded.',
+    noStory:'Write the story first ✍️',
+    exportFail:'Export did not work on this phone 😔 Press ▶️ and screen-record instead.',
+    micFail:'Microphone did not start 😔 Allow mic permission in the browser.'
+  }
+};
+
+const TEMPLATES = [
+  {name:'🐰 বাচ্চাদের গল্প', title:'চালাক খরগোশ', text:'এক ছিল চালাক খরগোশ। সে প্রতিদিন সকালে বনে ঘুরে বেড়াত। একদিন সে একটা বিশাল গাজর দেখতে পেল। কিন্তু গাজরটা ছিল শিয়ালের বাগানে। খরগোশ বুদ্ধি করে শিয়ালকে বলল, তোমার বাগানে সোনা লুকানো আছে। শিয়াল সোনা খুঁজতে গেলে খরগোশ গাজর নিয়ে দৌড়ে পালাল। বুদ্ধি থাকলে শক্তির দরকার হয় না।'},
+  {name:'💡 শিক্ষামূলক', title:'সময়ের মূল্য', text:'সময় কারো জন্য অপেক্ষা করে না। যে ছাত্র প্রতিদিন একটু একটু করে পড়ে, সে-ই পরীক্ষায় ভালো করে। অলসতা মানুষকে পিছিয়ে দেয়। আজকের কাজ আজই শেষ করুন। মনে রাখবেন, সাফল্য আসে নিয়মিত চেষ্টা থেকে।'},
+  {name:'🩺 স্বাস্থ্য টিপস', title:'শিশুর জ্বর হলে কী করবেন', text:'শিশুর জ্বর হলে প্রথমে ভয় পাবেন না। হালকা কাপড় পরান, বেশি করে পানি খাওয়ান। কপালে ভেজা কাপড় দিন। জ্বর বেশি হলে বা শিশু নিস্তেজ হয়ে গেলে দ্রুত ডাক্তার দেখান। নিজে থেকে ওষুধ দেবেন না।'},
+  {name:'😄 মজার গল্প', title:'বোকা কাক', text:'এক কাক গাছের ডালে বসে ছিল। তার মুখে ছিল এক টুকরো পনির। নিচে শিয়াল বলল, তোমার গলা কী সুন্দর, একটা গান শোনাও। কাক খুশি হয়ে মুখ খুলতেই পনির পড়ে গেল। শিয়াল পনির খেয়ে হাসতে হাসতে চলে গেল। তোষামোদে ভুলবেন না।'}
+];
+
+// ---------- state ----------
+const canvas = $('stage');
+const ctx = canvas.getContext('2d');
+const W = 720, H = 1280;
+let scenes = [];            // {text, buffer|null, dur}
+let charId = store.get('char','girl');
+let bgId = store.get('bg','nature');
+let mood = store.get('mood','happy');
+let playing = false, exporting = false;
+let curScene = 0, sceneStartAt = 0, playToken = 0;
+const t0 = performance.now();
+
+function fmt(s){
+  if(!isFinite(s) || s<0) s = 0;
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return m + ':' + String(sec).padStart(2,'0');
+}
+function estDur(text){
+  const speed = parseFloat($('speedRange').value) || 0.95;
+  return Math.min(9, Math.max(2.6, text.length / (13.5*speed)));
+}
+function sceneDur(sc){ return sc.buffer ? sc.buffer.duration + 0.45 : estDur(sc.text); }
+function totalDur(){ return scenes.reduce((a,sc)=>a+sceneDur(sc),0); }
+
+// ---------- scenery ----------
+function skyGrad(c1,c2){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,c1); g.addColorStop(1,c2);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+}
+function cloud(x,y,s,alpha){
+  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(x,y,70*s,30*s,0,0,7);
+  ctx.ellipse(x-48*s,y+8*s,48*s,24*s,0,0,7);
+  ctx.ellipse(x+52*s,y+8*s,52*s,25*s,0,0,7);
+  ctx.fill();
+}
+function tree(x,y,s){
+  ctx.fillStyle = '#6d4c2f';
+  ctx.fillRect(x-9*s, y-70*s, 18*s, 70*s);
+  ctx.fillStyle = '#1e7a3c';
+  ctx.beginPath(); ctx.arc(x,y-115*s,58*s,0,7); ctx.fill();
+  ctx.fillStyle = '#27a34c';
+  ctx.beginPath(); ctx.arc(x-38*s,y-82*s,40*s,0,7); ctx.arc(x+38*s,y-82*s,40*s,0,7); ctx.fill();
+}
+function drawScenery(t){
+  const drift = (t*14) % (W+320);
+  if(bgId==='nature'){
+    skyGrad('#7dd3fc','#dcfce7');
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(600,150,58,0,7); ctx.fill();
+    ctx.fillStyle = 'rgba(253,224,71,.35)'; ctx.beginPath(); ctx.arc(600,150,88,0,7); ctx.fill();
+    cloud(drift-160,150,1,.92); cloud((drift+420)%(W+320)-160,240,.75,.8);
+    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(W/2,H+120,W*0.95,360,0,0,7); ctx.fill();
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(W/2,H+190,W*0.95,330,0,0,7); ctx.fill();
+    tree(95,1010,1.15); tree(640,990,.95); tree(560,1050,.7);
+  } else if(bgId==='night'){
+    skyGrad('#0f172a','#1e3a5f');
+    for(let i=0;i<70;i++){
+      const sx=(i*97)%W, sy=(i*61)%620, tw=0.45+0.55*Math.abs(Math.sin(t*1.6+i));
+      ctx.fillStyle=`rgba(255,255,255,${tw})`;
+      ctx.beginPath(); ctx.arc(sx,sy,i%5===0?3:1.8,0,7); ctx.fill();
+    }
+    ctx.fillStyle='#fef9c3'; ctx.beginPath(); ctx.arc(590,155,52,0,7); ctx.fill();
+    ctx.fillStyle='#16283f'; ctx.beginPath(); ctx.arc(618,140,46,0,7); ctx.fill();
+    cloud(drift-160,260,.9,.16); cloud((drift+480)%(W+320)-160,170,.7,.13);
+    ctx.fillStyle='#14532d'; ctx.beginPath(); ctx.ellipse(W/2,H+150,W*0.95,340,0,0,7); ctx.fill();
+    tree(90,1020,1.1); tree(645,1000,.9);
+  } else if(bgId==='city'){
+    skyGrad('#fda4af','#fef3c7');
+    ctx.fillStyle='#fb923c'; ctx.beginPath(); ctx.arc(360,430,86,0,7); ctx.fill();
+    cloud(drift-160,150,.9,.85); cloud((drift+460)%(W+320)-160,250,.7,.75);
+    const cols=['#334155','#475569','#1e293b','#3f4c63','#2b3a52'];
+    for(let i=0;i<7;i++){
+      const bw=104, bh=340+((i*137)%300), x=i*104-8, y=1030-bh;
+      ctx.fillStyle=cols[i%cols.length]; ctx.fillRect(x,y,bw-8,bh);
+      ctx.fillStyle='rgba(253,224,71,.9)';
+      for(let r=0;r<Math.floor(bh/56);r++) for(let c=0;c<3;c++){
+        if((i*7+r*3+c)%3!==0) ctx.fillRect(x+14+c*30, y+18+r*56, 16, 22);
+      }
+    }
+    ctx.fillStyle='#1f2937'; ctx.fillRect(0,1030,W,H-1030);
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    for(let i=0;i<6;i++) ctx.fillRect(30+i*122, 1148, 62, 9);
+  } else if(bgId==='sea'){
+    skyGrad('#38bdf8','#e0f2fe');
+    ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(115,145,54,0,7); ctx.fill();
+    cloud(drift-160,170,1,.92); cloud((drift+440)%(W+320)-160,270,.72,.8);
+    ctx.fillStyle='#0284c7'; ctx.fillRect(0,760,W,H-760);
+    ctx.strokeStyle='rgba(255,255,255,.65)'; ctx.lineWidth=5; ctx.lineCap='round';
+    for(let r=0;r<5;r++){
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=18){
+        const y=810+r*86+Math.sin(x/58+t*2.2+r)*9;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle='#fde68a'; ctx.beginPath(); ctx.ellipse(W/2,H+170,W*0.95,300,0,0,7); ctx.fill();
+    tree(655,1010,.85);
+  } else if(bgId==='festival'){
+    skyGrad('#312e81','#7c3aed');
+    for(let i=0;i<50;i++){
+      const sx=(i*113)%W, sy=(i*71)%560;
+      ctx.fillStyle=`rgba(255,255,255,${0.35+0.5*Math.abs(Math.sin(t*2+i))})`;
+      ctx.beginPath(); ctx.arc(sx,sy,2,0,7); ctx.fill();
+    }
+    const bulbCols=['#f87171','#fbbf24','#4ade80','#60a5fa','#f472b6'];
+    for(let row=0;row<3;row++){
+      ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=3;
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=16){
+        const y=90+row*105+Math.sin(x/W*Math.PI)*54;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      for(let i=0;i<11;i++){
+        const x=36+i*65, y=90+row*105+Math.sin(x/W*Math.PI)*54+16;
+        ctx.fillStyle=bulbCols[(i+row)%5];
+        ctx.beginPath(); ctx.arc(x,y,11,0,7); ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.28)';
+        ctx.beginPath(); ctx.arc(x,y,20,0,7); ctx.fill();
+      }
+    }
+    ctx.fillStyle='#1e1b4b'; ctx.beginPath(); ctx.ellipse(W/2,H+160,W*0.95,330,0,0,7); ctx.fill();
+  } else { // dark
+    skyGrad('#111827','#030712');
+    ctx.fillStyle='rgba(255,255,255,.05)';
+    ctx.beginPath(); ctx.ellipse(W/2,620,300,430,0,0,7); ctx.fill();
+    ctx.fillStyle='#0b1220'; ctx.beginPath(); ctx.ellipse(W/2,H+170,W*0.95,310,0,0,7); ctx.fill();
+  }
+}
+
+// ---------- character ----------
+function drawCharacter(t, speaking){
+  const cx = W/2, groundY = 1015;
+  const bob = Math.sin(t*2.1)*5;
+  const kid = charId==='kid';
+  const s = kid ? 0.78 : 1;
+  const hipY = groundY - 215*s + bob;
+  const shoulderY = hipY - 185*s;
+  const headR = (kid?118:104)*s;
+  const headY = shoulderY - headR - 26*s + Math.sin(t*2.1+0.6)*3;
+  const skin = '#f6c79b';
+  const shirt = {girl:'#ec4899', boy:'#2563eb', grandpa:'#0f766e', kid:'#f59e0b'}[charId];
+  const pants = {girl:'#db2777', boy:'#1e3a8a', grandpa:'#374151', kid:'#dc2626'}[charId];
+  ctx.lineCap = 'round';
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.20)';
+  ctx.beginPath(); ctx.ellipse(cx, groundY+16, 150*s, 24, 0, 0, 7); ctx.fill();
+  // legs
+  ctx.strokeStyle = pants; ctx.lineWidth = 44*s;
+  ctx.beginPath(); ctx.moveTo(cx-42*s, hipY); ctx.lineTo(cx-52*s, groundY-16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+42*s, hipY); ctx.lineTo(cx+52*s, groundY-16); ctx.stroke();
+  // shoes
+  ctx.fillStyle = '#1f2937';
+  ctx.beginPath(); ctx.ellipse(cx-56*s, groundY-6, 42*s, 17*s, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+56*s, groundY-6, 42*s, 17*s, 0, 0, 7); ctx.fill();
+  // arms (behind torso for left, front for right)
+  const wave = speaking || (t % 7) < 1.6;
+  const armSwing = Math.sin(t*2.1)*0.10;
+  ctx.strokeStyle = shirt; ctx.lineWidth = 38*s;
+  ctx.beginPath();
+  ctx.moveTo(cx-92*s, shoulderY+26*s);
+  ctx.lineTo(cx-150*s, shoulderY+150*s+Math.sin(t*2.1)*7);
+  ctx.stroke();
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(cx-152*s, shoulderY+158*s+Math.sin(t*2.1)*7, 24*s, 0, 7); ctx.fill();
+  // torso / dress
+  ctx.fillStyle = shirt;
+  if(charId==='girl'){
+    ctx.beginPath();
+    ctx.moveTo(cx-78*s, shoulderY);
+    ctx.lineTo(cx+78*s, shoulderY);
+    ctx.lineTo(cx+138*s, hipY+96*s);
+    ctx.lineTo(cx-138*s, hipY+96*s);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(cx, shoulderY+66*s, 15*s, 0, 7); ctx.fill();
+  } else {
+    roundRectPath(cx-98*s, shoulderY-8*s, 196*s, (hipY-shoulderY)+58*s, 52*s); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.arc(cx, shoulderY+72*s, 26*s, 0, 7); ctx.fill();
+    ctx.fillStyle = shirt;
+    ctx.font = `800 ${34*s}px system-ui, sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(charId==='grandpa'?'★':'♥', cx, shoulderY+74*s);
+  }
+  // right arm (waving)
+  const rAng = wave ? -2.35 + Math.sin(t*7)*0.42 : 0.32 + armSwing;
+  const rHandX = cx + 92*s + Math.sin(rAng)*158*s;
+  const rHandY = shoulderY + 26*s + Math.cos(rAng)*158*s;
+  ctx.strokeStyle = shirt; ctx.lineWidth = 38*s;
+  ctx.beginPath(); ctx.moveTo(cx+92*s, shoulderY+26*s); ctx.lineTo(rHandX, rHandY); ctx.stroke();
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(rHandX, rHandY, 24*s, 0, 7); ctx.fill();
+  // neck + head
+  ctx.fillStyle = skin;
+  ctx.fillRect(cx-26*s, shoulderY-52*s, 52*s, 58*s);
+  ctx.beginPath(); ctx.arc(cx, headY, headR, 0, 7); ctx.fill();
+  // hair / headwear
+  const hair = charId==='grandpa' ? '#e5e7eb' : '#3b2314';
+  ctx.fillStyle = hair;
+  if(charId==='girl'){
+    ctx.beginPath();
+    ctx.ellipse(cx-headR*0.92, headY+headR*0.55, 34*s, 118*s, 0.10, 0, 7);
+    ctx.ellipse(cx+headR*0.92, headY+headR*0.55, 34*s, 118*s, -0.10, 0, 7);
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, headY-headR*0.28, headR*0.98, Math.PI*1.02, Math.PI*1.98); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(cx+headR*0.62, headY-headR*0.78, 17*s, 0, 7); ctx.fill();
+  } else if(charId==='grandpa'){
+    ctx.beginPath(); ctx.arc(cx, headY-headR*0.30, headR*0.99, Math.PI*1.05, Math.PI*1.95); ctx.fill();
+    // beard
+    ctx.beginPath();
+    ctx.ellipse(cx, headY+headR*0.72, headR*0.72, headR*0.62, 0, 0, Math.PI);
+    ctx.fill();
+    // cap
+    ctx.fillStyle = '#065f46';
+    ctx.beginPath(); ctx.arc(cx, headY-headR*0.52, headR*0.82, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx-headR*0.86, headY-headR*0.56, headR*1.72, 15*s);
+  } else {
+    ctx.beginPath(); ctx.arc(cx, headY-headR*0.30, headR*0.99, Math.PI*1.03, Math.PI*1.97); ctx.fill();
+    if(charId==='kid'){
+      ctx.beginPath(); ctx.arc(cx+headR*0.34, headY-headR*0.92, 20*s, 0, 7); ctx.fill();
+    }
+  }
+  // eyes (blink)
+  const blink = (t % 3.4) < 0.13;
+  const eyeY = headY - headR*0.06, eyeDX = headR*0.37;
+  [-1,1].forEach(side=>{
+    const ex = cx + side*eyeDX;
+    if(blink){
+      ctx.strokeStyle = '#2a1420'; ctx.lineWidth = 6*s;
+      ctx.beginPath(); ctx.moveTo(ex-17*s, eyeY); ctx.lineTo(ex+17*s, eyeY); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(ex, eyeY, 19*s, 23*s, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2a1420';
+      ctx.beginPath(); ctx.arc(ex+Math.sin(t*0.7)*3.5, eyeY+2, 10.5*s, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(ex+4, eyeY-3, 3.6*s, 0, 7); ctx.fill();
+    }
+    // brow
+    ctx.strokeStyle = hair; ctx.lineWidth = 7*s;
+    ctx.beginPath();
+    ctx.moveTo(ex-19*s, eyeY-36*s);
+    ctx.quadraticCurveTo(ex, eyeY-46*s, ex+19*s, eyeY-36*s);
+    ctx.stroke();
+  });
+  if(charId==='grandpa'){
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = 5*s;
+    [-1,1].forEach(side=>{
+      ctx.beginPath(); ctx.arc(cx+side*eyeDX, eyeY, 33*s, 0, 7); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(cx-eyeDX+33*s, eyeY); ctx.lineTo(cx+eyeDX-33*s, eyeY); ctx.stroke();
+  }
+  // nose + cheeks
+  ctx.strokeStyle = '#d99a68'; ctx.lineWidth = 5*s;
+  ctx.beginPath();
+  ctx.moveTo(cx, headY+headR*0.10);
+  ctx.quadraticCurveTo(cx-7*s, headY+headR*0.30, cx+4*s, headY+headR*0.34);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(244,114,182,.5)';
+  ctx.beginPath(); ctx.ellipse(cx-headR*0.58, headY+headR*0.34, 21*s, 13*s, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+headR*0.58, headY+headR*0.34, 21*s, 13*s, 0, 0, 7); ctx.fill();
+  // mouth
+  const mouthY = headY + headR*0.56;
+  if(charId==='grandpa'){
+    // mouth peeking through beard
+    const open = speaking ? 0.35+Math.abs(Math.sin(t*11))*0.75 : 0.22;
+    ctx.fillStyle = '#7f1d2d';
+    ctx.beginPath(); ctx.ellipse(cx, mouthY-headR*0.10, 24*s, 24*s*open, 0, 0, 7); ctx.fill();
+  } else if(speaking){
+    const open = 0.30+Math.abs(Math.sin(t*11)+Math.sin(t*17)*0.5)*0.55;
+    ctx.fillStyle = '#7f1d2d';
+    ctx.beginPath(); ctx.ellipse(cx, mouthY, 30*s, 34*s*open, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath(); ctx.ellipse(cx, mouthY+13*s*open, 17*s, 10*s*open, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#be185d'; ctx.lineWidth = 5*s;
+    ctx.beginPath(); ctx.ellipse(cx, mouthY, 30*s, 34*s*open, 0, 0, 7); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#be185d'; ctx.lineWidth = 7*s;
+    ctx.beginPath(); ctx.arc(cx, mouthY-12*s, 30*s, Math.PI*0.18, Math.PI*0.82); ctx.stroke();
+  }
+}
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+// ---------- caption / title ----------
+function wrapWords(words, maxWidth){
+  const lines = []; let line = [];
+  for(const w of words){
+    const test = line.concat(w).join(' ');
+    if(ctx.measureText(test).width > maxWidth && line.length){ lines.push(line); line = [w]; }
+    else line.push(w);
+  }
+  if(line.length) lines.push(line);
+  return lines.slice(0,4);
+}
+function drawCaption(text, progress){
+  if(!text.trim()) return;
+  const fontPx = 46;
+  const words = text.trim().split(/\s+/);
+  ctx.font = `700 ${fontPx}px system-ui, "Noto Sans Bengali", sans-serif`;
+  ctx.textBaseline = 'middle';
+  const lines = wrapWords(words, W-130);
+  const lineH = fontPx*1.38, blockH = lines.length*lineH + 38;
+  const centerY = H-138, top = centerY - blockH/2;
+  const lineWidths = lines.map(l=>ctx.measureText(l.join(' ')).width);
+  const bw = Math.min(W-52, Math.max(...lineWidths) + 62);
+  ctx.fillStyle = 'rgba(6,12,8,.62)';
+  roundRectPath((W-bw)/2, top, bw, blockH, 26); ctx.fill();
+  const activeIdx = (playing||exporting)
+    ? Math.min(words.length-1, Math.floor(progress*words.length)) : -1;
+  let wi = 0;
+  lines.forEach((line,li)=>{
+    const y = top + 19 + lineH*(li+0.5);
+    let x = (W - lineWidths[li])/2;
+    ctx.textAlign = 'left';
+    line.forEach(w=>{
+      const ww = ctx.measureText(w).width;
+      const spaceW = ctx.measureText(' ').width;
+      if(wi === activeIdx){
+        ctx.fillStyle = '#fde047';
+        roundRectPath(x-7, y-fontPx*0.62, ww+14, fontPx*1.24, 12); ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillText(w, x, y);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(w, x, y);
+      }
+      x += ww + spaceW;
+      wi++;
+    });
+  });
+}
+function drawTitleBar(){
+  const title = $('titleText').value.trim();
+  if(!title) return;
+  ctx.font = '800 44px system-ui, "Noto Sans Bengali", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tw = Math.min(W-70, ctx.measureText(title).width + 64);
+  ctx.fillStyle = 'rgba(6,12,8,.55)';
+  roundRectPath((W-tw)/2, 44, tw, 82, 41); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(title, W/2, 87, W-120);
+  if(scenes.length){
+    ctx.font = '700 27px system-ui, "Noto Sans Bengali", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    const label = `${T[lang].scene} ${curScene+1}/${scenes.length}`;
+    const lw = ctx.measureText(label).width + 42;
+    ctx.fillStyle = 'rgba(6,12,8,.45)';
+    roundRectPath(W-lw-26, 142, lw, 50, 25); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, W-lw/2-26, 168);
+  }
+}
+
+// ---------- main draw loop ----------
+function draw(){
+  const t = (performance.now()-t0)/1000;
+  drawScenery(t);
+  const speaking = (playing || exporting);
+  drawCharacter(t, speaking);
+  drawTitleBar();
+  if(scenes.length){
+    const sc = scenes[Math.min(curScene, scenes.length-1)];
+    let progress = 0;
+    if(speaking) progress = Math.min(1, (performance.now()-sceneStartAt)/1000 / sceneDur(sc));
+    drawCaption(sc.text, progress);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---------- audio engine ----------
+let actx = null, musicGain, voiceGain, masterGain, streamDest;
+let musicTimer = null, nextNoteTime = 0, stepIdx = 0;
+
+function ensureAudio(){
+  if(actx){ if(actx.state==='suspended') actx.resume().catch(()=>{}); return true; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return false;
+  actx = new AC();
+  masterGain = actx.createGain();
+  masterGain.connect(actx.destination);
+  streamDest = actx.createMediaStreamDestination();
+  masterGain.connect(streamDest);
+  musicGain = actx.createGain(); musicGain.connect(masterGain);
+  voiceGain = actx.createGain(); voiceGain.gain.value = 1; voiceGain.connect(masterGain);
+  applyMusicVol();
+  return true;
+}
+function applyMusicVol(){
+  if(!actx) return;
+  musicGain.gain.setTargetAtTime($('musicVol').value/100 * 0.85, actx.currentTime, 0.03);
+}
+const MOODS = {
+  happy: {bpm:112, style:'arp',  chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]], bass:[48,43,45,41]},
+  calm:  {bpm:72,  style:'pad',  chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass:[45,41,48,43]},
+  sad:   {bpm:66,  style:'arpD', chords:[[57,60,64],[52,55,59],[53,57,60],[52,56,59]], bass:[45,40,41,40]},
+  energy:{bpm:128, style:'beat', chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass:[45,41,48,43]}
+};
+const mf = m => 440*Math.pow(2,(m-69)/12);
+function tone(midi, time, dur, type, vol, attack){
+  const o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+  o.type = type; o.frequency.value = mf(midi);
+  f.type = 'lowpass'; f.frequency.value = 2400;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(vol, time + (attack||0.012));
+  g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+  o.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(time); o.stop(time + dur + 0.05);
+}
+function kick(time){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(150, time);
+  o.frequency.exponentialRampToValueAtTime(48, time + 0.12);
+  g.gain.setValueAtTime(0.5, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+  o.connect(g); g.connect(musicGain);
+  o.start(time); o.stop(time + 0.2);
+}
+function hat(time){
+  const len = actx.sampleRate * 0.04;
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+  const g = actx.createGain(); g.gain.value = 0.12;
+  src.connect(f); f.connect(g); g.connect(musicGain);
+  src.start(time);
+}
+function scheduleStep(step, time){
+  const m = MOODS[mood]; if(!m) return;
+  const bar = Math.floor(step/8) % 4, s = step % 8;
+  const chord = m.chords[bar], bass = m.bass[bar];
+  const stepDur = 60/m.bpm/2;
+  if(m.style==='pad'){
+    if(s===0){
+      chord.forEach(n=>tone(n, time, stepDur*8.4, 'sine', 0.10, stepDur*2.2));
+      tone(bass, time, stepDur*8.4, 'sine', 0.16, stepDur*1.5);
+    }
+    if(s===4) tone(chord[2]+12, time, stepDur*3.4, 'triangle', 0.07, 0.03);
+  } else if(m.style==='arp' || m.style==='arpD'){
+    const seq = m.style==='arp' ? [0,1,2,1,0,1,2,1] : [2,1,0,1,2,1,0,1];
+    tone(chord[seq[s]]+12, time, stepDur*1.9, 'triangle', 0.14);
+    if(s===0 || s===4) tone(bass, time, stepDur*3.6, 'sine', 0.22);
+    if(s===0) chord.forEach(n=>tone(n, time, stepDur*7.6, 'sine', 0.045, 0.25));
+  } else if(m.style==='beat'){
+    if(s%2===0) kick(time);
+    if(s%2===1) hat(time);
+    tone(bass+12, time, stepDur*0.92, 'sawtooth', 0.055);
+    if(s===0) chord.forEach(n=>tone(n+12, time, stepDur*7.6, 'triangle', 0.05, 0.02));
+    if(s===6) tone(chord[2]+24, time, stepDur*1.8, 'triangle', 0.08);
+  }
+}
+function startMusic(){
+  stopMusic();
+  if(!ensureAudio() || !MOODS[mood]) return;
+  stepIdx = 0;
+  nextNoteTime = actx.currentTime + 0.06;
+  const stepDur = 60/MOODS[mood].bpm/2;
+  musicTimer = setInterval(()=>{
+    while(nextNoteTime < actx.currentTime + 0.14){
+      scheduleStep(stepIdx, nextNoteTime);
+      nextNoteTime += stepDur;
+      stepIdx++;
+    }
+  }, 27);
+}
+function stopMusic(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+}
+
+// ---------- TTS ----------
+function pickVoice(){
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v=>/^bn[-_]BD/i.test(v.lang))
+      || voices.find(v=>/^bn/i.test(v.lang))
+      || voices.find(v=>/^hi/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }
+function speakScene(text, onDone){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'bn-BD';
+    const v = pickVoice();
+    if(v) u.voice = v;
+    u.rate = parseFloat($('speedRange').value) || 0.95;
+    let done = false;
+    const finish = ()=>{ if(!done){ done = true; onDone(); } };
+    u.onend = finish; u.onerror = finish;
+    speechSynthesis.speak(u);
+    setTimeout(finish, estDur(text)*1000 + 2500); // safety
+  }catch(e){ onDone(); }
+}
+
+// ---------- scenes ----------
+function splitStory(){
+  const raw = $('storyText').value.trim();
+  if(!raw){ $('storyText').focus(); $('storyText').placeholder = T[lang].noStory; return; }
+  store.set('story', raw);
+  store.set('title', $('titleText').value);
+  const flat = raw.replace(/\n+/g,' ');
+  const parts = [];
+  const re = /[^।.!?]+[।.!?]+["'”)]*\s*|[^।.!?]+$/g;
+  let m;
+  while((m = re.exec(flat)) !== null){
+    const s = m[0].trim();
+    if(s) parts.push(s);
+    if(m.index === re.lastIndex) re.lastIndex++;
+  }
+  const merged = [];
+  for(const p of parts){
+    if(merged.length && (merged[merged.length-1].length < 26) && merged.length < 9){
+      merged[merged.length-1] += ' ' + p;
+    } else merged.push(p);
+  }
+  scenes = merged.slice(0,10).map(text=>({text, buffer:null}));
+  curScene = 0;
+  renderScenes();
+  $('scenesCard').classList.remove('hidden');
+  updateTransport();
+  $('stage').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function renderScenes(){
+  const t = T[lang];
+  $('sceneList').innerHTML = scenes.map((sc,i)=>`
+    <div class="scene">
+      <div class="scene-head">
+        <b>${t.scene} ${i+1} · ${fmt(sceneDur(sc))}</b>
+        <button class="icon-btn" data-del="${i}">${t.del}</button>
+      </div>
+      <textarea data-scene="${i}">${sc.text.replace(/</g,'&lt;')}</textarea>
+      <div class="row">
+        <button class="icon-btn" data-rec="${i}">${sc.buffer ? t.recorded : t.record}</button>
+        ${sc.buffer ? `<button class="icon-btn" data-play-rec="${i}">▶️</button>` : ''}
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-scene]').forEach(el=>el.addEventListener('input',()=>{
+    scenes[+el.dataset.scene].text = el.value;
+    updateTransport();
+  }));
+  document.querySelectorAll('[data-del]').forEach(el=>el.addEventListener('click',()=>{
+    scenes.splice(+el.dataset.del,1);
+    if(curScene >= scenes.length) curScene = Math.max(0, scenes.length-1);
+    renderScenes(); updateTransport();
+  }));
+  document.querySelectorAll('[data-rec]').forEach(el=>el.addEventListener('click',()=>recordScene(+el.dataset.rec, el)));
+  document.querySelectorAll('[data-play-rec]').forEach(el=>el.addEventListener('click',()=>{
+    const sc = scenes[+el.dataset.playRec];
+    if(sc && sc.buffer && ensureAudio()){
+      const src = actx.createBufferSource();
+      src.buffer = sc.buffer; src.connect(voiceGain); src.start();
+    }
+  }));
+}
+$('splitBtn').addEventListener('click', splitStory);
+$('addSceneBtn').addEventListener('click',()=>{
+  scenes.push({text:'', buffer:null});
+  renderScenes(); updateTransport();
+});
+
+// ---------- mic recording ----------
+let micRecorder = null, micStream = null;
+async function recordScene(idx, btn){
+  const t = T[lang];
+  if(micRecorder && micRecorder.state === 'recording'){
+    micRecorder.stop();
+    return;
+  }
+  try{
+    ensureAudio();
+    micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    alert(t.micFail);
+    return;
+  }
+  const chunks = [];
+  micRecorder = new MediaRecorder(micStream);
+  micRecorder.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  micRecorder.onstop = async ()=>{
+    micStream.getTracks().forEach(tr=>tr.stop());
+    btn.textContent = t.record;
+    btn.classList.remove('rec');
+    try{
+      const blob = new Blob(chunks, {type: micRecorder.mimeType || 'audio/webm'});
+      const arr = await blob.arrayBuffer();
+      scenes[idx].buffer = await actx.decodeAudioData(arr);
+    }catch(e){}
+    micRecorder = null;
+    renderScenes(); updateTransport();
+  };
+  btn.textContent = t.recording;
+  btn.classList.add('rec');
+  micRecorder.start();
+  setTimeout(()=>{ if(micRecorder && micRecorder.state==='recording') micRecorder.stop(); }, 30000);
+}
+
+// ---------- playback ----------
+function updateTransport(){
+  $('sceneInfo').textContent = scenes.length ? `${T[lang].scene} ${curScene+1}/${scenes.length}` : '—';
+  $('timeInfo').textContent = fmt(totalDur());
+  $('playIcon').innerHTML = playing
+    ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+}
+function playSceneAudio(sc, onDone){
+  if(sc.buffer && ensureAudio()){
+    const src = actx.createBufferSource();
+    src.buffer = sc.buffer; src.connect(voiceGain);
+    let done = false;
+    const finish = ()=>{ if(!done){ done = true; onDone(); } };
+    src.onended = finish;
+    src.start();
+    setTimeout(finish, sceneDur(sc)*1000 + 600);
+  } else {
+    speakScene(sc.text, onDone);
+  }
+}
+function runPlayback(token, withVoice){
+  if(token !== playToken) return;
+  if(curScene >= scenes.length){ stopPlayback(); return; }
+  const sc = scenes[curScene];
+  sceneStartAt = performance.now();
+  updateTransport();
+  const durMs = sceneDur(sc)*1000;
+  const started = performance.now();
+  const tick = setInterval(()=>{
+    if(token !== playToken){ clearInterval(tick); return; }
+    const elapsedBefore = scenes.slice(0,curScene).reduce((a,s)=>a+sceneDur(s),0);
+    const total = totalDur() || 1;
+    $('playBar').style.width = Math.min(100,(elapsedBefore + (performance.now()-started)/1000)/total*100) + '%';
+  }, 120);
+  const next = ()=>{
+    clearInterval(tick);
+    if(token !== playToken) return;
+    curScene++;
+    runPlayback(token, withVoice);
+  };
+  if(withVoice){
+    let voiceDone = false, timeDone = false;
+    const maybeNext = ()=>{ if(voiceDone && timeDone) next(); };
+    setTimeout(()=>{ timeDone = true; maybeNext(); }, Math.max(1200, durMs - 350));
+    playSceneAudio(sc, ()=>{ voiceDone = true; maybeNext(); });
+  } else {
+    setTimeout(next, durMs);
+  }
+}
+function startPlayback(){
+  if(!scenes.length){ splitStory(); if(!scenes.length) return; }
+  ensureAudio();
+  playing = true;
+  playToken++;
+  curScene = 0;
+  $('playBar').style.width = '0%';
+  startMusic();
+  updateTransport();
+  runPlayback(playToken, true);
+}
+function stopPlayback(){
+  playing = false;
+  playToken++;
+  stopMusic();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  $('playBar').style.width = '0%';
+  updateTransport();
+}
+$('playBtn').addEventListener('click',()=>{
+  if(exporting) return;
+  playing ? stopPlayback() : startPlayback();
+});
+
+// ---------- export ----------
+let resultBlob = null, resultName = 'story-video.mp4';
+$('exportBtn').addEventListener('click', async ()=>{
+  if(exporting) return;
+  if(!scenes.length){ splitStory(); if(!scenes.length) return; }
+  const t = T[lang];
+  ensureAudio();
+  if(typeof MediaRecorder === 'undefined' || !canvas.captureStream){
+    $('exportNote').innerHTML = '<b>' + t.exportFail + '</b>';
+    return;
+  }
+  stopPlayback();
+  exporting = true;
+  $('exportBtn').disabled = true;
+  $('resultRow').classList.add('hidden');
+  $('exportProg').classList.remove('hidden');
+  $('exportBar').style.width = '0%';
+
+  const stream = canvas.captureStream(30);
+  if(streamDest) streamDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']
+    .find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } }) || '';
+  let recorder;
+  try{
+    recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6000000} : {videoBitsPerSecond:6000000});
+  }catch(e){
+    exporting = false; $('exportBtn').disabled = false;
+    $('exportProg').classList.add('hidden');
+    $('exportNote').innerHTML = '<b>' + t.exportFail + '</b>';
+    return;
+  }
+  const chunks = [];
+  recorder.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(res=>{ recorder.onstop = res; });
+
+  curScene = 0;
+  recorder.start(250);
+  startMusic();
+  const total = totalDur();
+  const t0 = performance.now();
+  // schedule recorded voices
+  let offset = 0.15;
+  scenes.forEach(sc=>{
+    if(sc.buffer && actx){
+      const src = actx.createBufferSource();
+      src.buffer = sc.buffer; src.connect(voiceGain);
+      src.start(actx.currentTime + offset);
+    }
+    offset += sceneDur(sc);
+  });
+  // drive scenes by clock
+  await new Promise(resolve=>{
+    const iv = setInterval(()=>{
+      const elapsed = (performance.now()-t0)/1000;
+      $('exportBar').style.width = Math.min(100, elapsed/total*100) + '%';
+      $('exportBtn').textContent = t.exporting(Math.min(100, Math.round(elapsed/total*100)));
+      let acc = 0, idx = scenes.length-1;
+      for(let i=0;i<scenes.length;i++){
+        if(elapsed < acc + sceneDur(scenes[i])){ idx = i; sceneStartAt = t0 + acc*1000; break; }
+        acc += sceneDur(scenes[i]);
+      }
+      curScene = idx;
+      updateTransport();
+      if(elapsed >= total + 0.25){ clearInterval(iv); resolve(); }
+    }, 120);
+  });
+  stopMusic();
+  try{ recorder.stop(); }catch(e){}
+  await done;
+
+  const type = recorder.mimeType || mime || 'video/webm';
+  resultBlob = new Blob(chunks, {type});
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  resultName = 'story-video.' + ext;
+  const dl = $('downloadBtn');
+  dl.href = URL.createObjectURL(resultBlob); dl.download = resultName;
+  $('resultInfo').textContent = t.resultInfo((resultBlob.size/1048576).toFixed(1), ext.toUpperCase());
+  $('resultRow').classList.remove('hidden');
+  $('exportProg').classList.add('hidden');
+  exporting = false;
+  $('exportBtn').disabled = false;
+  $('exportBtn').textContent = t.export;
+  curScene = 0;
+  updateTransport();
+});
+$('shareBtn').addEventListener('click', async ()=>{
+  if(!resultBlob) return;
+  const file = new File([resultBlob], resultName, {type:resultBlob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); }catch(e){}
+  } else $('downloadBtn').click();
+});
+
+// ---------- render / controls ----------
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $('appTitle').textContent = t.title;
+  $('appSub').textContent = t.sub;
+  $('langBtn').textContent = t.langBtn;
+  $('storyTitle').textContent = t.storyTitle;
+  $('titleText').placeholder = t.titlePh;
+  $('storyText').placeholder = t.storyPh;
+  $('splitBtn').textContent = t.split;
+  $('scenesTitle').textContent = t.scenesTitle;
+  $('addSceneBtn').textContent = t.addScene;
+  $('voiceNote').innerHTML = t.voiceNote;
+  $('lookTitle').textContent = t.lookTitle;
+  $('charChips').innerHTML = Object.keys(t.chars).map(c=>
+    `<button class="chip ${c===charId?'sel':''}" data-char="${c}">${t.chars[c]}</button>`).join('');
+  document.querySelectorAll('[data-char]').forEach(el=>el.addEventListener('click',()=>{
+    charId = el.dataset.char; store.set('char',charId); render();
+  }));
+  $('bgChips').innerHTML = Object.keys(t.bgs).map(b=>
+    `<button class="chip ${b===bgId?'sel':''}" data-bg="${b}">${t.bgs[b]}</button>`).join('');
+  document.querySelectorAll('[data-bg]').forEach(el=>el.addEventListener('click',()=>{
+    bgId = el.dataset.bg; store.set('bg',bgId); render();
+  }));
+  $('moodChips').innerHTML = Object.keys(t.moods).map(m=>
+    `<button class="chip ${m===mood?'sel':''}" data-mood="${m}">${t.moods[m]}</button>`).join('');
+  document.querySelectorAll('[data-mood]').forEach(el=>el.addEventListener('click',()=>{
+    mood = el.dataset.mood; store.set('mood',mood); render();
+    if(playing || exporting) startMusic();
+  }));
+  $('musicVolLab').textContent = t.musicVol;
+  $('speedLab').textContent = t.speed;
+  if(!exporting) $('exportBtn').textContent = t.export;
+  $('downloadBtn').textContent = t.download;
+  $('shareBtn').textContent = t.share;
+  $('exportNote').innerHTML = t.exportNote;
+  $('footNote').textContent = t.foot;
+  $('templateChips').innerHTML = TEMPLATES.map((tp,i)=>
+    `<button class="chip" data-template="${i}">${tp.name}</button>`).join('');
+  document.querySelectorAll('[data-template]').forEach(el=>el.addEventListener('click',()=>{
+    const tp = TEMPLATES[+el.dataset.template];
+    $('titleText').value = tp.title;
+    $('storyText').value = tp.text;
+    store.set('title', tp.title); store.set('story', tp.text);
+    splitStory();
+  }));
+  if(scenes.length) renderScenes();
+  updateTransport();
+}
+$('musicVol').addEventListener('input',()=>{ store.set('musicVol',+$('musicVol').value); applyMusicVol(); });
+$('speedRange').addEventListener('input',()=>{ store.set('speed',+$('speedRange').value); if(scenes.length) renderScenes(); updateTransport(); });
+$('titleText').addEventListener('input',()=>store.set('title',$('titleText').value));
+$('storyText').addEventListener('input',()=>store.set('story',$('storyText').value));
+$('langBtn').addEventListener('click',()=>{
+  lang = lang==='bn' ? 'en' : 'bn';
+  store.set('lang',lang); render();
+});
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  store.set('theme',theme); applyTheme();
+});
+
+// ---------- init ----------
+$('titleText').value = store.get('title','');
+$('storyText').value = store.get('story','');
+$('musicVol').value = store.get('musicVol',45);
+$('speedRange').value = store.get('speed',0.95);
+applyTheme();
+render();
+if($('storyText').value.trim()) splitStory();
+</script>
+</body>
+</html>
