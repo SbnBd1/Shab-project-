@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reels Clip Maker — রিলস ক্লিপ মেকার</title>
+<meta name="description" content="লম্বা ভিডিও থেকে vertical Reels clip বানান, বাংলা caption সহ — ফ্রি, ফোনেই।">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eaf0fa; --text:#101a2a; --muted:#5b6b82;
+  --border:#d7e1f0; --accent:#2563eb; --accent2:#7c3aed; --on-accent:#ffffff;
+  --radius:16px; --shadow:0 2px 12px rgba(30,64,175,.10);
+}
+[data-theme="dark"]{
+  --bg:#0a0f1a; --surface:#121a2a; --surface2:#1a2538; --text:#e8effc; --muted:#93a5c0;
+  --border:#24334d; --accent:#60a5fa; --accent2:#a78bfa; --on-accent:#0a1428;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.logo h1{font-size:20px;line-height:1.15}
+.logo p{font-size:12.5px;color:var(--muted)}
+.hbtns{display:flex;gap:8px}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.hbtn:active{transform:scale(.97)}
+.stage-wrap{display:flex;justify-content:center;margin-top:14px}
+canvas#stage{width:min(100%,380px);aspect-ratio:9/16;border-radius:18px;box-shadow:var(--shadow);background:#0b1220;display:block}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px}
+.play-btn{width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.play-btn:active{transform:scale(.94)}
+.play-btn:disabled{opacity:.45}
+.time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--accent);min-width:60px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
+h3.sec{font-size:13px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.grad{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.big{width:100%;justify-content:center;font-size:17px;padding:16px;border-radius:14px}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text]{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--surface);color:var(--text);font-family:inherit;margin-bottom:10px}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;color:var(--text);border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+.seg button.sel{background:var(--accent);color:var(--on-accent)}
+label.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--muted);flex:1;min-width:150px}
+.trim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.trim-row .lab{font-size:13.5px;font-weight:700;width:86px;flex:none}
+.trim-row .val{font-size:13px;color:var(--muted);width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid var(--border);cursor:pointer;padding:0}
+.swatch.sel{border-color:var(--accent);transform:scale(1.1)}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .2s}
+.note{font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px}
+.note b{color:var(--text)}
+.hidden{display:none!important}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+svg{display:block}
+video#srcVideo{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>
+      </div>
+      <div>
+        <h1 id="appTitle">Reels Clip Maker</h1>
+        <p id="appSub">রিলস ক্লিপ মেকার</p>
+      </div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="langBtn">English</button>
+      <button class="hbtn" id="themeBtn" aria-label="Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+  </div>
+  <video id="srcVideo" playsinline webkit-playsinline crossorigin="anonymous"></video>
+
+  <div class="transport">
+    <button class="play-btn" id="playBtn" disabled aria-label="Play">
+      <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <span class="time" id="timeNow">0:00</span>
+    <input type="range" id="seekRange" min="0" max="100" step="0.1" value="0" disabled>
+    <span class="time" id="timeDur">0:00</span>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="videoTitle">১. ভিডিও বেছে নিন</h3>
+    <div class="row">
+      <button class="btn primary" id="uploadBtn"></button>
+      <input type="file" id="fileInput" accept="video/*" class="hidden">
+      <span class="time" id="fileName"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="trimTitle">২. ক্লিপ কাটুন</h3>
+    <div class="trim-row">
+      <span class="lab" id="startLab">শুরু</span>
+      <input type="range" id="startRange" min="0" max="100" step="0.1" value="0" disabled>
+      <span class="val" id="startVal">0:00</span>
+      <button class="btn ghost" id="setStartBtn" style="padding:8px 11px;font-size:12.5px"></button>
+    </div>
+    <div class="trim-row">
+      <span class="lab" id="endLab">শেষ</span>
+      <input type="range" id="endRange" min="0" max="100" step="0.1" value="100" disabled>
+      <span class="val" id="endVal">0:00</span>
+      <button class="btn ghost" id="setEndBtn" style="padding:8px 11px;font-size:12.5px"></button>
+    </div>
+    <p class="note" id="clipInfo" style="margin-top:4px"></p>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="styleTitle">৩. সাজ ও লেখা</h3>
+    <div class="seg" id="fitSeg" style="margin-bottom:12px">
+      <button data-fit="blur" class="sel"></button>
+      <button data-fit="fill"></button>
+      <button data-fit="fit"></button>
+    </div>
+    <input type="text" id="titleText">
+    <input type="text" id="captionText">
+    <div class="row" style="margin-bottom:12px">
+      <label class="slider"><span id="sizeLabel"></span><input type="range" id="sizeRange" min="28" max="72" step="2" value="44"></label>
+      <div class="seg" id="posSeg">
+        <button data-pos="bottom" class="sel"></button>
+        <button data-pos="middle"></button>
+      </div>
+    </div>
+    <div class="swatches" id="colorSwatches"></div>
+  </div>
+
+  <div class="card">
+    <button class="btn grad big" id="exportBtn" disabled></button>
+    <div class="progress hidden" id="exportProg"><i id="exportBar"></i></div>
+    <div class="row hidden" id="resultRow" style="margin-top:12px">
+      <a class="btn primary" id="downloadBtn" download="reels-clip.mp4"></a>
+      <button class="btn ghost" id="shareBtn"></button>
+      <span class="time" id="resultInfo"></span>
+    </div>
+    <div class="note" id="exportNote"></div>
+  </div>
+
+  <footer id="footNote"></footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('rc_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('rc_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get('lang','bn');
+let theme = store.get('theme', (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+
+const T = {
+  bn:{
+    title:'Reels Clip Maker', sub:'রিলস ক্লিপ মেকার', langBtn:'English',
+    videoTitle:'১. ভিডিও বেছে নিন', upload:'🎬 ভিডিও দিন',
+    trimTitle:'২. ক্লিপ কাটুন', start:'শুরু', end:'শেষ', setHere:'এখানে রাখুন',
+    clipInfo:(d)=>`ক্লিপের দৈর্ঘ্য: <b>${d}</b> — Reels-এর জন্য ১৫–৬০ সেকেন্ড সবচেয়ে ভালো।`,
+    styleTitle:'৩. সাজ ও লেখা',
+    fitBlur:'ব্লার ব্যাকগ্রাউন্ড', fitFill:'পুরো ভরা', fitFit:'ফিট',
+    titlePh:'উপরে বড় লেখা (যেমন: জানেন কি?)',
+    captionPh:'নিচে বাংলা caption লিখুন…',
+    size:'লেখার আকার', posBottom:'নিচে', posMiddle:'মাঝে',
+    export:'⬇️ ক্লিপ বানান (Export)', exporting:(p)=>`বানানো হচ্ছে… ${p}%`,
+    download:'⬇️ ডাউনলোড', share:'শেয়ার করুন',
+    resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
+    exportNote:'<b>সত্যি কথা:</b> AI নিজে ক্লিপ বেছে দেবে না — শুরু-শেষ আপনাকেই ঠিক করতে হবে। Export রিয়েল-টাইমে হয় (৩০ সেকেন্ডের ক্লিপ বানাতে ৩০ সেকেন্ড লাগবে)। পুরনো iPhone-এ Export নাও চলতে পারে — তখন স্ক্রিন রেকর্ডিং করে নিন।',
+    foot:'ভিডিও আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।',
+    noVideo:'প্রথমে ভিডিও দিন 🎬',
+    stageHint:'ভিডিও দিলে এখানে\nvertical clip দেখাবে',
+    exportFail:'Export চলল না এই ফোনে 😔 স্ক্রিন রেকর্ডিং করে নিন, অথবা Chrome-এ চেষ্টা করুন।',
+    noAudio:'শব্দ ছাড়া বানানো হয়েছে (এই ফোনে শব্দ ধরা যায়নি)।'
+  },
+  en:{
+    title:'Reels Clip Maker', sub:'রিলস ক্লিপ মেকার', langBtn:'বাংলা',
+    videoTitle:'1. Choose a video', upload:'🎬 Add video',
+    trimTitle:'2. Trim the clip', start:'Start', end:'End', setHere:'Set here',
+    clipInfo:(d)=>`Clip length: <b>${d}</b> — 15–60 seconds works best for Reels.`,
+    styleTitle:'3. Style & text',
+    fitBlur:'Blur background', fitFill:'Fill', fitFit:'Fit',
+    titlePh:'Big title on top (e.g. জানেন কি?)',
+    captionPh:'Write the Bengali caption…',
+    size:'Text size', posBottom:'Bottom', posMiddle:'Middle',
+    export:'⬇️ Make clip (Export)', exporting:(p)=>`Making clip… ${p}%`,
+    download:'⬇️ Download', share:'Share',
+    resultInfo:(mb,fmt)=>`${mb} MB · ${fmt}`,
+    exportNote:'<b>Honest note:</b> no AI picks the clip for you — you set start and end yourself. Export runs in real time (a 30s clip takes 30s). On older iPhones export may fail — use screen recording then.',
+    foot:'Your video stays on your phone, never uploaded.',
+    noVideo:'Add a video first 🎬',
+    stageHint:'Your vertical clip\nwill appear here',
+    exportFail:'Export did not work on this phone 😔 Use screen recording, or try Chrome.',
+    noAudio:'Made without sound (this phone could not capture audio).'
+  }
+};
+
+const COLORS = ['#ffffff','#fde047','#4ade80','#f472b6','#60a5fa','#fb923c','#111827'];
+
+// ---------- state ----------
+const video = $('srcVideo');
+const canvas = $('stage');
+const ctx = canvas.getContext('2d');
+const W = 720, H = 1280;
+let hasVideo = false, duration = 0;
+let fitMode = store.get('fit','blur');
+let captionPos = store.get('pos','bottom');
+let textColor = store.get('color','#ffffff');
+let exporting = false;
+const blurCanvas = document.createElement('canvas');
+blurCanvas.width = 36; blurCanvas.height = 64;
+const blurCtx = blurCanvas.getContext('2d');
+
+function fmt(s){
+  if(!isFinite(s) || s<0) s = 0;
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return m + ':' + String(sec).padStart(2,'0');
+}
+function clipStart(){ return parseFloat($('startRange').value); }
+function clipEnd(){ return parseFloat($('endRange').value); }
+
+// ---------- render UI text ----------
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $('appTitle').textContent = t.title;
+  $('appSub').textContent = t.sub;
+  $('langBtn').textContent = t.langBtn;
+  $('videoTitle').textContent = t.videoTitle;
+  $('uploadBtn').textContent = t.upload;
+  $('trimTitle').textContent = t.trimTitle;
+  $('startLab').textContent = t.start;
+  $('endLab').textContent = t.end;
+  $('setStartBtn').textContent = t.setHere;
+  $('setEndBtn').textContent = t.setHere;
+  $('styleTitle').textContent = t.styleTitle;
+  document.querySelectorAll('#fitSeg button').forEach(b=>{
+    b.textContent = b.dataset.fit==='blur' ? t.fitBlur : b.dataset.fit==='fill' ? t.fitFill : t.fitFit;
+    b.classList.toggle('sel', b.dataset.fit===fitMode);
+  });
+  $('titleText').placeholder = t.titlePh;
+  $('captionText').placeholder = t.captionPh;
+  $('sizeLabel').textContent = t.size;
+  document.querySelectorAll('#posSeg button').forEach(b=>{
+    b.textContent = b.dataset.pos==='bottom' ? t.posBottom : t.posMiddle;
+    b.classList.toggle('sel', b.dataset.pos===captionPos);
+  });
+  if(!exporting) $('exportBtn').textContent = t.export;
+  $('downloadBtn').textContent = t.download;
+  $('shareBtn').textContent = t.share;
+  $('exportNote').innerHTML = t.exportNote;
+  $('footNote').textContent = t.foot;
+  $('colorSwatches').innerHTML = COLORS.map(c=>
+    `<button class="swatch ${c===textColor?'sel':''}" data-color="${c}" style="background:${c}" aria-label="Text colour"></button>`).join('');
+  document.querySelectorAll('[data-color]').forEach(el=>el.addEventListener('click',()=>{
+    textColor = el.dataset.color; store.set('color',textColor); render();
+  }));
+  updateTrimUI();
+}
+
+function updateTrimUI(){
+  $('startVal').textContent = fmt(clipStart());
+  $('endVal').textContent = fmt(clipEnd());
+  $('clipInfo').innerHTML = T[lang].clipInfo(fmt(Math.max(0, clipEnd()-clipStart())));
+}
+
+// ---------- canvas drawing ----------
+function wrapText(text, maxWidth){
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for(const w of words){
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  }
+  if(line) lines.push(line);
+  return lines.slice(0,4);
+}
+function drawTextBlock(text, centerY, fontPx, bold){
+  if(!text.trim()) return;
+  ctx.font = `${bold?'800':'700'} ${fontPx}px system-ui, "Noto Sans Bengali", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lines = wrapText(text.trim(), W-110);
+  const lineH = fontPx*1.32;
+  const blockH = lines.length*lineH + 34;
+  const top = centerY - blockH/2;
+  ctx.fillStyle = 'rgba(8,10,18,.58)';
+  const bw = Math.min(W-56, Math.max(...lines.map(l=>ctx.measureText(l).width)) + 56);
+  roundRect((W-bw)/2, top, bw, blockH, 26); ctx.fill();
+  ctx.fillStyle = textColor;
+  lines.forEach((l,i)=>ctx.fillText(l, W/2, top + 17 + lineH*(i+0.5)));
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawCover(src, sw, sh){
+  const scale = Math.max(W/sw, H/sh);
+  const dw = sw*scale, dh = sh*scale;
+  ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
+}
+function drawContain(src, sw, sh){
+  const scale = Math.min(W/sw, H/sh);
+  const dw = sw*scale, dh = sh*scale;
+  ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
+}
+function draw(){
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,W,H);
+  if(hasVideo && video.videoWidth){
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if(fitMode==='fill'){
+      drawCover(video, vw, vh);
+    } else if(fitMode==='fit'){
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'#1e293b'); g.addColorStop(1,'#0b1220');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      drawContain(video, vw, vh);
+    } else { // blur background
+      blurCtx.drawImage(video, 0, 0, 36, 64);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(blurCanvas, -60, -60, W+120, H+120);
+      ctx.fillStyle = 'rgba(5,8,16,.38)'; ctx.fillRect(0,0,W,H);
+      drawContain(video, vw, vh);
+    }
+  } else {
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#2563eb'); g.addColorStop(1,'#7c3aed');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.font = '700 44px system-ui, "Noto Sans Bengali", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    T[lang].stageHint.split('\n').forEach((l,i)=>ctx.fillText(l, W/2, H/2 + (i-0.5)*62));
+  }
+  const size = parseInt($('sizeRange').value,10);
+  drawTextBlock($('titleText').value, 118, Math.round(size*1.18), true);
+  drawTextBlock($('captionText').value, captionPos==='bottom' ? H-150 : H/2, size, false);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---------- video loading ----------
+$('uploadBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(video.src) URL.revokeObjectURL(video.src);
+  video.src = URL.createObjectURL(f);
+  $('fileName').textContent = f.name;
+  $('resultRow').classList.add('hidden');
+});
+video.addEventListener('loadedmetadata',()=>{
+  hasVideo = true;
+  duration = video.duration || 0;
+  ['seekRange','startRange','endRange'].forEach(id=>{
+    $(id).max = duration; $(id).disabled = false;
+  });
+  $('startRange').value = 0;
+  $('endRange').value = Math.min(duration, 60);
+  $('seekRange').value = 0;
+  $('timeDur').textContent = fmt(duration);
+  $('playBtn').disabled = false;
+  $('exportBtn').disabled = false;
+  updateTrimUI();
+});
+video.addEventListener('timeupdate',()=>{
+  $('timeNow').textContent = fmt(video.currentTime);
+  if(document.activeElement !== $('seekRange')) $('seekRange').value = video.currentTime;
+  if(!exporting && !video.paused && video.currentTime >= clipEnd()){
+    video.pause();
+    video.currentTime = clipStart();
+  }
+});
+video.addEventListener('play',()=>{ $('playIcon').innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'; });
+video.addEventListener('pause',()=>{ $('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>'; });
+
+$('playBtn').addEventListener('click',()=>{
+  if(!hasVideo) return;
+  if(video.paused){
+    if(video.currentTime < clipStart() || video.currentTime >= clipEnd()) video.currentTime = clipStart();
+    video.play().catch(()=>{});
+  } else video.pause();
+});
+$('seekRange').addEventListener('input',()=>{ if(hasVideo) video.currentTime = parseFloat($('seekRange').value); });
+
+// ---------- trim ----------
+$('startRange').addEventListener('input',()=>{
+  if(clipStart() > clipEnd()-0.3) $('startRange').value = Math.max(0, clipEnd()-0.3);
+  if(hasVideo) video.currentTime = clipStart();
+  updateTrimUI();
+});
+$('endRange').addEventListener('input',()=>{
+  if(clipEnd() < clipStart()+0.3) $('endRange').value = Math.min(duration, clipStart()+0.3);
+  updateTrimUI();
+});
+$('setStartBtn').addEventListener('click',()=>{
+  if(!hasVideo) return;
+  $('startRange').value = Math.min(video.currentTime, clipEnd()-0.3);
+  updateTrimUI();
+});
+$('setEndBtn').addEventListener('click',()=>{
+  if(!hasVideo) return;
+  $('endRange').value = Math.max(video.currentTime, clipStart()+0.3);
+  updateTrimUI();
+});
+
+// ---------- style controls ----------
+document.querySelectorAll('#fitSeg button').forEach(b=>b.addEventListener('click',()=>{
+  fitMode = b.dataset.fit; store.set('fit',fitMode); render();
+}));
+document.querySelectorAll('#posSeg button').forEach(b=>b.addEventListener('click',()=>{
+  captionPos = b.dataset.pos; store.set('pos',captionPos); render();
+}));
+$('titleText').addEventListener('input',()=>store.set('title',$('titleText').value));
+$('captionText').addEventListener('input',()=>store.set('caption',$('captionText').value));
+$('sizeRange').addEventListener('input',()=>store.set('size',+$('sizeRange').value));
+
+// ---------- export ----------
+let resultBlob = null, resultName = 'reels-clip.mp4';
+$('exportBtn').addEventListener('click', async ()=>{
+  if(!hasVideo || exporting) return;
+  const t = T[lang];
+  if(typeof MediaRecorder === 'undefined' || !canvas.captureStream){
+    $('exportNote').innerHTML = '<b>' + t.exportFail + '</b>';
+    return;
+  }
+  exporting = true;
+  $('exportBtn').disabled = true;
+  $('resultRow').classList.add('hidden');
+  $('exportProg').classList.remove('hidden');
+  $('exportBar').style.width = '0%';
+  const start = clipStart(), end = clipEnd(), len = Math.max(0.3, end-start);
+
+  const stream = canvas.captureStream(30);
+  let hasAudio = false;
+  try{
+    const vs = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+    if(vs) vs.getAudioTracks().forEach(tr=>{ stream.addTrack(tr); hasAudio = true; });
+  }catch(e){}
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']
+    .find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } }) || '';
+  let recorder;
+  try{
+    recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6000000} : {videoBitsPerSecond:6000000});
+  }catch(e){
+    exporting = false; $('exportBtn').disabled = false;
+    $('exportProg').classList.add('hidden');
+    $('exportNote').innerHTML = '<b>' + t.exportFail + '</b>';
+    return;
+  }
+  const chunks = [];
+  recorder.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(res=>{ recorder.onstop = res; });
+
+  video.pause();
+  video.currentTime = start;
+  await new Promise(res=>{
+    const h = ()=>{ video.removeEventListener('seeked',h); res(); };
+    video.addEventListener('seeked',h);
+    setTimeout(res, 1200);
+  });
+  recorder.start(250);
+  const t0 = performance.now();
+  const prog = setInterval(()=>{
+    const p = Math.min(100, Math.round((video.currentTime-start)/len*100));
+    $('exportBar').style.width = p + '%';
+    $('exportBtn').textContent = t.exporting(Math.max(0,p));
+    if(video.currentTime >= end || performance.now()-t0 > (len+3)*1000){
+      clearInterval(prog);
+      video.pause();
+      try{ recorder.stop(); }catch(e){}
+    }
+  }, 150);
+  try{ await video.play(); }catch(e){}
+  await done;
+
+  const type = recorder.mimeType || mime || 'video/webm';
+  resultBlob = new Blob(chunks, {type});
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  resultName = 'reels-clip.' + ext;
+  const url = URL.createObjectURL(resultBlob);
+  const dl = $('downloadBtn');
+  dl.href = url; dl.download = resultName;
+  $('resultInfo').textContent = t.resultInfo((resultBlob.size/1048576).toFixed(1), ext.toUpperCase())
+    + (hasAudio ? '' : ' · ' + t.noAudio);
+  $('resultRow').classList.remove('hidden');
+  $('exportProg').classList.add('hidden');
+  exporting = false;
+  $('exportBtn').disabled = false;
+  $('exportBtn').textContent = t.export;
+});
+$('shareBtn').addEventListener('click', async ()=>{
+  if(!resultBlob) return;
+  const file = new File([resultBlob], resultName, {type:resultBlob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); }catch(e){}
+  } else {
+    $('downloadBtn').click();
+  }
+});
+
+// ---------- lang & theme ----------
+$('langBtn').addEventListener('click',()=>{
+  lang = lang==='bn' ? 'en' : 'bn';
+  store.set('lang',lang); render();
+});
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  store.set('theme',theme); applyTheme();
+});
+
+// ---------- init ----------
+$('titleText').value = store.get('title','');
+$('captionText').value = store.get('caption','');
+$('sizeRange').value = store.get('size',44);
+applyTheme();
+render();
+</script>
+</body>
+</html>
