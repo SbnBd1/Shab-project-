@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Interview Coach — ইন্টারভিউ কোচ</title>
+<meta name="description" content="হোটেল ও রেস্তোরাঁর ইন্টারভিউ প্র্যাকটিস — ফরাসি প্রশ্ন, বাংলা ব্যাখ্যা, ভয়েস প্র্যাকটিস।">
+<style>
+:root{
+  --bg:#f4f7f4; --surface:#ffffff; --surface2:#eef4ee; --text:#14231a; --muted:#5b6b60;
+  --border:#d8e2d8; --accent:#166534; --accent2:#22c55e; --on-accent:#ffffff;
+  --warn:#b45309; --radius:16px; --shadow:0 2px 10px rgba(20,60,35,.08);
+}
+[data-theme="dark"]{
+  --bg:#0c120e; --surface:#16201a; --surface2:#1c2a21; --text:#e8f2ea; --muted:#9db3a4;
+  --border:#26362c; --accent:#22c55e; --accent2:#4ade80; --on-accent:#0c1a10;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.logo h1{font-size:20px;line-height:1.15}
+.logo p{font-size:12.5px;color:var(--muted)}
+.hbtns{display:flex;gap:8px}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.hbtn:active{transform:scale(.97)}
+.hero{background:linear-gradient(135deg,var(--accent),#14532d);color:#fff;border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.hero h2{font-size:19px;margin-bottom:6px}
+.hero p{font-size:14px;opacity:.92;line-height:1.5}
+h3.sec{font-size:15px;margin:20px 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px;text-align:left;cursor:pointer;color:var(--text);box-shadow:var(--shadow)}
+.role:active{transform:scale(.98)}
+.role .ric{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--accent);margin-bottom:9px}
+.role b{display:block;font-size:15px;margin-bottom:2px}
+.role span{font-size:12.5px;color:var(--muted)}
+.role .best{display:block;margin-top:8px;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .3s}
+.qmeta{font-size:12.5px;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between}
+.qfr{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.qbn{font-size:15px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.rec{background:#dc2626;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.answer-box{margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.answer-box .afr{font-size:16px;line-height:1.55;font-weight:600}
+.answer-box .abn{font-size:14px;color:var(--muted);line-height:1.55;margin-top:8px}
+.answer-box .tip{font-size:13.5px;margin-top:10px;padding:10px 12px;background:var(--surface);border-left:4px solid var(--accent2);border-radius:8px;line-height:1.5}
+.transcript{margin-top:12px;font-size:15px;line-height:1.55;background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:12px;min-height:24px}
+.transcript:empty{display:none}
+textarea{width:100%;margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:15px;background:var(--surface);color:var(--text);font-family:inherit;resize:vertical;min-height:64px}
+.rate{display:flex;gap:8px;margin-top:16px}
+.rate button{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:12px 6px;font-size:14px;font-weight:700;cursor:pointer}
+.rate button.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.phrase{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
+.phrase .pf{flex:1}
+.phrase .pf b{display:block;font-size:15.5px}
+.phrase .pf span{font-size:13px;color:var(--muted)}
+.play{width:42px;height:42px;border-radius:50%;border:none;background:var(--accent);color:var(--on-accent);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.play:active{transform:scale(.94)}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin-top:18px;background:var(--surface2);border-radius:12px;padding:12px 14px}
+.hidden{display:none!important}
+.sum-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.sum-row:last-child{border-bottom:none}
+.big-emoji{font-size:44px;text-align:center;margin:8px 0}
+.center{text-align:center}
+footer{margin-top:28px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+svg{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+      </div>
+      <div>
+        <h1 id="appTitle">Interview Coach</h1>
+        <p id="appSub">ইন্টারভিউ কোচ</p>
+      </div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="langBtn">English</button>
+      <button class="hbtn" id="themeBtn" aria-label="Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="homeView">
+    <div class="hero">
+      <h2 id="heroTitle">ইন্টারভিউয়ের ভয় শেষ!</h2>
+      <p id="heroText">হোটেল ও রেস্তোরাঁর আসল ইন্টারভিউ প্রশ্ন ফরাসিতে শুনুন, বাংলা ব্যাখ্যা বুঝুন, নিজে মুখে বলে প্র্যাকটিস করুন। প্রতিদিন ১০ মিনিটই যথেষ্ট।</p>
+    </div>
+    <h3 class="sec" id="chooseRole">পদ বেছে নিন</h3>
+    <div class="roles" id="roleGrid"></div>
+    <h3 class="sec" id="phrasesTitle">দরকারি ফরাসি বাক্য</h3>
+    <div id="phraseList"></div>
+    <div class="note" id="homeNote"></div>
+  </main>
+
+  <!-- INTERVIEW -->
+  <main id="quizView" class="hidden">
+    <div class="card">
+      <div class="progress"><i id="progBar" style="width:0%"></i></div>
+      <div class="qmeta"><span id="qCount"></span><span id="qRole"></span></div>
+      <div class="qfr" id="qFr"></div>
+      <div class="qbn" id="qBn"></div>
+      <div class="row">
+        <button class="btn ghost" id="listenQ"></button>
+        <button class="btn primary" id="micBtn"></button>
+      </div>
+      <div class="transcript" id="transcript"></div>
+      <textarea id="typeBox" class="hidden"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" id="showAnswer"></button>
+      </div>
+      <div class="answer-box hidden" id="answerBox">
+        <div class="afr" id="aFr"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="listenA"></button>
+        </div>
+        <div class="abn" id="aBn"></div>
+        <div class="tip" id="aTip"></div>
+      </div>
+      <div class="rate" id="rateRow">
+        <button data-rate="good"></button>
+        <button data-rate="ok"></button>
+        <button data-rate="again"></button>
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="quitBtn"></button>
+        <button class="btn primary" id="nextBtn"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SUMMARY -->
+  <main id="sumView" class="hidden">
+    <div class="card">
+      <div class="big-emoji">🎉</div>
+      <h2 class="center" id="sumTitle"></h2>
+      <p class="center" id="sumText" style="color:var(--muted);margin:8px 0 14px;line-height:1.55"></p>
+      <div id="sumList"></div>
+      <div class="nav">
+        <button class="btn ghost" id="homeBtn"></button>
+        <button class="btn primary" id="retryBtn"></button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footNote"></footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('ic_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('ic_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get('lang','bn');
+let theme = store.get('theme', (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+
+const T = {
+  bn:{
+    title:'Interview Coach', sub:'ইন্টারভিউ কোচ', langBtn:'English',
+    heroTitle:'ইন্টারভিউয়ের ভয় শেষ!',
+    heroText:'হোটেল ও রেস্তোরাঁর আসল ইন্টারভিউ প্রশ্ন ফরাসিতে শুনুন, বাংলা ব্যাখ্যা বুঝুন, নিজে মুখে বলে প্র্যাকটিস করুন। প্রতিদিন ১০ মিনিটই যথেষ্ট।',
+    chooseRole:'পদ বেছে নিন', phrases:'দরকারি ফরাসি বাক্য',
+    questions:'টি প্রশ্ন', best:'সেরা স্কোর',
+    listenQ:'প্রশ্ন শুনুন', listenA:'উত্তর শুনুন',
+    mic:'মুখে উত্তর বলুন', micStop:'থামুন', micNo:'এই ফোনে ভয়েস প্র্যাকটিস চলবে না — নিচে লিখে প্র্যাকটিস করুন।',
+    typePh:'এখানে ফরাসিতে আপনার উত্তর লিখুন…',
+    showAnswer:'মডেল উত্তর দেখুন', hideAnswer:'উত্তর লুকান',
+    rateGood:'😊 ভালো হয়েছে', rateOk:'😐 মোটামুটি', rateAgain:'🔁 আবার প্র্যাকটিস',
+    quit:'বেরিয়ে যান', next:'পরের প্রশ্ন →', finish:'শেষ করুন ✓',
+    qOf:(a,b)=>`প্রশ্ন ${a} / ${b}`,
+    sumTitle:'প্র্যাকটিস শেষ!', home:'হোম', retry:'আবার প্র্যাকটিস',
+    sumText:(g,o,a)=>`ভালো হয়েছে ${g}টি, মোটামুটি ${o}টি, আবার প্র্যাকটিস দরকার ${a}টি। যেগুলোতে আটকেছেন, সেগুলো আবার বলুন — মুখে বললেই মনে থাকে।`,
+    note:'মডেল উত্তরগুলো উদাহরণ — নিজের অভিজ্ঞতা অনুযায়ী বদলে নিন। এটা আসল AI ইন্টারভিউয়ার নয়, সাজানো প্রশ্নের প্র্যাকটিস। ভয়েস প্র্যাকটিসের জন্য ইন্টারনেট ও মাইক্রোফোনের অনুমতি লাগবে।',
+    foot:'Shab AI Interview Coach — ফ্রি প্র্যাকটিস, কোনো অ্যাকাউন্ট লাগবে না।<br>সব তথ্য আপনার ফোনেই থাকে।',
+    youSaid:'আপনি বললেন:'
+  },
+  en:{
+    title:'Interview Coach', sub:'Hotel & restaurant interview practice', langBtn:'বাংলা',
+    heroTitle:'No more interview fear!',
+    heroText:'Hear real hotel and restaurant interview questions in French, understand the Bengali explanation, and practise answering out loud. Ten minutes a day is enough.',
+    chooseRole:'Choose a role', phrases:'Useful French phrases',
+    questions:'questions', best:'Best score',
+    listenQ:'Listen to question', listenA:'Listen to answer',
+    mic:'Answer out loud', micStop:'Stop', micNo:'Voice practice is not available on this phone — type your answer below instead.',
+    typePh:'Type your answer in French here…',
+    showAnswer:'Show model answer', hideAnswer:'Hide answer',
+    rateGood:'😊 Good', rateOk:'😐 OK', rateAgain:'🔁 Practise again',
+    quit:'Quit', next:'Next question →', finish:'Finish ✓',
+    qOf:(a,b)=>`Question ${a} of ${b}`,
+    sumTitle:'Practice complete!', home:'Home', retry:'Practise again',
+    sumText:(g,o,a)=>`Good: ${g}, OK: ${o}, practise again: ${a}. Repeat the ones you found hard — saying them out loud is what makes them stick.`,
+    note:'Model answers are examples — adapt them to your own experience. This is scripted question practice, not a real AI interviewer. Voice practice needs internet and microphone permission.',
+    foot:'Shab AI Interview Coach — free practice, no account needed.<br>Everything stays on your phone.',
+    youSaid:'You said:'
+  }
+};
+
+const ICONS = {
+  bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><line x1="12" y1="7" x2="12" y2="5"/><circle cx="12" cy="4" r="1"/></svg>',
+  tray:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M4 19a8 8 0 0 1 16 0"/><line x1="12" y1="8" x2="12" y2="6"/></svg>',
+  door:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="13" cy="12" r="1" fill="currentColor"/></svg>',
+  users:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6"/><path d="M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg>',
+  chef:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13.5A4.5 4.5 0 1 1 8.6 4.7a5.5 5.5 0 0 1 6.8 0A4.5 4.5 0 1 1 17 13.5V18H7Z"/><path d="M7 21h10"/></svg>',
+  cart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.5a1 1 0 0 0 1 .5h8.9a1 1 0 0 0 1-.8L20.5 7H6"/></svg>',
+  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  vol:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>',
+  mic:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>'
+};
+const COMMON = [
+ {q:"Présentez-vous, s'il vous plaît.", bn:"নিজের সম্পর্কে বলুন।",
+  a:"Bonjour, je m'appelle Shab Uddin. J'ai plus de neuf ans d'expérience en restauration et en hôtellerie, dont environ cinq ans comme manager de restaurant à Fontenay-sous-Bois. Je suis titulaire du CAP Accueil et formé aux règles HACCP. Je parle français couramment, ainsi que bengali, hindi et ourdou, et j'ai un niveau intermédiaire en anglais.",
+  abn:"নাম, অভিজ্ঞতা (৯+ বছর, ৫ বছর ম্যানেজার), ডিপ্লোমা (CAP Accueil, HACCP), ভাষা — এই চারটা পয়েন্ট বললেই যথেষ্ট।",
+  tip:"💡 ১ মিনিটের মধ্যে শেষ করুন। হাসিমুখে, ধীরে বলুন।"},
+ {q:"Pourquoi voulez-vous travailler chez nous ?", bn:"আমাদের এখানে কেন কাজ করতে চান?",
+  a:"Votre établissement a une très bonne réputation et je cherche un poste stable où je peux utiliser mon expérience du service et de l'accueil. Je suis sérieux, ponctuel et j'aime travailler en équipe.",
+  abn:"প্রতিষ্ঠানের সুনাম + স্থায়ী চাকরি + নিজের অভিজ্ঞতা কাজে লাগানো।",
+  tip:"💡 শুধু «টাকার জন্য» বলবেন না।"},
+ {q:"Quelles sont vos qualités ?", bn:"আপনার ভালো গুণগুলো কী কী?",
+  a:"Je suis organisé, patient et souriant avec les clients. Même pendant le coup de feu, je reste calme et je garde le service fluide. Je forme aussi les nouveaux collègues.",
+  abn:"গোছানো, ধৈর্যশীল, হাসিখুশি — ভিড়ের সময়ও শান্ত থাকি, নতুনদের শেখাই।",
+  tip:"💡 ৩টা গুণ বলুন, প্রতিটার ছোট উদাহরণ দিন।"},
+ {q:"Quels sont vos défauts ?", bn:"আপনার দুর্বলতা কী?",
+  a:"Je suis parfois trop perfectionniste : je vérifie tout deux fois. Mais cela m'aide à éviter les erreurs pendant le service.",
+  abn:"«আমি একটু বেশি নিখুঁত হতে চাই, সব দুইবার যাচাই করি — তবে এতে ভুল কম হয়।»",
+  tip:"💡 আসল দুর্বলতা বলবেন না; এমন «দোষ» বলুন যেটা কাজে লাগে।"},
+ {q:"Êtes-vous disponible le soir et le week-end ?", bn:"সন্ধ্যায় ও সপ্তাহান্তে কাজ করতে পারবেন?",
+  a:"Oui, je suis disponible pour les horaires décalés, le soir, le week-end et les jours fériés. Je suis mobile dans Paris et en Île-de-France.",
+  abn:"হ্যাঁ — শিফট, সন্ধ্যা, সপ্তাহান্ত, ছুটির দিন সব পারব। প্যারিস ও আশপাশে যেতে পারি।",
+  tip:"💡 হোটেল-রেস্তোরাঁয় এটা সবচেয়ে গুরুত্বপূর্ণ প্রশ্ন। আত্মবিশ্বাস নিয়ে «oui» বলুন।"},
+ {q:"Quand pouvez-vous commencer ?", bn:"কবে থেকে শুরু করতে পারবেন?",
+  a:"Je peux commencer dès le 15 décembre. Je suis disponible immédiatement pour un entretien ou un essai.",
+  abn:"১৫ ডিসেম্বর থেকে শুরু করতে পারব। ইন্টারভিউ বা ট্রায়ালের জন্য এখনই ফ্রি আছি।",
+  tip:"💡 নির্দিষ্ট তারিখ বললে সিরিয়াস মনে হয়।"},
+ {q:"Quelles langues parlez-vous ?", bn:"কোন কোন ভাষা বলেন?",
+  a:"Je parle français couramment. Ma langue maternelle est le bengali, et je parle aussi hindi et ourdou. En anglais, j'ai un niveau intermédiaire et je continue à progresser.",
+  abn:"ফরাসি সাবলীল, মাতৃভাষা বাংলা, হিন্দি-উর্দুও পারি, ইংরেজি মাঝারি মানের।",
+  tip:"💡 ইংরেজি নিয়ে মিথ্যা বলবেন না — «intermédiaire» বলাই নিরাপদ।"},
+ {q:"Pourquoi avez-vous quitté votre dernier emploi ?", bn:"আগের চাকরি কেন ছাড়লেন?",
+  a:"Après cinq ans comme manager, je cherche un nouveau défi dans l'hôtellerie et la restauration, avec plus de responsabilités et un poste stable sur le long terme.",
+  abn:"৫ বছর ম্যানেজার থাকার পর নতুন চ্যালেঞ্জ আর স্থায়ী পদ খুঁজছি।",
+  tip:"💡 আগের মালিকের বদনাম করবেন না। সামনে এগোনোর কথা বলুন।"}
+];
+
+const ROLES = [
+ {id:'reception', icon:'bell', fr:'Réceptionniste', bn:'রিসেপশনিস্ট', en:'Receptionist', qs:[
+  {q:"Un client arrive, mais sa chambre n'est pas encore prête. Que faites-vous ?", bn:"ক্লায়েন্ট এসেছেন, কিন্তু রুম এখনো তৈরি নয়। কী করবেন?",
+   a:"Je m'excuse pour l'attente, je propose au client de s'asseoir au salon avec une boisson, je garde ses bagages en sécurité et je préviens la gouvernante pour accélérer la préparation. Je le tiens informé toutes les dix minutes.",
+   abn:"ক্ষমা চাইব, লাউঞ্জে বসিয়ে পানীয় দেব, ব্যাগ নিরাপদে রাখব, হাউসকিপিংকে তাড়া দেব, প্রতি ১০ মিনিটে খবর দেব।",
+   tip:"💡 ক্ষমা + সমাধান + খবর দেওয়া — এই তিন ধাপ।"},
+  {q:"Un client se plaint du bruit dans sa chambre. Comment réagissez-vous ?", bn:"ক্লায়েন্ট রুমে শব্দের অভিযোগ করছেন। কীভাবে সামলাবেন?",
+   a:"J'écoute le client calmement, je m'excuse et je cherche une solution : si possible, je lui propose une chambre plus calme, sinon j'envoie quelqu'un vérifier et je fais un suivi le lendemain.",
+   abn:"শান্তভাবে শুনব, ক্ষমা চাইব, সম্ভব হলে শান্ত রুম দেব, নইলে যাচাই করে পরদিন খোঁজ নেব।",
+   tip:"💡 আগে শুনুন, তর্ক করবেন না।"},
+  {q:"Avez-vous déjà utilisé un logiciel de réception, comme Opera ou Mews ?", bn:"Opera বা Mews-এর মতো রিসেপশন সফটওয়্যার ব্যবহার করেছেন?",
+   a:"Je n'ai pas encore travaillé avec Opera, mais je suis à l'aise avec l'informatique et j'apprends vite. Dans mes postes précédents, j'utilisais la caisse et les outils de gestion chaque jour.",
+   abn:"Opera এখনো ব্যবহার করিনি, কিন্তু কম্পিউটারে স্বচ্ছন্দ, দ্রুত শিখি। আগের কাজে প্রতিদিন ক্যাশ ও ম্যানেজমেন্ট টুল ব্যবহার করেছি।",
+   tip:"💡 সত্যি বলুন, কিন্তু শেখার আগ্রহ দেখান। মিথ্যা ধরা পড়লে চাকরি যাবে।"},
+  {q:"Comment accueillez-vous un client qui arrive tard le soir ?", bn:"গভীর রাতে আসা ক্লায়েন্টকে কীভাবে অভ্যর্থনা জানাবেন?",
+   a:"Je le salue avec le sourire, je vérifie sa réservation et sa pièce d'identité, je lui explique les services de l'hôtel et le petit-déjeuner, puis je lui remets sa clé en lui souhaitant une bonne nuit.",
+   abn:"হাসিমুখে সালাম, রিজার্ভেশন ও পরিচয়পত্র যাচাই, হোটেলের সার্ভিস ও নাশতার তথ্য, তারপর চাবি দিয়ে শুভরাত্রি।",
+   tip:"💡 ধাপে ধাপে বলুন — সালাম, যাচাই, তথ্য, চাবি।"},
+  {q:"Que faites-vous si un client n'a pas de réservation et l'hôtel est complet ?", bn:"রিজার্ভেশন ছাড়া ক্লায়েন্ট এলেন, হোটেল ফুল। কী করবেন?",
+   a:"Je m'excuse poliment, je vérifie s'il reste une annulation, et si l'hôtel est vraiment complet, je l'aide à trouver un hôtel partenaire à proximité et j'appelle pour vérifier la disponibilité.",
+   abn:"ভদ্রভাবে ক্ষমা চাইব, ক্যানসেলেশন আছে কিনা দেখব, না থাকলে কাছের পার্টনার হোটেলে ফোন করে জায়গা খুঁজে দেব।",
+   tip:"💡 «না» বললেও সাহায্য করুন — এটাই ভালো সার্ভিস।"},
+  {q:"Comment gérez-vous plusieurs clients en même temps à la réception ?", bn:"রিসেপশনে একসঙ্গে অনেক ক্লায়েন্ট থাকলে কীভাবে সামলাবেন?",
+   a:"Je reste calme, je salue chaque client pour montrer que je les ai vus, je traite les demandes urgentes d'abord et je demande de l'aide à un collègue si nécessaire.",
+   abn:"শান্ত থাকব, সবাইকে সালাম দিয়ে বোঝাব দেখেছি, জরুরি কাজ আগে, দরকারে সহকর্মীর সাহায্য নেব।",
+   tip:"💡 চোখের যোগাযোগ আর হাসি — লাইন থাকলেও ক্লায়েন্ট শান্ত থাকে।"}
+ ]},
+ {id:'rang', icon:'tray', fr:'Chef de Rang / Serveur', bn:'শেফ দ্য রং / সার্ভার', en:'Waiter / Chef de Rang', qs:[
+  {q:"Comment prenez-vous une commande ?", bn:"অর্ডার কীভাবে নেন?",
+   a:"Je salue les clients, je présente la carte et les plats du jour, je conseille selon leurs goûts, je note la commande avec précision et je la répète pour éviter les erreurs.",
+   abn:"সালাম, মেনু ও দিনের বিশেষ খাবার জানানো, পছন্দ অনুযায়ী পরামর্শ, নিখুঁতভাবে লেখা, আবার বলে নিশ্চিত করা।",
+   tip:"💡 অর্ডার আবার বলে নিশ্চিত করা — রিক্রুটাররা এটা পছন্দ করে।"},
+  {q:"Un client dit que son plat est froid. Que faites-vous ?", bn:"ক্লায়েন্ট বললেন খাবার ঠান্ডা। কী করবেন?",
+   a:"Je m'excuse immédiatement, je reprends le plat et je demande à la cuisine de le refaire en priorité. Je reviens vérifier que tout va bien après quelques minutes.",
+   abn:"সঙ্গে সঙ্গে ক্ষমা, প্লেট ফিরিয়ে নিয়ে রান্নাঘরে অগ্রাধিকার দিয়ে আবার বানাতে বলব, কয়েক মিনিট পর খোঁজ নেব।",
+   tip:"💡 তর্ক নয়, দ্রুত সমাধান।"},
+  {q:"Comment travaillez-vous pendant le coup de feu ?", bn:"ভিড়ের সময় (coup de feu) কীভাবে কাজ করেন?",
+   a:"Je prépare bien ma mise en place avant le service, je communique avec la cuisine et mes collègues, et je garde le sourire même quand la salle est pleine.",
+   abn:"সার্ভিসের আগে mise en place গুছিয়ে রাখি, রান্নাঘর ও সহকর্মীদের সঙ্গে যোগাযোগ রাখি, হল ভরা থাকলেও হাসি ধরে রাখি।",
+   tip:"💡 «mise en place» শব্দটা বললে পেশাদার শোনায়।"},
+  {q:"Connaissez-vous les règles HACCP ?", bn:"HACCP নিয়ম জানেন?",
+   a:"Oui, je suis formé aux règles HACCP depuis 2018 : hygiène des mains, températures de conservation, chaîne du froid et nettoyage du poste de travail.",
+   abn:"হ্যাঁ, ২০১৮ থেকে HACCP প্রশিক্ষণ আছে: হাতের পরিচ্ছন্নতা, সংরক্ষণের তাপমাত্রা, কোল্ড চেইন, কর্মস্থল পরিষ্কার।",
+   tip:"💡 ৪টা পয়েন্ট বললেই যথেষ্ট।"},
+  {q:"Un client hésite entre deux plats. Comment le conseillez-vous ?", bn:"ক্লায়েন্ট দুই খাবারের মধ্যে দ্বিধায়। কী পরামর্শ দেবেন?",
+   a:"Je lui demande ses goûts et s'il a des allergies, puis je décris les deux plats simplement et je recommande celui qui correspond le mieux, sans forcer la vente.",
+   abn:"পছন্দ ও অ্যালার্জি জিজ্ঞেস করব, দুই খাবার সহজভাবে বর্ণনা করে উপযুক্তটা সুপারিশ করব, জোর করে বিক্রি নয়।",
+   tip:"💡 অ্যালার্জির কথা জিজ্ঞেস করা বাধ্যতামূলক — এটা বলুন।"},
+  {q:"Comment dressez-vous une table pour le service ?", bn:"সার্ভিসের জন্য টেবিল কীভাবে সাজান?",
+   a:"Je vérifie la propreté de la table, je place les couverts dans l'ordre, les verres à droite, et je contrôle l'alignement avant l'arrivée des clients.",
+   abn:"টেবিল পরিষ্কার কিনা দেখি, কাটলারি ক্রম অনুযায়ী সাজাই, গ্লাস ডানদিকে, ক্লায়েন্ট আসার আগে সারিবদ্ধতা যাচাই করি।",
+   tip:"💡 পরিষ্কার-পরিচ্ছন্নতা আর নিখুঁত সাজানো — দুটোই বলুন।"}
+ ]},
+ {id:'manager', icon:'users', fr:'Manager de Restaurant', bn:'রেস্তোরাঁ ম্যানেজার', en:'Restaurant Manager', qs:[
+  {q:"Comment organisez-vous le planning de votre équipe ?", bn:"টিমের শিডিউল কীভাবে সাজান?",
+   a:"Je prépare le planning selon l'activité prévue, je répartis les heures équitablement, je respecte les jours de repos et j'affiche le planning à l'avance pour que chacun puisse s'organiser.",
+   abn:"সম্ভাব্য ভিড় অনুযায়ী শিডিউল, ঘণ্টা ন্যায্যভাবে ভাগ, ছুটির দিন সম্মান, আগাম জানিয়ে দেওয়া।",
+   tip:"💡 ন্যায্য ভাগ আর আগাম জানানো — টিম খুশি থাকে।"},
+  {q:"Un employé arrive toujours en retard. Que faites-vous ?", bn:"একজন কর্মী সবসময় দেরি করে আসে। কী করবেন?",
+   a:"Je lui parle en privé pour comprendre la raison, je rappelle les règles clairement, je fixe un objectif et je suis l'évolution. Si cela continue, j'applique les sanctions prévues.",
+   abn:"আলাদাভাবে কথা বলে কারণ বুঝব, নিয়ম স্পষ্ট করে বলব, লক্ষ্য ঠিক করে নজর রাখব, চলতে থাকলে শাস্তির নিয়ম প্রয়োগ করব।",
+   tip:"💡 আগে কথা, তারপর নিয়ম — ধাপে ধাপে।"},
+  {q:"Comment gérez-vous un conflit entre deux employés ?", bn:"দুই কর্মীর মধ্যে ঝগড়া হলে কীভাবে সামলাবেন?",
+   a:"J'écoute les deux personnes séparément, puis ensemble, je reste neutre et je cherche une solution concrète pour que le service continue sans tension.",
+   abn:"দুজনকে আলাদা করে, তারপর একসঙ্গে শুনব, নিরপেক্ষ থাকব, সার্ভিস যাতে শান্তভাবে চলে তার সমাধান খুঁজব।",
+   tip:"💡 নিরপেক্ষ থাকা সবচেয়ে জরুরি।"},
+  {q:"Comment formez-vous un nouvel employé ?", bn:"নতুন কর্মীকে কীভাবে শেখান?",
+   a:"Je lui montre le poste étape par étape, je le laisse pratiquer avec un collègue expérimenté, je corrige avec patience et je vérifie ses progrès chaque semaine.",
+   abn:"ধাপে ধাপে দেখাই, অভিজ্ঞ সহকর্মীর সঙ্গে অনুশীলন করাই, ধৈর্য ধরে শুধরে দিই, প্রতি সপ্তাহে অগ্রগতি দেখি।",
+   tip:"💡 আপনার আসল অভিজ্ঞতা থেকে বলুন — আপনি টিমকে শিখিয়েছেন।"},
+  {q:"Comment suivez-vous les résultats de votre restaurant ?", bn:"রেস্তোরাঁর ফলাফল কীভাবে নজরে রাখেন?",
+   a:"Je suis le chiffre d'affaires chaque jour, les coûts des produits et les retours des clients. Si un plat se vend mal, je cherche pourquoi avec l'équipe.",
+   abn:"প্রতিদিন বিক্রি, পণ্যের খরচ আর ক্লায়েন্টের মতামত দেখি। কোনো খাবার কম বিক্রি হলে টিম নিয়ে কারণ খুঁজি।",
+   tip:"💡 সংখ্যা না বললেও চলবে, পদ্ধতিটা বলুন।"},
+  {q:"Un client très mécontent demande le responsable. Que faites-vous ?", bn:"খুব অসন্তুষ্ট ক্লায়েন্ট ম্যানেজারকে ডাকছেন। কী করবেন?",
+   a:"Je viens immédiatement, j'écoute sans interrompre, je m'excuse au nom de l'établissement et je propose une solution concrète : refaire le plat, offrir le dessert ou ajuster l'addition selon la situation.",
+   abn:"সঙ্গে সঙ্গে যাব, বাধা না দিয়ে শুনব, প্রতিষ্ঠানের পক্ষে ক্ষমা চাইব, বাস্তব সমাধান দেব: খাবার আবার বানানো, ডেজার্ট ফ্রি বা বিল ঠিক করা।",
+   tip:"💡 ম্যানেজার নিজে এলে ক্লায়েন্ট শান্ত হয়।"}
+ ]},
+ {id:'cuisine', icon:'chef', fr:'Commis de Cuisine', bn:'কমি দ্য কুইজিন (রান্নাঘর সহকারী)', en:'Kitchen Assistant', qs:[
+  {q:"Quelles sont les règles d'hygiène en cuisine ?", bn:"রান্নাঘরে পরিচ্ছন্নতার নিয়ম কী কী?",
+   a:"Se laver les mains régulièrement, porter une tenue propre et une charlotte, séparer les aliments crus et cuits, et respecter la chaîne du froid. Je suis formé HACCP.",
+   abn:"নিয়মিত হাত ধোয়া, পরিষ্কার পোশাক ও টুপি, কাঁচা ও রান্না খাবার আলাদা রাখা, কোল্ড চেইন মানা। আমার HACCP প্রশিক্ষণ আছে।",
+   tip:"💡 HACCP প্রশিক্ষণের কথা বলুন।"},
+  {q:"Comment préparez-vous votre poste de travail ?", bn:"কর্মস্থল কীভাবে প্রস্তুত করেন?",
+   a:"Je nettoie et désinfecte le plan de travail, je sors les produits nécessaires, je vérifie les dates et je range tout à portée de main avant le service.",
+   abn:"কাজের জায়গা পরিষ্কার ও জীবাণুমুক্ত করি, দরকারি পণ্য বের করি, তারিখ যাচাই করি, সব হাতের কাছে গুছিয়ে রাখি।",
+   tip:"💡 «mise en place» — রান্নাঘরেও এই শব্দ।"},
+  {q:"Que faites-vous si vous vous coupez pendant le service ?", bn:"সার্ভিসের সময় হাত কেটে গেলে কী করবেন?",
+   a:"J'arrête immédiatement, je protège la plaie, je mets un pansement et un gant, je jette les aliments contaminés et je préviens le chef.",
+   abn:"সঙ্গে সঙ্গে থামব, ক্ষত ঢাকব, ব্যান্ডেজ ও গ্লাভস পরব, দূষিত খাবার ফেলে দেব, শেফকে জানাব।",
+   tip:"💡 খাবার ফেলে দেওয়ার কথা বললে সিরিয়াস বোঝায়।"},
+  {q:"Avez-vous déjà travaillé en cuisine ?", bn:"আগে রান্নাঘরে কাজ করেছেন?",
+   a:"Oui, j'ai travaillé comme cuisinier dans un restaurant parisien pendant plus d'un an : préparation, cuisson simple et dressage, en respectant les fiches techniques.",
+   abn:"হ্যাঁ, প্যারিসের এক রেস্তোরাঁয় এক বছরের বেশি রাঁধুনি ছিলাম: প্রস্তুতি, সাধারণ রান্না ও সাজানো, রেসিপি কার্ড মেনে।",
+   tip:"💡 Bistro Burger-এর অভিজ্ঞতা — সত্যি কথা।"},
+  {q:"Comment conservez-vous les produits frais ?", bn:"তাজা পণ্য কীভাবে সংরক্ষণ করেন?",
+   a:"Je vérifie les températures des frigos, j'étiquette les produits avec la date, je mets les plus anciens devant et je respecte la chaîne du froid.",
+   abn:"ফ্রিজের তাপমাত্রা যাচাই, তারিখের লেবেল, পুরনো পণ্য সামনে, কোল্ড চেইন মানা।",
+   tip:"💡 তারিখের লেবেল + পুরনোটা আগে — FIFO নিয়ম।"},
+  {q:"Le chef vous demande un plat que vous ne connaissez pas. Que faites-vous ?", bn:"শেফ এমন খাবার চাইলেন যেটা আপনি জানেন না। কী করবেন?",
+   a:"Je demande la fiche technique, j'écoute ses explications, je prends des notes et je fais de mon mieux. Je préfère demander plutôt que de faire une erreur.",
+   abn:"রেসিপি কার্ড চাইব, ব্যাখ্যা শুনব, নোট নেব, সর্বোচ্চ চেষ্টা করব। ভুল করার চেয়ে জিজ্ঞেস করা ভালো।",
+   tip:"💡 জিজ্ঞেস করা দুর্বলতা নয়, পেশাদারিত্ব।"}
+ ]},
+ {id:'polyvalent', icon:'cart', fr:'Employé Polyvalent / Caisse', bn:'পলিভ্যালেন্ট / ক্যাশিয়ার', en:'All-round Employee / Cashier', qs:[
+  {q:"Comment accueillez-vous un client en caisse ?", bn:"ক্যাশে ক্লায়েন্টকে কীভাবে অভ্যর্থনা জানান?",
+   a:"Je le salue avec le sourire, je scanne les articles avec soin, j'annonce le total clairement et je le remercie en lui souhaitant une bonne journée.",
+   abn:"হাসিমুখে সালাম, যত্নে স্ক্যান, মোট টাকা স্পষ্ট করে বলা, ধন্যবাদ দিয়ে শুভদিন কামনা।",
+   tip:"💡 হাসি আর ধন্যবাদ — সহজ কিন্তু কার্যকর।"},
+  {q:"Un client conteste le prix d'un article. Que faites-vous ?", bn:"ক্লায়েন্ট পণ্যের দাম নিয়ে আপত্তি করলেন। কী করবেন?",
+   a:"Je reste calme, je vérifie le prix en rayon avec un collègue, et si c'est notre erreur, je corrige immédiatement avec des excuses.",
+   abn:"শান্ত থাকব, সহকর্মীর সঙ্গে শেলফে দাম যাচাই করব, আমাদের ভুল হলে সঙ্গে সঙ্গে ঠিক করে ক্ষমা চাইব।",
+   tip:"💡 ভুল আমাদের হলে স্বীকার করুন।"},
+  {q:"Comment gérez-vous une longue file d'attente ?", bn:"লম্বা লাইন হলে কীভাবে সামলাবেন?",
+   a:"Je travaille vite sans faire d'erreurs, je salue les clients qui attendent et j'appelle un collègue pour ouvrir une deuxième caisse si possible.",
+   abn:"ভুল না করে দ্রুত কাজ, অপেক্ষমাণদের সালাম, সম্ভব হলে সহকর্মীকে ডেকে দ্বিতীয় ক্যাশ খোলা।",
+   tip:"💡 দ্বিতীয় ক্যাশ খোলার কথা বলুন।"},
+  {q:"Que faites-vous si un client est agressif ?", bn:"ক্লায়েন্ট রাগী/আক্রমণাত্মক হলে কী করবেন?",
+   a:"Je garde mon calme, je ne réponds pas sur le même ton, j'essaie de comprendre le problème et j'appelle mon responsable si la situation dégénère.",
+   abn:"শান্ত থাকব, একই সুরে উত্তর দেব না, সমস্যা বোঝার চেষ্টা করব, পরিস্থিতি খারাপ হলে ম্যানেজারকে ডাকব।",
+   tip:"💡 শান্ত থাকা + ম্যানেজার ডাকা।"},
+  {q:"Comment rangez-vous un rayon ?", bn:"শেলফ কীভাবে গোছান?",
+   a:"Je vérifie les dates, je mets les produits les plus anciens devant, je remplis les étagères proprement et je contrôle les étiquettes de prix.",
+   abn:"তারিখ যাচাই, পুরনো পণ্য সামনে, পরিষ্কারভাবে শেলফ ভরা, দামের লেবেল যাচাই।",
+   tip:"💡 তারিখ যাচাই সবচেয়ে জরুরি।"},
+  {q:"Êtes-vous à l'aise avec la caisse et l'argent ?", bn:"ক্যাশ ও টাকা-পয়সায় স্বচ্ছন্দ?",
+   a:"Oui, j'ai travaillé en caisse pendant plusieurs années. Je suis rigoureux : je compte la monnaie devant le client et je signale toute erreur à mon responsable.",
+   abn:"হ্যাঁ, কয়েক বছর ক্যাশে কাজ করেছি। আমি সতর্ক: ক্লায়েন্টের সামনে খুচরো গুনি, ভুল হলে ম্যানেজারকে জানাই।",
+   tip:"💡 টাকার ব্যাপারে সততা দেখান।"}
+ ]}
+];
+
+const PHRASES = [
+ ["Bonjour, bienvenue !","স্বাগতম!"],
+ ["Je peux vous aider ?","আমি কি আপনাকে সাহায্য করতে পারি?"],
+ ["Un instant, s'il vous plaît.","এক মুহূর্ত, দয়া করে।"],
+ ["Je suis désolé pour l'attente.","অপেক্ষার জন্য দুঃখিত।"],
+ ["Voici votre commande.","এই যে আপনার অর্ডার।"],
+ ["Bon appétit !","ভালো খাওয়া হোক!"],
+ ["Tout va bien ?","সব ঠিক আছে তো?"],
+ ["Je vérifie tout de suite.","আমি এখনই যাচাই করছি।"],
+ ["Merci de votre patience.","ধৈর্যের জন্য ধন্যবাদ।"],
+ ["À votre service.","আপনার সেবায় আছি।"],
+ ["Bonne journée !","শুভ দিন!"],
+ ["Au revoir, à bientôt !","বিদায়, আবার দেখা হবে!"]
+];
+
+// ---------- speech ----------
+function speakFr(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'fr-FR'; u.rate = 0.92;
+    const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith('fr'));
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }
+
+// ---------- state ----------
+let session = null; // {role, questions[], idx, ratings[]}
+let recog = null, listening = false;
+
+function shuffle(a){ const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
+
+// ---------- render home ----------
+function renderHome(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $('appTitle').textContent = t.title;
+  $('appSub').textContent = t.sub;
+  $('langBtn').textContent = t.langBtn;
+  $('heroTitle').textContent = t.heroTitle;
+  $('heroText').textContent = t.heroText;
+  $('chooseRole').textContent = t.chooseRole;
+  $('phrasesTitle').textContent = t.phrases;
+  $('homeNote').textContent = t.note;
+  $('footNote').innerHTML = t.foot;
+  const best = store.get('best',{});
+  $('roleGrid').innerHTML = ROLES.map(r=>{
+    const b = best[r.id];
+    return `<button class="role" data-role="${r.id}">
+      <span class="ric">${ICONS[r.icon]}</span>
+      <b>${r.fr}</b>
+      <span>${lang==='bn'? r.bn : r.en} · 10 ${t.questions}</span>
+      ${b!==undefined? `<span class="best">★ ${t.best}: ${b}/10</span>`:''}
+    </button>`;
+  }).join('');
+  document.querySelectorAll('.role').forEach(el=>el.addEventListener('click',()=>startSession(el.dataset.role)));
+  $('phraseList').innerHTML = PHRASES.map((p,i)=>`
+    <div class="phrase">
+      <div class="pf"><b>${p[0]}</b><span>${p[1]}</span></div>
+      <button class="play" data-phrase="${i}" aria-label="Listen">${ICONS.play}</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-phrase]').forEach(el=>el.addEventListener('click',()=>speakFr(PHRASES[+el.dataset.phrase][0])));
+}
+
+function show(view){
+  ['homeView','quizView','sumView'].forEach(v=>$(v).classList.toggle('hidden', v!==view));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- interview ----------
+function startSession(roleId){
+  const role = ROLES.find(r=>r.id===roleId);
+  const common = [COMMON[0], ...shuffle(COMMON.slice(1)).slice(0,3)];
+  const questions = [common[0], ...shuffle([...common.slice(1), ...role.qs])];
+  session = {role, questions, idx:0, ratings:new Array(questions.length).fill(null)};
+  show('quizView');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const t = T[lang];
+  const q = session.questions[session.idx];
+  const total = session.questions.length;
+  $('progBar').style.width = ((session.idx)/total*100)+'%';
+  $('qCount').textContent = t.qOf(session.idx+1, total);
+  $('qRole').textContent = session.role.fr;
+  $('qFr').textContent = q.q;
+  $('qBn').textContent = q.bn;
+  $('listenQ').innerHTML = ICONS.vol + ' ' + t.listenQ;
+  $('listenA').innerHTML = ICONS.vol + ' ' + t.listenA;
+  $('micBtn').innerHTML = ICONS.mic + ' ' + t.mic;
+  $('micBtn').classList.remove('rec');
+  $('showAnswer').textContent = t.showAnswer;
+  $('answerBox').classList.add('hidden');
+  $('aFr').textContent = q.a;
+  $('aBn').textContent = q.abn;
+  $('aTip').textContent = q.tip;
+  $('transcript').textContent = '';
+  const tb = $('typeBox');
+  tb.value=''; tb.placeholder = t.typePh;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  tb.classList.toggle('hidden', !!SR);
+  if(!SR){ $('micBtn').disabled = true; $('transcript').textContent = t.micNo; }
+  else { $('micBtn').disabled = false; }
+  const rates = document.querySelectorAll('#rateRow button');
+  rates[0].textContent = t.rateGood; rates[1].textContent = t.rateOk; rates[2].textContent = t.rateAgain;
+  rates.forEach(b=>b.classList.toggle('sel', session.ratings[session.idx]===b.dataset.rate));
+  $('quitBtn').textContent = t.quit;
+  $('nextBtn').textContent = session.idx===total-1 ? t.finish : t.next;
+  stopRecog();
+}
+
+function stopRecog(){
+  if(recog){ try{ recog.stop(); }catch(e){} }
+  listening = false;
+}
+
+$('listenQ').addEventListener('click',()=>{ if(session) speakFr(session.questions[session.idx].q); });
+$('listenA').addEventListener('click',()=>{ if(session) speakFr(session.questions[session.idx].a); });
+$('showAnswer').addEventListener('click',()=>{
+  const box = $('answerBox');
+  const open = box.classList.toggle('hidden')===false;
+  $('showAnswer').textContent = open ? T[lang].hideAnswer : T[lang].showAnswer;
+});
+document.querySelectorAll('#rateRow button').forEach(b=>b.addEventListener('click',()=>{
+  if(!session) return;
+  session.ratings[session.idx] = b.dataset.rate;
+  document.querySelectorAll('#rateRow button').forEach(x=>x.classList.toggle('sel', x===b));
+}));
+$('micBtn').addEventListener('click',()=>{
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR || !session) return;
+  if(listening){ stopRecog(); $('micBtn').innerHTML = ICONS.mic+' '+T[lang].mic; $('micBtn').classList.remove('rec'); return; }
+  recog = new SR();
+  recog.lang = 'fr-FR'; recog.interimResults = true; recog.continuous = false;
+  let finalText = '';
+  recog.onresult = e=>{
+    let interim = '';
+    for(const r of e.results){ if(r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
+    $('transcript').textContent = T[lang].youSaid + ' ' + (finalText + interim);
+  };
+  recog.onend = ()=>{ listening=false; $('micBtn').innerHTML = ICONS.mic+' '+T[lang].mic; $('micBtn').classList.remove('rec'); };
+  recog.onerror = ()=>{ listening=false; $('micBtn').innerHTML = ICONS.mic+' '+T[lang].mic; $('micBtn').classList.remove('rec'); };
+  try{
+    recog.start(); listening = true;
+    $('micBtn').innerHTML = ICONS.mic+' '+T[lang].micStop;
+    $('micBtn').classList.add('rec');
+    $('transcript').textContent = '🎙️ …';
+  }catch(e){}
+});
+$('nextBtn').addEventListener('click',()=>{
+  if(!session) return;
+  stopRecog(); speechSynthesis.cancel();
+  if(session.idx < session.questions.length-1){ session.idx++; renderQuestion(); }
+  else finishSession();
+});
+$('quitBtn').addEventListener('click',()=>{ stopRecog(); speechSynthesis.cancel(); session=null; renderHome(); show('homeView'); });
+
+function finishSession(){
+  const t = T[lang];
+  const g = session.ratings.filter(r=>r==='good').length;
+  const o = session.ratings.filter(r=>r==='ok').length;
+  const a = session.ratings.filter(r=>r==='again').length;
+  const score = g + Math.round(o/2);
+  const best = store.get('best',{});
+  if(best[session.role.id]===undefined || score>best[session.role.id]){
+    best[session.role.id]=score; store.set('best',best);
+  }
+  $('sumTitle').textContent = t.sumTitle;
+  $('sumText').textContent = t.sumText(g,o,a);
+  const icons = {good:'😊', ok:'😐', again:'🔁', null:'—'};
+  $('sumList').innerHTML = session.questions.map((q,i)=>`
+    <div class="sum-row"><span>${i+1}. ${q.q}</span><span>${icons[session.ratings[i]]}</span></div>`).join('');
+  $('homeBtn').textContent = t.home;
+  $('retryBtn').textContent = t.retry;
+  show('sumView');
+}
+$('homeBtn').addEventListener('click',()=>{ session=null; renderHome(); show('homeView'); });
+$('retryBtn').addEventListener('click',()=>{ if(session) startSession(session.role.id); });
+
+// ---------- lang & theme ----------
+$('langBtn').addEventListener('click',()=>{
+  lang = lang==='bn' ? 'en' : 'bn';
+  store.set('lang',lang);
+  renderHome();
+  if(session && !$('quizView').classList.contains('hidden')) renderQuestion();
+});
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  store.set('theme',theme); applyTheme();
+});
+
+applyTheme();
+renderHome();
+</script>
+</body>
+</html>
