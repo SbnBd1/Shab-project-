@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ফটো এনহ্যান্সার — Photo Enhancer</title>
+<meta name="description" content="ঝাপসা, অন্ধকার ফটো এক ক্লিকে উজ্জ্বল, রঙিন আর শার্প করুন। ফ্রি, ফোনেই চলে।">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --text:#101a2a; --muted:#5b6b82;
+  --border:#dbe4f2; --accent:#db2777; --accent2:#f59e0b;
+  --radius:18px; --shadow:0 4px 18px rgba(219,39,119,.12);
+}
+[data-theme="dark"]{
+  --bg:#170a12; --surface:#241019; --surface2:#331625; --text:#ffeef6; --muted:#c99bb2;
+  --border:#4a2136; --accent:#f472b6; --accent2:#fbbf24;
+  --shadow:0 4px 18px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.55}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px}
+h2.sec{font-size:16px;margin-bottom:12px}
+.drop{border:2.5px dashed var(--border);border-radius:16px;padding:38px 18px;text-align:center;cursor:pointer;background:var(--surface2)}
+.drop:active{transform:scale(.99)}
+.drop .big{font-size:52px;display:block;margin-bottom:10px}
+.drop b{font-size:16px;display:block}
+.drop span{color:var(--muted);font-size:13px}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#111827;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto}
+#afterCanvas{position:absolute;inset:0}
+.compare-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 10px rgba(0,0,0,.6);pointer-events:none}
+.compare-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;
+  background:#fff;color:#111827;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+.tag{position:absolute;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;
+  padding:4px 10px;border-radius:999px;pointer-events:none}
+.tag.before{left:10px}.tag.after{right:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.preset{background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer;color:var(--text);font-family:inherit}
+.preset:active{transform:scale(.95)}
+.preset .ic{font-size:24px;display:block;margin-bottom:4px}
+.preset b{font-size:12.5px}
+.preset.sel{border-color:var(--accent);background:linear-gradient(160deg,rgba(219,39,119,.13),rgba(245,158,11,.13))}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:13px}
+.slider-row label{font-size:13.5px;font-weight:700;min-width:96px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+.slider-val{font-variant-numeric:tabular-nums;font-weight:800;min-width:44px;text-align:right;font-size:13.5px}
+.note{font-size:13px;color:var(--muted);line-height:1.65;margin-top:12px}
+.status{font-size:13.5px;font-weight:700;margin-top:10px;min-height:20px;text-align:center}
+.hidden{display:none!important}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>✨ ফটো এনহ্যান্সার</h1>
+    <button class="hbtn" id="themeBtn">🌙 / ☀️</button>
+  </div>
+  <p class="sub">অন্ধকার, ঝাপসা বা ফ্যাকাশে ফটো এক ক্লিকে উজ্জ্বল, রঙিন আর শার্প করুন। ফটো আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p>
+
+  <div class="card">
+    <div class="drop" id="dropZone">
+      <span class="big">🖼️</span>
+      <b>ফটো বেছে নিন</b>
+      <span>এখানে চাপ দিয়ে গ্যালারি থেকে ফটো নিন</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+
+    <div id="editor" class="hidden">
+      <div class="stage" id="stage">
+        <canvas id="beforeCanvas"></canvas>
+        <canvas id="afterCanvas"></canvas>
+        <span class="tag before">আগে</span>
+        <span class="tag after">পরে</span>
+        <div class="compare-line" id="compareLine"></div>
+        <div class="compare-handle" id="compareHandle">⇔</div>
+      </div>
+      <p class="note" style="text-align:center">👆 মাঝখানের লাইনটা টেনে আগে/পরে তুলনা করুন</p>
+      <div class="row">
+        <button class="btn primary" id="autoBtn">✨ অটো এনহ্যান্স</button>
+        <button class="btn ghost" id="rotateBtn">🔄 ঘোরান</button>
+        <button class="btn ghost" id="flipBtn">↔️ উল্টান</button>
+        <button class="btn ghost" id="newPhotoBtn">🖼️ অন্য ফটো</button>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+
+  <div class="card hidden" id="presetCard">
+    <h2 class="sec">🎨 স্টাইল বেছে নিন</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="card hidden" id="sliderCard">
+    <h2 class="sec">🎛️ নিজে ঠিক করুন</h2>
+    <div id="sliders"></div>
+    <div class="row">
+      <button class="btn ghost" id="resetBtn">↩️ আগের মতো করুন</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="exportCard">
+    <div class="row" style="margin-top:0">
+      <button class="btn primary" id="downloadBtn">⬇️ ডাউনলোড</button>
+      <button class="btn ghost" id="shareBtn">📤 শেয়ার</button>
+    </div>
+    <p class="note">সত্যি কথা: এই অ্যাপ আলো, রং আর শার্পনেস বাড়ায়। খুব বেশি ঝাপসা মুখকে AI দিয়ে নতুন করে বানানো (paid সার্ভিসের কাজ) এতে হয় না।</p>
+  </div>
+
+  <footer>ফটো এনহ্যান্সার · সম্পূর্ণ ফ্রি · ফটো ফোনেই থাকে</footer>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let theme = 'light';
+try{ theme = localStorage.getItem('pe_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark'?'light':'dark';
+  try{ localStorage.setItem('pe_theme', theme); }catch(e){}
+  applyTheme();
+});
+
+const DEFAULTS = {brightness:100, contrast:100, saturation:100, warmth:0, sharpness:0, vignette:0};
+let adj = {...DEFAULTS};
+let img = null;            // HTMLImageElement (original)
+let rotation = 0;          // 0,90,180,270
+let flipped = false;
+let comparePos = 0.5;
+const MAX_DIM = 2048;
+
+const SLIDERS = [
+  {key:'brightness', label:'☀️ উজ্জ্বলতা', min:50, max:160},
+  {key:'contrast',   label:'◐ কনট্রাস্ট', min:50, max:170},
+  {key:'saturation', label:'🌈 রং',       min:0,  max:220},
+  {key:'warmth',     label:'🔥 উষ্ণতা',   min:-60, max:60},
+  {key:'sharpness',  label:'🔪 শার্পনেস', min:0,  max:100},
+  {key:'vignette',   label:'🌑 ভিনিয়েট', min:0,  max:100},
+];
+const PRESETS = [
+  {id:'auto',    ic:'✨', bn:'অটো',      vals:null},
+  {id:'vivid',   ic:'🌈', bn:'রঙিন',     vals:{brightness:104, contrast:114, saturation:150, warmth:6, sharpness:35, vignette:10}},
+  {id:'warm',    ic:'🌅', bn:'উষ্ণ',     vals:{brightness:106, contrast:106, saturation:122, warmth:34, sharpness:20, vignette:16}},
+  {id:'cold',    ic:'❄️', bn:'ঠান্ডা',   vals:{brightness:103, contrast:110, saturation:112, warmth:-34, sharpness:25, vignette:8}},
+  {id:'portrait',ic:'😊', bn:'পোর্ট্রেট', vals:{brightness:110, contrast:102, saturation:114, warmth:12, sharpness:14, vignette:26}},
+  {id:'night',   ic:'🌙', bn:'রাতের ফটো', vals:{brightness:138, contrast:112, saturation:118, warmth:4, sharpness:30, vignette:0}},
+  {id:'vintage', ic:'📷', bn:'ভিন্টেজ',  vals:{brightness:104, contrast:94, saturation:72, warmth:26, sharpness:8, vignette:42}},
+  {id:'bw',      ic:'⚫', bn:'সাদা-কালো', vals:{brightness:104, contrast:122, saturation:0, warmth:0, sharpness:32, vignette:20}},
+];
+let activePreset = '';
+
+// ---------- sliders UI ----------
+$('sliders').innerHTML = SLIDERS.map(s=>`
+  <div class="slider-row">
+    <label for="sl-${s.key}">${s.label}</label>
+    <input type="range" id="sl-${s.key}" min="${s.min}" max="${s.max}" value="${DEFAULTS[s.key]}">
+    <span class="slider-val" id="sv-${s.key}">${DEFAULTS[s.key]}</span>
+  </div>`).join('');
+SLIDERS.forEach(s=>{
+  $('sl-'+s.key).addEventListener('input', e=>{
+    adj[s.key] = Number(e.target.value);
+    $('sv-'+s.key).textContent = e.target.value;
+    activePreset = ''; renderPresets();
+    scheduleRender();
+  });
+});
+function syncSliders(){
+  SLIDERS.forEach(s=>{
+    $('sl-'+s.key).value = adj[s.key];
+    $('sv-'+s.key).textContent = adj[s.key];
+  });
+}
+
+// ---------- presets UI ----------
+function renderPresets(){
+  $('presets').innerHTML = PRESETS.map(p=>
+    `<button class="preset ${activePreset===p.id?'sel':''}" data-preset="${p.id}"><span class="ic">${p.ic}</span><b>${p.bn}</b></button>`).join('');
+  document.querySelectorAll('[data-preset]').forEach(el=>el.addEventListener('click',()=>{
+    const p = PRESETS.find(x=>x.id===el.dataset.preset);
+    activePreset = p.id;
+    if(p.id === 'auto') autoEnhance();
+    else { adj = {...p.vals}; syncSliders(); render(); }
+    renderPresets();
+  }));
+}
+renderPresets();
+
+// ---------- image loading ----------
+$('dropZone').addEventListener('click', ()=>$('fileInput').click());
+$('newPhotoBtn').addEventListener('click', ()=>$('fileInput').click());
+$('fileInput').addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = ()=>{
+    img = im; rotation = 0; flipped = false;
+    adj = {...DEFAULTS}; activePreset = '';
+    syncSliders(); renderPresets();
+    $('dropZone').classList.add('hidden');
+    ['editor','presetCard','sliderCard','exportCard'].forEach(id=>$(id).classList.remove('hidden'));
+    render();
+    setStatus('✅ ফটো তৈরি! "✨ অটো এনহ্যান্স" চাপুন বা স্টাইল বেছে নিন।');
+    URL.revokeObjectURL(url);
+  };
+  im.onerror = ()=> setStatus('❌ এই ফটোটা খোলা গেল না। অন্য ফটো চেষ্টা করুন।');
+  im.src = url;
+  e.target.value = '';
+});
+function setStatus(m){ $('status').textContent = m || ''; }
+
+// ---------- rendering ----------
+function workSize(){
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const scale = Math.min(1, MAX_DIM / Math.max(w,h));
+  w = Math.round(w*scale); h = Math.round(h*scale);
+  return (rotation % 180 === 0) ? {w,h} : {w:h, h:w};
+}
+function drawBase(ctx, w, h, withFilters){
+  ctx.save();
+  ctx.clearRect(0,0,w,h);
+  if(withFilters){
+    ctx.filter = `brightness(${adj.brightness}%) contrast(${adj.contrast}%) saturate(${adj.saturation}%)`;
+  }
+  ctx.translate(w/2, h/2);
+  ctx.rotate(rotation * Math.PI/180);
+  ctx.scale(flipped ? -1 : 1, 1);
+  const dw = (rotation % 180 === 0) ? w : h;
+  const dh = (rotation % 180 === 0) ? h : w;
+  ctx.drawImage(img, -dw/2, -dh/2, dw, dh);
+  ctx.restore();
+  if(withFilters && adj.warmth !== 0){
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = Math.min(0.55, Math.abs(adj.warmth)/60 * 0.55);
+    ctx.fillStyle = adj.warmth > 0 ? '#ff8c2e' : '#2e7bff';
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  }
+  if(withFilters && adj.vignette > 0){
+    const g = ctx.createRadialGradient(w/2,h/2, Math.min(w,h)*0.42, w/2,h/2, Math.max(w,h)*0.72);
+    g.addColorStop(0,'rgba(0,0,0,0)');
+    g.addColorStop(1,`rgba(0,0,0,${adj.vignette/100*0.62})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,w,h);
+  }
+}
+function sharpen(ctx, w, h, amount){
+  if(amount <= 0) return;
+  const a = amount/100 * 0.9;
+  const src = ctx.getImageData(0,0,w,h);
+  const out = ctx.createImageData(w,h);
+  const d = src.data, o = out.data;
+  const kernel = [0,-a,0, -a,1+4*a,-a, 0,-a,0];
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i = (y*w+x)*4;
+      if(x===0||y===0||x===w-1||y===h-1){
+        o[i]=d[i]; o[i+1]=d[i+1]; o[i+2]=d[i+2]; o[i+3]=d[i+3];
+        continue;
+      }
+      for(let c=0;c<3;c++){
+        let sum = 0, k = 0;
+        for(let ky=-1;ky<=1;ky++)
+          for(let kx=-1;kx<=1;kx++)
+            sum += d[((y+ky)*w+(x+kx))*4+c] * kernel[k++];
+        o[i+c] = sum;
+      }
+      o[i+3] = d[i+3];
+    }
+  }
+  ctx.putImageData(out,0,0);
+}
+let renderTimer = null;
+function scheduleRender(){
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 90);
+}
+function render(){
+  if(!img) return;
+  const {w,h} = workSize();
+  const before = $('beforeCanvas'), after = $('afterCanvas');
+  [before, after].forEach(cv=>{ cv.width = w; cv.height = h; });
+  drawBase(before.getContext('2d'), w, h, false);
+  const actx = after.getContext('2d');
+  drawBase(actx, w, h, true);
+  sharpen(actx, w, h, adj.sharpness);
+  updateCompare();
+}
+
+// ---------- compare slider ----------
+function updateCompare(){
+  const pct = comparePos*100;
+  $('afterCanvas').style.clipPath = `inset(0 0 0 ${pct}%)`;
+  $('compareLine').style.left = pct + '%';
+  $('compareHandle').style.left = pct + '%';
+}
+(function(){
+  const stage = $('stage');
+  let dragging = false;
+  function move(e){
+    const r = stage.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    comparePos = Math.max(0.02, Math.min(0.98, x / r.width));
+    updateCompare();
+  }
+  stage.addEventListener('pointerdown', e=>{ dragging = true; move(e); });
+  stage.addEventListener('pointermove', e=>{ if(dragging) move(e); });
+  window.addEventListener('pointerup', ()=>{ dragging = false; });
+})();
+
+// ---------- auto enhance ----------
+function autoEnhance(){
+  if(!img) return;
+  const {w,h} = workSize();
+  const cv = document.createElement('canvas');
+  const sw = 160, sh = Math.max(1, Math.round(160*h/w));
+  cv.width = sw; cv.height = sh;
+  const c = cv.getContext('2d');
+  drawBase(c, sw, sh, false);
+  const data = c.getImageData(0,0,sw,sh).data;
+  let sum = 0, sumSq = 0, n = 0;
+  for(let i=0;i<data.length;i+=16){
+    const lum = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+    sum += lum; sumSq += lum*lum; n++;
+  }
+  const mean = sum/n;
+  const std = Math.sqrt(Math.max(0, sumSq/n - mean*mean));
+  const brightness = Math.round(Math.max(88, Math.min(145, 100 + (128-mean)*0.42)));
+  const contrast = Math.round(Math.max(100, Math.min(135, 100 + (58-std)*0.55)));
+  adj = {brightness, contrast, saturation:128, warmth:8, sharpness:38, vignette:12};
+  syncSliders();
+  render();
+  setStatus('✨ অটো এনহ্যান্স হয়ে গেছে! লাইন টেনে তুলনা করুন।');
+}
+$('autoBtn').addEventListener('click', ()=>{
+  activePreset = 'auto'; renderPresets(); autoEnhance();
+});
+$('rotateBtn').addEventListener('click', ()=>{ rotation = (rotation+90)%360; render(); });
+$('flipBtn').addEventListener('click', ()=>{ flipped = !flipped; render(); });
+$('resetBtn').addEventListener('click', ()=>{
+  adj = {...DEFAULTS}; activePreset=''; syncSliders(); renderPresets(); render();
+  setStatus('↩️ আগের মতো করা হয়েছে।');
+});
+
+// ---------- export ----------
+function exportBlob(){
+  return new Promise((resolve,reject)=>{
+    $('afterCanvas').toBlob(b=> b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.92);
+  });
+}
+$('downloadBtn').addEventListener('click', async ()=>{
+  if(!img) return;
+  try{
+    const blob = await exportBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'enhanced-photo.jpg';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    setStatus('✅ ডাউনলোড হয়ে গেছে!');
+  }catch(e){ setStatus('❌ ডাউনলোডে সমস্যা হলো।'); }
+});
+$('shareBtn').addEventListener('click', async ()=>{
+  if(!img) return;
+  try{
+    const blob = await exportBlob();
+    const file = new File([blob], 'enhanced-photo.jpg', {type:'image/jpeg'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'ফটো এনহ্যান্সার'});
+    }else{
+      $('downloadBtn').click();
+    }
+  }catch(e){ /* cancelled */ }
+});
+</script>
+</body>
+</html>
