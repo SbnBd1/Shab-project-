@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ফটো কথা বলবে — Talking Photo</title>
+<meta name="description" content="যেকোনো ফটো বাংলায় কথা বলবে! ফটো দিন, লেখা দিন, ফটো নিজে বলে দেবে।">
+<style>
+:root{
+  --bg:#fdf4f7; --surface:#ffffff; --surface2:#fbeef3; --text:#2a1420; --muted:#7a5a68;
+  --border:#f0d7e0; --accent:#db2777; --accent2:#f472b6; --on-accent:#ffffff;
+  --radius:16px; --shadow:0 2px 12px rgba(190,24,93,.10);
+}
+[data-theme="dark"]{
+  --bg:#160a10; --surface:#22121a; --surface2:#2d1822; --text:#fbe9f1; --muted:#c49aab;
+  --border:#3d2230; --accent:#f472b6; --accent2:#f9a8d4; --on-accent:#2a0a18;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.logo h1{font-size:20px;line-height:1.15}
+.logo p{font-size:12.5px;color:var(--muted)}
+.hbtns{display:flex;gap:8px}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.hbtn:active{transform:scale(.97)}
+
+/* stage */
+.stage{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;margin:14px auto 0;box-shadow:var(--shadow);transition:background .4s}
+.stage:fullscreen{max-height:none;border-radius:0}
+.photo-frame{position:absolute;inset:5% 8% 17% 8%;border-radius:18px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.30);background:#0002}
+.photo-frame img,.photo-frame svg.face{width:100%;height:100%;object-fit:cover;display:block}
+.photo-frame.sway{animation:sway 2.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-.6deg) translateY(0)}50%{transform:rotate(.6deg) translateY(-5px)}}
+.mouth{position:absolute;width:16%;aspect-ratio:2.1/1;transform:translate(-50%,-50%);cursor:grab;touch-action:none;z-index:5}
+.mouth:active{cursor:grabbing}
+.mouth .lips{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#5b0f1e 0 34%,#a4133c 58%,#e75480 82%,#f28bb4 100%);border:2px solid rgba(190,24,93,.55);transform:scaleY(.28);transform-origin:center;transition:transform .07s ease-out;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
+.mouth .hint{position:absolute;inset:-38% -18%;border:2px dashed rgba(255,255,255,.9);border-radius:50%;pointer-events:none;animation:pulse 1.8s ease-in-out infinite}
+.stage.speaking .mouth .hint{display:none}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:.95;transform:scale(1.05)}}
+.caption{position:absolute;left:4%;right:4%;bottom:3.5%;background:rgba(10,5,8,.62);color:#fff;border-radius:14px;padding:12px 16px;font-size:clamp(16px,4.6vw,22px);font-weight:700;line-height:1.45;text-align:center;backdrop-filter:blur(4px);min-height:56px;display:flex;align-items:center;justify-content:center}
+.heart{position:absolute;bottom:20%;font-size:22px;pointer-events:none;animation:floatUp 2.4s ease-out forwards;z-index:4}
+@keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-46vh) translateX(var(--drift,0px)) scale(1.25) rotate(14deg);opacity:0}}
+.stage-tools{position:absolute;top:10px;right:10px;z-index:6;display:flex;gap:8px}
+.stage-tools button{width:40px;height:40px;border-radius:50%;border:none;background:rgba(10,5,8,.5);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stage-tools button:active{transform:scale(.93)}
+
+/* controls */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
+h3.sec{font-size:13px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.big{width:100%;justify-content:center;font-size:17px;padding:16px;border-radius:14px}
+.btn.stop{background:#dc2626;color:#fff}
+textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--surface);color:var(--text);font-family:inherit;resize:vertical;min-height:74px;line-height:1.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.chip:active{transform:scale(.96)}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;color:var(--text);border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.seg button.sel{background:var(--accent);color:var(--on-accent)}
+label.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--muted);flex:1;min-width:150px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:12px;border:3px solid transparent;cursor:pointer;padding:0}
+.swatch.sel{border-color:var(--accent)}
+.note{font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px}
+.note b{color:var(--text)}
+.hidden{display:none!important}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+svg{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+      </div>
+      <div>
+        <h1 id="appTitle">ফটো কথা বলবে</h1>
+        <p id="appSub">Talking Photo — বাংলায়</p>
+      </div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="langBtn">English</button>
+      <button class="hbtn" id="themeBtn" aria-label="Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- STAGE -->
+  <div class="stage" id="stage">
+    <div class="photo-frame" id="photoFrame">
+      <svg class="face" id="sampleFace" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-label="Sample face">
+        <rect width="400" height="500" fill="#fde7f1"/>
+        <ellipse cx="200" cy="540" rx="190" ry="150" fill="#db2777"/>
+        <path d="M95 470 Q80 200 130 95 Q200 25 270 95 Q320 200 305 470 L268 470 Q282 260 258 150 Q200 105 142 150 Q118 260 132 470 Z" fill="#3b2314"/>
+        <ellipse cx="200" cy="215" rx="82" ry="98" fill="#f6c79b"/>
+        <path d="M118 205 Q115 95 200 88 Q285 95 282 205 Q268 128 200 122 Q132 128 118 205Z" fill="#3b2314"/>
+        <ellipse cx="168" cy="208" rx="10" ry="12" fill="#2a1420"/>
+        <ellipse cx="232" cy="208" rx="10" ry="12" fill="#2a1420"/>
+        <circle cx="171" cy="204" r="3.2" fill="#fff"/>
+        <circle cx="235" cy="204" r="3.2" fill="#fff"/>
+        <path d="M150 182 Q168 172 186 182" stroke="#3b2314" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M214 182 Q232 172 250 182" stroke="#3b2314" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M200 218 Q194 240 200 248 Q206 252 212 248" stroke="#d99a68" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="140" cy="252" rx="17" ry="10" fill="#f6a5c0" opacity=".75"/>
+        <ellipse cx="260" cy="252" rx="17" ry="10" fill="#f6a5c0" opacity=".75"/>
+        <ellipse cx="200" cy="282" rx="27" ry="9" fill="#c2185b"/>
+        <circle cx="200" cy="400" r="9" fill="#fbbf24"/>
+        <path d="M168 372 Q200 396 232 372" stroke="#fbbf24" stroke-width="4" fill="none"/>
+      </svg>
+      <img id="userPhoto" class="hidden" alt="">
+      <div class="mouth" id="mouth"><div class="hint"></div><div class="lips" id="lips"></div></div>
+    </div>
+    <div class="stage-tools">
+      <button id="fsBtn" aria-label="Fullscreen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+    <div class="caption" id="caption"></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="card">
+    <h3 class="sec" id="photoTitle">১. ফটো বেছে নিন</h3>
+    <div class="row">
+      <button class="btn primary" id="uploadBtn"></button>
+      <button class="btn ghost" id="sampleBtn"></button>
+      <input type="file" id="fileInput" accept="image/*" class="hidden">
+    </div>
+    <p class="note" id="mouthNote" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="textTitle">২. কী বলবে, লিখুন</h3>
+    <textarea id="textBox"></textarea>
+    <div class="chips" id="presetChips"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="voiceTitle">৩. গলা ও সাজ</h3>
+    <div class="row" style="margin-bottom:12px">
+      <div class="seg" id="voiceSeg">
+        <button data-voice="female" class="sel"></button>
+        <button data-voice="male"></button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label class="slider"><span id="speedLabel"></span><input type="range" id="speedRange" min="0.6" max="1.3" step="0.05" value="0.95"></label>
+      <label class="slider"><span id="mouthLabel"></span><input type="range" id="mouthRange" min="8" max="30" step="1" value="16"></label>
+    </div>
+    <div class="swatches" id="bgSwatches"></div>
+  </div>
+
+  <div class="card">
+    <button class="btn primary big" id="speakBtn"></button>
+    <div class="note" id="saveNote"></div>
+  </div>
+
+  <footer id="footNote"></footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('tp_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('tp_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get('lang','bn');
+let theme = store.get('theme', (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+
+const T = {
+  bn:{
+    title:'ফটো কথা বলবে', sub:'Talking Photo — বাংলায়', langBtn:'English',
+    photoTitle:'১. ফটো বেছে নিন', upload:'📷 নিজের ফটো দিন', sample:'নমুনা মুখ',
+    mouthNote:'👄 <b>মুখটা টেনে</b> ফটোর ঠোঁটের জায়গায় বসান। নিচের স্লাইডারে মুখের আকার ঠিক করুন।',
+    textTitle:'২. কী বলবে, লিখুন', textPh:'এখানে বাংলায় লিখুন… যেমন: আসসালামু আলাইকুম, কেমন আছেন সবাই?',
+    voiceTitle:'৩. গলা ও সাজ', female:'👩 মেয়ের গলা', male:'👨 ছেলের গলা',
+    speed:'গতি', mouthSize:'মুখের আকার',
+    speak:'▶️ কথা বলো!', stop:'⏹️ থামাও',
+    captionIdle:'ফটো তৈরি! নিচে লিখে «কথা বলো» চাপুন 💬',
+    saveNote:'<b>ভিডিও সেভ করতে:</b> উপরের ⛶ বাটনে ফুল স্ক্রিন করুন, তারপর iPhone-এর স্ক্রিন রেকর্ডিং চালু করে «কথা বলো» চাপুন। রেকর্ডিং শেষে ভিডিও Photos-এ পাবেন — Facebook-এ শেয়ার করুন!',
+    foot:'ফটো আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।<br>বাংলা গলা ফোনে না থাকলে কাছাকাছি গলায় বলবে।',
+    noText:'আগে কিছু লিখুন ✍️'
+  },
+  en:{
+    title:'Talking Photo', sub:'ফটো কথা বলবে — in Bengali', langBtn:'বাংলা',
+    photoTitle:'1. Choose a photo', upload:'📷 Use your photo', sample:'Sample face',
+    mouthNote:'👄 <b>Drag the mouth</b> onto the lips in the photo. Use the slider below to set its size.',
+    textTitle:'2. Write what it says', textPh:'Write in Bengali here… e.g. আসসালামু আলাইকুম, কেমন আছেন সবাই?',
+    voiceTitle:'3. Voice & style', female:'👩 Female voice', male:'👨 Male voice',
+    speed:'Speed', mouthSize:'Mouth size',
+    speak:'▶️ Speak!', stop:'⏹️ Stop',
+    captionIdle:'Ready! Write below and press “Speak” 💬',
+    saveNote:'<b>To save a video:</b> tap the ⛶ button for fullscreen, start your iPhone screen recording, then press “Speak”. The video lands in Photos — share it on Facebook!',
+    foot:'Your photo stays on your phone, never uploaded.<br>If no Bengali voice is installed, the closest voice is used.',
+    noText:'Write something first ✍️'
+  }
+};
+
+const PRESETS = [
+  'আসসালামু আলাইকুম! কেমন আছেন সবাই?',
+  'শুভ জন্মদিন! অনেক অনেক শুভেচ্ছা ও ভালোবাসা রইল।',
+  'ঈদ মোবারক! সবার জীবনে সুখ আর শান্তি আসুক।',
+  'আমি তোমাকে অনেক ভালোবাসি।',
+  'হ্যালো বন্ধুরা! আমার পেজে স্বাগতম, ফলো করতে ভুলবেন না।',
+  'শুভ সকাল! আজকের দিনটা সবার ভালো কাটুক।',
+  'ধন্যবাদ সবাইকে, পাশে থাকার জন্য।',
+  'মা, তুমি আমার পৃথিবী।'
+];
+
+const BGS = [
+  'linear-gradient(160deg,#fdf2f8,#fbcfe8 55%,#f9a8d4)',
+  'linear-gradient(160deg,#ecfdf5,#a7f3d0 55%,#34d399)',
+  'linear-gradient(160deg,#eff6ff,#bfdbfe 55%,#60a5fa)',
+  'linear-gradient(160deg,#fffbeb,#fde68a 55%,#f59e0b)',
+  'linear-gradient(160deg,#f5f3ff,#ddd6fe 55%,#8b5cf6)',
+  'linear-gradient(160deg,#111827,#374151 60%,#6b7280)',
+  'linear-gradient(160deg,#7f1d1d,#b91c1c 55%,#ef4444)',
+  'linear-gradient(160deg,#0f766e,#14b8a6 55%,#5eead4)'
+];
+
+// ---------- state ----------
+let voiceType = store.get('voice','female');
+let bgIdx = store.get('bg',0);
+let mouthPos = store.get('mouthPos',{x:50,y:56.5});
+let speaking = false, flapTimer = null, heartTimer = null;
+
+// ---------- render ----------
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $('appTitle').textContent = t.title;
+  $('appSub').textContent = t.sub;
+  $('langBtn').textContent = t.langBtn;
+  $('photoTitle').textContent = t.photoTitle;
+  $('uploadBtn').textContent = t.upload;
+  $('sampleBtn').textContent = t.sample;
+  $('mouthNote').innerHTML = t.mouthNote;
+  $('textTitle').textContent = t.textTitle;
+  $('textBox').placeholder = t.textPh;
+  $('voiceTitle').textContent = t.voiceTitle;
+  document.querySelectorAll('#voiceSeg button').forEach(b=>{
+    b.textContent = b.dataset.voice==='female' ? t.female : t.male;
+    b.classList.toggle('sel', b.dataset.voice===voiceType);
+  });
+  $('speedLabel').textContent = t.speed;
+  $('mouthLabel').textContent = t.mouthSize;
+  $('speakBtn').textContent = speaking ? t.stop : t.speak;
+  $('speakBtn').classList.toggle('stop', speaking);
+  $('saveNote').innerHTML = t.saveNote;
+  $('footNote').innerHTML = t.foot;
+  if(!speaking && !$('textBox').value.trim()) $('caption').textContent = t.captionIdle;
+  $('presetChips').innerHTML = PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p}</button>`).join('');
+  document.querySelectorAll('[data-preset]').forEach(el=>el.addEventListener('click',()=>{
+    $('textBox').value = PRESETS[+el.dataset.preset];
+    store.set('text', $('textBox').value);
+    $('caption').textContent = $('textBox').value;
+  }));
+  $('bgSwatches').innerHTML = BGS.map((b,i)=>`<button class="swatch ${i===bgIdx?'sel':''}" data-bg="${i}" style="background:${b}" aria-label="Background ${i+1}"></button>`).join('');
+  document.querySelectorAll('[data-bg]').forEach(el=>el.addEventListener('click',()=>{
+    bgIdx = +el.dataset.bg; store.set('bg',bgIdx);
+    $('stage').style.background = BGS[bgIdx];
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel', +s.dataset.bg===bgIdx));
+  }));
+  $('stage').style.background = BGS[bgIdx];
+  placeMouth();
+}
+
+function placeMouth(){
+  const m = $('mouth');
+  m.style.left = mouthPos.x + '%';
+  m.style.top = mouthPos.y + '%';
+  m.style.width = $('mouthRange').value + '%';
+}
+
+// ---------- photo ----------
+$('uploadBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    $('userPhoto').src = reader.result;
+    $('userPhoto').classList.remove('hidden');
+    $('sampleFace').classList.add('hidden');
+  };
+  reader.readAsDataURL(f);
+});
+$('sampleBtn').addEventListener('click',()=>{
+  $('userPhoto').classList.add('hidden');
+  $('sampleFace').classList.remove('hidden');
+  mouthPos = {x:50,y:56.5}; store.set('mouthPos',mouthPos); placeMouth();
+});
+
+// ---------- drag mouth ----------
+(function(){
+  const mouth = $('mouth'), frame = $('photoFrame');
+  let dragging = false;
+  function move(e){
+    if(!dragging) return;
+    const r = frame.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 100;
+    const y = (e.clientY - r.top) / r.height * 100;
+    mouthPos = {x:Math.min(96,Math.max(4,x)), y:Math.min(96,Math.max(4,y))};
+    placeMouth();
+  }
+  mouth.addEventListener('pointerdown',e=>{ dragging=true; mouth.setPointerCapture(e.pointerId); e.preventDefault(); });
+  mouth.addEventListener('pointermove',move);
+  mouth.addEventListener('pointerup',()=>{ dragging=false; store.set('mouthPos',mouthPos); });
+  mouth.addEventListener('pointercancel',()=>{ dragging=false; });
+})();
+$('mouthRange').addEventListener('input',()=>{ placeMouth(); store.set('mouthSize',+$('mouthRange').value); });
+$('speedRange').addEventListener('input',()=>store.set('speed',+$('speedRange').value));
+$('textBox').addEventListener('input',()=>{
+  store.set('text',$('textBox').value);
+  if(!speaking) $('caption').textContent = $('textBox').value.trim() || T[lang].captionIdle;
+});
+document.querySelectorAll('#voiceSeg button').forEach(b=>b.addEventListener('click',()=>{
+  voiceType = b.dataset.voice; store.set('voice',voiceType); render();
+}));
+
+// ---------- fullscreen ----------
+$('fsBtn').addEventListener('click',()=>{
+  const s = $('stage');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  else if(s.requestFullscreen) s.requestFullscreen().catch(()=>{});
+});
+
+// ---------- speaking ----------
+function pickVoice(){
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v=>/^bn[-_]BD/i.test(v.lang))
+      || voices.find(v=>/^bn/i.test(v.lang))
+      || voices.find(v=>/^hi/i.test(v.lang))
+      || null;
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }
+
+function startFlap(){
+  const lips = $('lips');
+  const tick = ()=>{
+    if(!speaking) return;
+    const open = 0.18 + Math.random()*0.85;
+    lips.style.transform = `scaleY(${open}) scaleX(${1 + Math.random()*0.08})`;
+    flapTimer = setTimeout(tick, 80 + Math.random()*110);
+  };
+  tick();
+}
+function spawnHeart(){
+  const stage = $('stage');
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['💗','💖','✨','🌸'][Math.floor(Math.random()*4)];
+  h.style.left = (8 + Math.random()*84) + '%';
+  h.style.setProperty('--drift', (Math.random()*70-35)+'px');
+  stage.appendChild(h);
+  setTimeout(()=>h.remove(), 2500);
+}
+function setSpeakingUI(on){
+  speaking = on;
+  $('stage').classList.toggle('speaking', on);
+  $('photoFrame').classList.toggle('sway', on);
+  $('speakBtn').textContent = on ? T[lang].stop : T[lang].speak;
+  $('speakBtn').classList.toggle('stop', on);
+  if(on){ startFlap(); heartTimer = setInterval(spawnHeart, 650); spawnHeart(); }
+  else{
+    clearTimeout(flapTimer); clearInterval(heartTimer);
+    $('lips').style.transform = 'scaleY(.28)';
+  }
+}
+function stopSpeaking(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  setSpeakingUI(false);
+}
+$('speakBtn').addEventListener('click',()=>{
+  if(speaking){ stopSpeaking(); return; }
+  const text = $('textBox').value.trim();
+  if(!text){ $('caption').textContent = T[lang].noText; $('textBox').focus(); return; }
+  $('caption').textContent = text;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'bn-BD';
+  const v = pickVoice();
+  if(v) u.voice = v;
+  u.pitch = voiceType==='female' ? 1.15 : 0.75;
+  u.rate = parseFloat($('speedRange').value);
+  u.onend = ()=>setSpeakingUI(false);
+  u.onerror = ()=>setSpeakingUI(false);
+  setSpeakingUI(true);
+  try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  catch(e){ setSpeakingUI(false); }
+});
+
+// ---------- lang & theme ----------
+$('langBtn').addEventListener('click',()=>{
+  lang = lang==='bn' ? 'en' : 'bn';
+  store.set('lang',lang); render();
+});
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  store.set('theme',theme); applyTheme();
+});
+
+// ---------- init ----------
+$('textBox').value = store.get('text','');
+$('speedRange').value = store.get('speed',0.95);
+$('mouthRange').value = store.get('mouthSize',16);
+applyTheme();
+render();
+if($('textBox').value.trim()) $('caption').textContent = $('textBox').value;
+</script>
+</body>
+</html>
