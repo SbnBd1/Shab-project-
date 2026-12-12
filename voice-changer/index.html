@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ভয়েস চেঞ্জার — Voice Changer</title>
+<meta name="description" content="নিজের গলা রেকর্ড করে রোবট, বাচ্চা, বুড়ো, দানব গলায় বদলে শুনুন ও শেয়ার করুন। ফ্রি, ফোনেই চলে।">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --text:#101a2a; --muted:#5b6b82;
+  --border:#dbe4f2; --accent:#7c3aed; --accent2:#ec4899; --danger:#dc2626; --ok:#16a34a;
+  --radius:18px; --shadow:0 4px 18px rgba(124,58,237,.12);
+}
+[data-theme="dark"]{
+  --bg:#0d0a1a; --surface:#18122e; --surface2:#221a42; --text:#efeaff; --muted:#a79cc9;
+  --border:#33265e; --accent:#a78bfa; --accent2:#f472b6;
+  --shadow:0 4px 18px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.55}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px}
+h2.sec{font-size:16px;margin-bottom:12px}
+.rec-zone{text-align:center;padding:8px 0 2px}
+.rec-btn{width:104px;height:104px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:40px;
+  background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 10px 28px rgba(124,58,237,.4);transition:transform .15s}
+.rec-btn:active{transform:scale(.94)}
+.rec-btn.recording{background:linear-gradient(145deg,#dc2626,#f97316);animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 26px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.rec-label{margin-top:10px;font-weight:700;font-size:15px}
+.rec-time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;margin-top:2px;min-height:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+#wave{width:100%;height:92px;display:block;background:var(--surface2);border:1px solid var(--border);border-radius:14px;margin-top:14px}
+.fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fx{background:var(--surface2);border:2px solid var(--border);border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;color:var(--text);font-family:inherit}
+.fx:active{transform:scale(.95)}
+.fx .ic{font-size:29px;display:block;margin-bottom:5px}
+.fx b{display:block;font-size:13.5px}
+.fx span{font-size:11px;color:var(--muted)}
+.fx.sel{border-color:var(--accent);background:linear-gradient(160deg,rgba(124,58,237,.14),rgba(236,72,153,.14))}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+.slider-row label{font-size:13.5px;font-weight:700;white-space:nowrap}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+.slider-val{font-variant-numeric:tabular-nums;font-weight:800;min-width:52px;text-align:right}
+.lines{display:flex;flex-direction:column;gap:8px}
+.line{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:14px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit;line-height:1.55}
+.line:active{transform:scale(.98)}
+.note{font-size:13px;color:var(--muted);line-height:1.65;margin-top:12px}
+.status{font-size:13.5px;font-weight:700;margin-top:10px;min-height:20px;text-align:center}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+@media(max-width:420px){.fx-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🎤 ভয়েস চেঞ্জার</h1>
+    <button class="hbtn" id="themeBtn">🌙 / ☀️</button>
+  </div>
+  <p class="sub">নিজের গলা রেকর্ড করুন, তারপর রোবট, বাচ্চা, বুড়ো, দানব — যেকোনো গলায় বদলে শুনুন আর শেয়ার করুন। সব ফোনেই হয়, কিছু আপলোড হয় না।</p>
+
+  <div class="card">
+    <div class="rec-zone">
+      <button class="rec-btn" id="recBtn" aria-label="রেকর্ড">🎙️</button>
+      <div class="rec-label" id="recLabel">রেকর্ড করতে চাপুন</div>
+      <div class="rec-time" id="recTime"></div>
+    </div>
+    <canvas id="wave" width="720" height="184"></canvas>
+    <div class="row">
+      <label class="btn ghost" for="fileInput">📁 অডিও ফাইল নিন</label>
+      <input type="file" id="fileInput" accept="audio/*" hidden>
+      <button class="btn ghost" id="playOrigBtn" disabled>▶️ আসল গলা শুনুন</button>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🎭 গলা বেছে নিন</h2>
+    <div class="fx-grid" id="fxGrid"></div>
+    <div class="slider-row">
+      <label for="pitch">পিচ (সুর)</label>
+      <input type="range" id="pitch" min="50" max="200" value="100">
+      <span class="slider-val" id="pitchVal">100%</span>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="playFxBtn" disabled>▶️ বদলানো গলা শুনুন</button>
+      <button class="btn ghost" id="stopBtn" disabled>⏹️ থামান</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="downloadBtn" disabled>⬇️ ডাউনলোড</button>
+      <button class="btn ghost" id="shareBtn" disabled>📤 শেয়ার</button>
+    </div>
+    <p class="note">পিচ বাড়ালে গলা চিকন ও দ্রুত হবে, কমালে মোটা ও ধীর হবে — এটাই মজার অংশ। ডাউনলোড হবে WAV ফাইলে।</p>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">😂 মজার লাইন — পড়ে রেকর্ড করুন</h2>
+    <div class="lines" id="lines"></div>
+    <p class="note">লাইনে চাপ দিলে অ্যাপ গলায় পড়ে শোনাবে কেমন শোনায়, তারপর নিজে রেকর্ড করে বদলে ফেলুন।</p>
+  </div>
+
+  <footer>ভয়েস চেঞ্জার · সম্পূর্ণ ফ্রি · রেকর্ডিং আপনার ফোনেই থাকে</footer>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem('vc_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('vc_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let theme = store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  store.set('theme', theme); applyTheme();
+});
+
+// ---------- effects ----------
+const EFFECTS = [
+  {id:'normal',  ic:'🙂', bn:'আসল গলা',   en:'Normal'},
+  {id:'baby',    ic:'👶', bn:'বাচ্চা',      en:'Baby'},
+  {id:'girl',    ic:'👧', bn:'মেয়ে গলা',   en:'Girl'},
+  {id:'deep',    ic:'🧔', bn:'মোটা গলা',    en:'Deep'},
+  {id:'old',     ic:'👴', bn:'বুড়ো',       en:'Old man'},
+  {id:'robot',   ic:'🤖', bn:'রোবট',       en:'Robot'},
+  {id:'alien',   ic:'👽', bn:'এলিয়েন',     en:'Alien'},
+  {id:'monster', ic:'👹', bn:'দানব',       en:'Monster'},
+  {id:'phone',   ic:'☎️', bn:'টেলিফোন',    en:'Telephone'},
+  {id:'echo',    ic:'🏔️', bn:'প্রতিধ্বনি',  en:'Echo'},
+  {id:'cave',    ic:'🕳️', bn:'গুহা',       en:'Cave'},
+  {id:'chipmunk',ic:'🐿️', bn:'কাঠবিড়ালি', en:'Chipmunk'},
+];
+let fxId = store.get('fx','robot');
+if(!EFFECTS.some(e=>e.id===fxId)) fxId = 'robot';
+
+function renderFx(){
+  $('fxGrid').innerHTML = EFFECTS.map(e=>
+    `<button class="fx ${e.id===fxId?'sel':''}" data-fx="${e.id}"><span class="ic">${e.ic}</span><b>${e.bn}</b><span>${e.en}</span></button>`
+  ).join('');
+  document.querySelectorAll('[data-fx]').forEach(el=>el.addEventListener('click',()=>{
+    fxId = el.dataset.fx; store.set('fx', fxId); renderFx();
+    if(origBuffer) playEffect();
+  }));
+}
+renderFx();
+
+// ---------- audio state ----------
+let actx = null;
+let origBuffer = null;      // decoded original recording
+let renderedCache = {};     // fxId+pitch -> AudioBuffer
+let currentSource = null;
+let playStartAt = 0, playDur = 0, rafId = null;
+
+function ensureCtx(){
+  if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === 'suspended') actx.resume().catch(()=>{});
+  return actx;
+}
+function setStatus(msg){ $('status').textContent = msg || ''; }
+function enableButtons(on){
+  ['playOrigBtn','playFxBtn','downloadBtn','shareBtn'].forEach(id=>$(id).disabled = !on);
+}
+
+// ---------- recording ----------
+let mediaRecorder = null, recChunks = [], recStream = null, recTimer = null, recStart = 0;
+const MAX_REC = 60;
+
+$('recBtn').addEventListener('click', async ()=>{
+  if(mediaRecorder && mediaRecorder.state === 'recording'){ stopRecording(); return; }
+  try{
+    ensureCtx();
+    recStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    setStatus('🎙️ মাইক্রোফোনের অনুমতি লাগবে। ব্রাউজারের সেটিংসে অনুমতি দিন।');
+    return;
+  }
+  recChunks = [];
+  const mime = ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg']
+    .find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } });
+  mediaRecorder = new MediaRecorder(recStream, mime ? {mimeType:mime} : undefined);
+  mediaRecorder.ondataavailable = e=>{ if(e.data.size) recChunks.push(e.data); };
+  mediaRecorder.onstop = async ()=>{
+    recStream.getTracks().forEach(t=>t.stop());
+    clearInterval(recTimer);
+    $('recBtn').classList.remove('recording');
+    $('recBtn').textContent = '🎙️';
+    $('recLabel').textContent = 'আবার রেকর্ড করতে চাপুন';
+    $('recTime').textContent = '';
+    const blob = new Blob(recChunks, {type: mediaRecorder.mimeType || 'audio/mp4'});
+    await loadAudioBlob(blob);
+  };
+  mediaRecorder.start();
+  recStart = Date.now();
+  $('recBtn').classList.add('recording');
+  $('recBtn').textContent = '⏹️';
+  $('recLabel').textContent = 'রেকর্ড হচ্ছে… থামাতে চাপুন';
+  setStatus('');
+  recTimer = setInterval(()=>{
+    const s = Math.floor((Date.now()-recStart)/1000);
+    $('recTime').textContent = '⏱️ ' + s + ' সেকেন্ড (সর্বোচ্চ ' + MAX_REC + ')';
+    if(s >= MAX_REC) stopRecording();
+  }, 250);
+});
+function stopRecording(){
+  if(mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+}
+
+$('fileInput').addEventListener('change', async e=>{
+  const f = e.target.files[0];
+  if(f) await loadAudioBlob(f);
+  e.target.value = '';
+});
+
+async function loadAudioBlob(blob){
+  try{
+    ensureCtx();
+    const arr = await blob.arrayBuffer();
+    origBuffer = await actx.decodeAudioData(arr);
+    renderedCache = {};
+    drawWave(0);
+    enableButtons(true);
+    setStatus('✅ রেকর্ডিং তৈরি (' + origBuffer.duration.toFixed(1) + ' সেকেন্ড)। এবার গলা বেছে নিন!');
+  }catch(e){
+    setStatus('❌ এই অডিও ফাইলটা পড়া গেল না। অন্য ফাইল চেষ্টা করুন।');
+  }
+}
+
+// ---------- waveform ----------
+function drawWave(progress){
+  const cv = $('wave'), c = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  c.clearRect(0,0,W,H);
+  if(!origBuffer){
+    c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted');
+    c.font = '600 26px system-ui, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🎵 রেকর্ড করলে এখানে সাউন্ডের ছবি দেখা যাবে', W/2, H/2);
+    return;
+  }
+  const data = origBuffer.getChannelData(0);
+  const bars = 90, step = Math.floor(data.length / bars);
+  const bw = W / bars;
+  for(let i=0;i<bars;i++){
+    let peak = 0;
+    for(let j=0;j<step;j+=Math.max(1,Math.floor(step/60))){
+      const v = Math.abs(data[i*step+j] || 0);
+      if(v > peak) peak = v;
+    }
+    const h = Math.max(6, peak * (H-24));
+    const played = (i / bars) <= progress;
+    c.fillStyle = played ? '#ec4899' : '#7c3aed';
+    const x = i*bw + bw*0.22, w = bw*0.56;
+    c.beginPath();
+    c.roundRect(x, (H-h)/2, w, h, w/2);
+    c.fill();
+  }
+}
+drawWave(0);
+
+// ---------- effect rendering (offline, exportable) ----------
+function distortionCurve(amount){
+  const n = 1024, curve = new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x = i*2/n - 1;
+    curve[i] = (3+amount)*x*20*(Math.PI/180) / (Math.PI + amount*Math.abs(x));
+  }
+  return curve;
+}
+function impulseResponse(ctx, dur, decay){
+  const rate = ctx.sampleRate, len = rate*dur;
+  const buf = ctx.createBuffer(2, len, rate);
+  for(let ch=0;ch<2;ch++){
+    const d = buf.getChannelData(ch);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
+  }
+  return buf;
+}
+
+async function renderEffect(){
+  const pitch = Number($('pitch').value) / 100;
+  const key = fxId + '@' + pitch.toFixed(2);
+  if(renderedCache[key]) return renderedCache[key];
+
+  const rateMap = {baby:1.55, girl:1.28, deep:0.68, old:0.78, monster:0.52, chipmunk:1.9, alien:0.85};
+  const rate = (rateMap[fxId] || 1) * pitch;
+  const tailMap = {echo:2.2, cave:3.2, monster:2.6, alien:1.2};
+  const tail = tailMap[fxId] || 0.15;
+  const dur = origBuffer.duration / rate + tail;
+  const sr = origBuffer.sampleRate;
+  const off = new OfflineAudioContext(2, Math.ceil(dur*sr), sr);
+
+  const src = off.createBufferSource();
+  src.buffer = origBuffer;
+  src.playbackRate.value = rate;
+
+  const master = off.createGain();
+  master.gain.value = 0.95;
+  master.connect(off.destination);
+
+  function addReverb(input, wetLevel, seconds, decay){
+    const conv = off.createConvolver();
+    conv.buffer = impulseResponse(off, seconds, decay);
+    const wet = off.createGain(); wet.gain.value = wetLevel;
+    input.connect(conv); conv.connect(wet); wet.connect(master);
+  }
+  function addEcho(input, delayTime, feedback, wetLevel){
+    const delay = off.createDelay(2); delay.delayTime.value = delayTime;
+    const fb = off.createGain(); fb.gain.value = feedback;
+    const wet = off.createGain(); wet.gain.value = wetLevel;
+    input.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(master);
+  }
+  function addRingMod(input, freq, wetLevel){
+    const ring = off.createGain(); ring.gain.value = 0;
+    const osc = off.createOscillator(); osc.frequency.value = freq;
+    const oscGain = off.createGain(); oscGain.gain.value = 1;
+    osc.connect(oscGain); oscGain.connect(ring.gain);
+    const wet = off.createGain(); wet.gain.value = wetLevel;
+    input.connect(ring); ring.connect(wet); wet.connect(master);
+    osc.start();
+  }
+
+  const dry = off.createGain();
+  dry.connect(master);
+
+  switch(fxId){
+    case 'robot': {
+      const bp = off.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=0.6;
+      const shaper = off.createWaveShaper(); shaper.curve = distortionCurve(18);
+      src.connect(bp); bp.connect(shaper);
+      dry.gain.value = 0.25; shaper.connect(dry);
+      addRingMod(shaper, 52, 0.85);
+      break;
+    }
+    case 'alien': {
+      dry.gain.value = 0.3; src.connect(dry);
+      addRingMod(src, 30, 0.8);
+      addEcho(src, 0.16, 0.35, 0.3);
+      break;
+    }
+    case 'monster': {
+      const shaper = off.createWaveShaper(); shaper.curve = distortionCurve(55);
+      const lp = off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400;
+      src.connect(shaper); shaper.connect(lp);
+      dry.gain.value = 0.9; lp.connect(dry);
+      addReverb(lp, 0.55, 2.6, 2.4);
+      break;
+    }
+    case 'phone': {
+      const hp = off.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=420;
+      const lp = off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3200;
+      const shaper = off.createWaveShaper(); shaper.curve = distortionCurve(8);
+      src.connect(hp); hp.connect(lp); lp.connect(shaper);
+      dry.gain.value = 1.1; shaper.connect(dry);
+      break;
+    }
+    case 'echo': {
+      dry.gain.value = 0.95; src.connect(dry);
+      addEcho(src, 0.30, 0.48, 0.55);
+      break;
+    }
+    case 'cave': {
+      dry.gain.value = 0.8; src.connect(dry);
+      addReverb(src, 0.85, 3.2, 2.0);
+      addEcho(src, 0.42, 0.4, 0.35);
+      break;
+    }
+    case 'old': {
+      const lp = off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+      src.connect(lp); dry.gain.value = 1; lp.connect(dry);
+      break;
+    }
+    default: {
+      dry.gain.value = 1; src.connect(dry);
+    }
+  }
+
+  src.start();
+  const rendered = await off.startRendering();
+  renderedCache[key] = rendered;
+  return rendered;
+}
+
+// ---------- playback ----------
+function stopPlayback(){
+  if(currentSource){ try{ currentSource.stop(); }catch(e){} currentSource = null; }
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  $('stopBtn').disabled = true;
+  drawWave(0);
+}
+function playBuffer(buffer){
+  ensureCtx();
+  stopPlayback();
+  const src = actx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(actx.destination);
+  currentSource = src;
+  playStartAt = actx.currentTime;
+  playDur = buffer.duration;
+  $('stopBtn').disabled = false;
+  src.onended = ()=>{ if(currentSource === src) stopPlayback(); };
+  src.start();
+  const tick = ()=>{
+    if(!currentSource) return;
+    const p = Math.min(1, (actx.currentTime - playStartAt) / playDur);
+    drawWave(p);
+    if(p < 1) rafId = requestAnimationFrame(tick);
+  };
+  tick();
+}
+async function playEffect(){
+  if(!origBuffer) return;
+  setStatus('🎛️ গলা বদলানো হচ্ছে…');
+  try{
+    const buf = await renderEffect();
+    setStatus('');
+    playBuffer(buf);
+  }catch(e){
+    setStatus('❌ গলা বদলাতে সমস্যা হলো। আবার চেষ্টা করুন।');
+  }
+}
+$('playFxBtn').addEventListener('click', playEffect);
+$('playOrigBtn').addEventListener('click', ()=>{ if(origBuffer) playBuffer(origBuffer); });
+$('stopBtn').addEventListener('click', stopPlayback);
+
+$('pitch').addEventListener('input', ()=>{
+  $('pitchVal').textContent = $('pitch').value + '%';
+});
+$('pitch').addEventListener('change', ()=>{
+  if(origBuffer) playEffect();
+});
+
+// ---------- export WAV ----------
+function bufferToWav(buffer){
+  const ch = Math.min(2, buffer.numberOfChannels);
+  const sr = buffer.sampleRate;
+  const len = buffer.length * ch * 2 + 44;
+  const ab = new ArrayBuffer(len);
+  const v = new DataView(ab);
+  const wstr = (off,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(off+i, s.charCodeAt(i)); };
+  wstr(0,'RIFF'); v.setUint32(4, len-8, true); wstr(8,'WAVE');
+  wstr(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,ch,true); v.setUint32(24,sr,true);
+  v.setUint32(28, sr*ch*2, true); v.setUint16(32, ch*2, true); v.setUint16(34,16,true);
+  wstr(36,'data'); v.setUint32(40, len-44, true);
+  const chans = [];
+  for(let c=0;c<ch;c++) chans.push(buffer.getChannelData(c));
+  let off = 44;
+  for(let i=0;i<buffer.length;i++){
+    for(let c=0;c<ch;c++){
+      let s = Math.max(-1, Math.min(1, chans[c][i]));
+      v.setInt16(off, s < 0 ? s*0x8000 : s*0x7FFF, true);
+      off += 2;
+    }
+  }
+  return new Blob([ab], {type:'audio/wav'});
+}
+async function exportBlob(){
+  const buf = await renderEffect();
+  return bufferToWav(buf);
+}
+$('downloadBtn').addEventListener('click', async ()=>{
+  if(!origBuffer) return;
+  setStatus('⬇️ ফাইল তৈরি হচ্ছে…');
+  try{
+    const blob = await exportBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'voice-' + fxId + '.wav';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    setStatus('✅ ডাউনলোড হয়ে গেছে!');
+  }catch(e){ setStatus('❌ ডাউনলোডে সমস্যা হলো।'); }
+});
+$('shareBtn').addEventListener('click', async ()=>{
+  if(!origBuffer) return;
+  try{
+    const blob = await exportBlob();
+    const file = new File([blob], 'voice-' + fxId + '.wav', {type:'audio/wav'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'ভয়েস চেঞ্জার'});
+    }else{
+      $('downloadBtn').click();
+    }
+  }catch(e){ /* user cancelled */ }
+});
+
+// ---------- funny lines ----------
+const LINES = [
+  'আমি একজন রোবট, আমার নাম শাহাব বট!',
+  'মা, আজ আমি রান্না করবো, তুমি শুধু বসে থাকো!',
+  'হ্যালো হ্যালো, কেউ কি আমাকে শুনতে পাচ্ছো?',
+  'আমি ফ্রান্সের সবচেয়ে বড় শেফ হতে চাই!',
+  'বাবা, তুমি আমার সবচেয়ে ভালো বন্ধু।',
+  'আজ থেকে আমি প্রতিদিন ফরাসি শিখবো, ইনশাআল্লাহ!',
+];
+$('lines').innerHTML = LINES.map((l,i)=>
+  `<button class="line" data-line="${i}">🔊 ${l}</button>`).join('');
+document.querySelectorAll('[data-line]').forEach(el=>el.addEventListener('click',()=>{
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(LINES[Number(el.dataset.line)]);
+    u.lang = 'bn-BD'; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}));
+</script>
+</body>
+</html>
