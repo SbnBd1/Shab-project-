@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>বিমানবন্দর চাকরি — Airport Job Finder</title>
+<meta name="description" content="প্যারিসের বিমানবন্দরে (CDG, Orly) আপনার প্রোফাইলের সাথে মিলিয়ে চাকরি খুঁজুন — রেস্তোরাঁ, দোকান, অভ্যর্থনা, হোটেল।">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --text:#101a2a; --muted:#5b6b82;
+  --border:#dbe4f2; --accent:#0369a1; --accent2:#0ea5e9; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --radius:18px; --shadow:0 4px 18px rgba(3,105,161,.12);
+}
+[data-theme="dark"]{
+  --bg:#07121d; --surface:#0e1e30; --surface2:#152a42; --text:#e6f2fc; --muted:#93aec6;
+  --border:#1f3a56; --accent:#38bdf8; --accent2:#7dd3fc;
+  --shadow:0 4px 18px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.55}
+.hbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px}
+h2.sec{font-size:16px;margin-bottom:6px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tab{border:2px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:12px 6px;cursor:pointer;font-family:inherit;text-align:center}
+.tab b{display:block;font-size:14.5px}
+.tab span{font-size:11.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+.tab.sel{border-color:var(--accent);background:linear-gradient(160deg,rgba(3,105,161,.13),rgba(14,165,233,.13))}
+.role{border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--surface2)}
+.role-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.role h3{font-size:15.5px;line-height:1.4}
+.role .bn{color:var(--muted);font-size:13px;margin-top:1px}
+.match{flex:none;text-align:center;border-radius:12px;padding:7px 10px;color:#fff;font-weight:800;font-size:14px;line-height:1.15}
+.match small{display:block;font-size:10px;font-weight:700;opacity:.92}
+.match.high{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.match.mid{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.match.low{background:linear-gradient(135deg,#dc2626,#f87171)}
+.role p{font-size:13.5px;line-height:1.6;margin-top:9px;color:var(--text)}
+.role .req{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.link-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:700;text-decoration:none}
+.link-btn:active{transform:scale(.95)}
+.link-btn.main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.small{padding:8px 13px;font-size:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);border-radius:11px;padding:11px 12px;font-size:15px;font-family:inherit}
+.field textarea{resize:vertical;min-height:150px;line-height:1.55;font-size:13.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.track-item{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:13px;
+  padding:12px 14px;margin-bottom:9px;background:var(--surface2);align-items:center}
+.track-item b{font-size:14px;display:block}
+.track-item span{font-size:12.5px;color:var(--muted)}
+.badge-status{flex:none;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;color:#fff}
+.warn-box{background:linear-gradient(160deg,rgba(217,119,6,.13),rgba(245,158,11,.08));
+  border:1px solid var(--warn);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.65}
+.warn-box b{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
+.status{font-size:13.5px;font-weight:700;margin-top:10px;min-height:20px}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>✈️ বিমানবন্দর চাকরি</h1>
+    <button class="hbtn" id="themeBtn">🌙 / ☀️</button>
+  </div>
+  <p class="sub">শাহাবের প্রোফাইলের (রেস্তোরাঁ ম্যানেজার, রিসেপশন, ক্যাশিয়ার, ৫ ভাষা) সাথে মিলিয়ে প্যারিসের বিমানবন্দরের চাকরি — কোন পদে কতটা মিল, কোথায় আবেদন করবেন, সব এক জায়গায়।</p>
+
+  <div class="card">
+    <h2 class="sec">🛫 কোন বিমানবন্দর?</h2>
+    <p class="hint">Fontenay-sous-Bois থেকে আনুমানিক দূরত্ব। Orly সবচেয়ে কাছে, CDG-তে চাকরি সবচেয়ে বেশি।</p>
+    <div class="tabs" id="airportTabs"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🎯 আপনার প্রোফাইলের সাথে মিল</h2>
+    <p class="hint">মিলের হার আপনার অভিজ্ঞতা দেখে আনুমানিক হিসাব। লিংকে চাপ দিলে সরাসরি সেই পদের চাকরির তালিকা খুলবে।</p>
+    <div id="roles"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🏢 বিমানবন্দরের বড় কোম্পানি</h2>
+    <p class="hint">এই কোম্পানিগুলোই বিমানবন্দরে সবচেয়ে বেশি লোক নেয়। নামে চাপ দিলে তাদের চাকরির তালিকা খুলবে।</p>
+    <div class="links" id="companies"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">🪪 ব্যাজ (Badge) সম্পর্কে জানুন</h2>
+    <div class="warn-box">
+      <b>গুরুত্বপূর্ণ:</b> বিমানবন্দরের ভেতরের (zone réservée) বেশিরভাগ কাজে <b>badge aéroportuaire</b> লাগে।
+      ব্যাজ পেতে পুলিশি যাচাই (enquête administrative) হয়, কয়েক সপ্তাহ সময় লাগতে পারে, আর কাগজপত্র ঠিকঠাক থাকতে হয়।
+      কিছু পদের জন্য নির্দিষ্ট শর্তও থাকে। তাই আবেদনের সময় কোম্পানিকে আপনার কাগজপত্রের অবস্থা সত্যি করে জানান।
+      বিমানবন্দরের বাইরের হোটেল আর দোকানের কাজে সাধারণত এই ব্যাজ লাগে না।
+    </div>
+    <p class="note">সাধারণত যা লাগতে পারে: পরিচয়পত্র / titre de séjour, ঠিকানার প্রমাণ, CV, ছবি। কোম্পানি নিজেই ব্যাজের আবেদন করে দেয়।</p>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">✉️ তৈরি আবেদনপত্র (ফরাসি)</h2>
+    <p class="hint">পদ বেছে নিন, লেখাটা কপি করে আবেদনে বসান।</p>
+    <div class="field">
+      <select id="letterSelect">
+        <option value="resto">🍽️ রেস্তোরাঁ / ক্যাফে</option>
+        <option value="vente">🛍️ দোকান / Duty Free</option>
+        <option value="accueil">🛎️ অভ্যর্থনা / তথ্য</option>
+        <option value="hotel">🏨 বিমানবন্দরের হোটেল</option>
+      </select>
+    </div>
+    <div class="field"><textarea id="letterText" readonly></textarea></div>
+    <div class="row" style="margin-top:0">
+      <button class="btn primary" id="copyLetter">📋 কপি করুন</button>
+    </div>
+    <p class="status" id="copyStatus"></p>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">📌 আমার আবেদনের হিসাব</h2>
+    <div class="grid2">
+      <div class="field"><label>কোম্পানি</label><input type="text" id="trCompany" placeholder="Ex : SSP, Lagardère..."></div>
+      <div class="field"><label>পদ</label><input type="text" id="trRole" placeholder="Ex : Serveur, Vendeur..."></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>বিমানবন্দর</label>
+        <select id="trAirport"><option>CDG</option><option>Orly</option><option>Le Bourget</option><option>অন্য</option></select></div>
+      <div class="field"><label>অবস্থা</label>
+        <select id="trStatus"><option>আবেদন করেছি</option><option>উত্তর এসেছে</option><option>ইন্টারভিউ</option><option>হয়নি</option></select></div>
+    </div>
+    <button class="btn primary" id="trAdd">➕ যোগ করুন</button>
+    <div id="trackList" style="margin-top:16px"></div>
+  </div>
+
+  <footer>বিমানবন্দর চাকরি · লিংকগুলো France Travail, Hellowork ও Indeed-এর<br>আবেদনের আগে Muse-কে বললে আবেদন তৈরি করে দেবে</footer>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let theme = 'light';
+try{ theme = localStorage.getItem('aj_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}
+function applyTheme(){ document.documentElement.dataset.theme = theme; }
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  theme = theme==='dark'?'light':'dark';
+  try{ localStorage.setItem('aj_theme', theme); }catch(e){}
+  applyTheme();
+});
+
+const AIRPORTS = [
+  {id:'orly', name:'Orly (ORY)', dist:'≈১৪ কিমি · ৩৫-৪৫ মিনিট', kw:'aéroport Orly', loc:'Orly'},
+  {id:'cdg', name:'CDG Roissy', dist:'≈২৮ কিমি · প্রায় ১ ঘণ্টা', kw:'aéroport Charles de Gaulle', loc:'Roissy-en-France'},
+  {id:'bourget', name:'Le Bourget', dist:'≈১৮ কিমি · ৪৫ মিনিট', kw:'aéroport du Bourget', loc:'Le Bourget'},
+];
+let airport = 'orly';
+try{ airport = localStorage.getItem('aj_airport') || 'orly'; }catch(e){}
+if(!AIRPORTS.some(a=>a.id===airport)) airport = 'orly';
+
+const ROLES = [
+  {fr:'Employé de restauration / Serveur', bn:'বিমানবন্দরের রেস্তোরাঁ-ক্যাফেতে সার্ভিস', match:95, level:'high',
+   why:'আপনার সবচেয়ে শক্তিশালী দিক: ৯+ বছর রেস্তোরাঁ, ৫ বছর ম্যানেজার, HACCP জানা। SSP ও Elior/Areas বিমানবন্দরের প্রায় সব রেস্তোরাঁ চালায়।',
+   req:'ব্যাজ লাগতে পারে · ইংরেজি জানলে সুবিধা · ভোর/রাতের শিফট থাকে',
+   q:'employé de restauration aéroport'},
+  {fr:'Caissier / Employé libre-service', bn:'ক্যাশিয়ার ও দোকানের কর্মী', match:90, level:'high',
+   why:'Franprix আর TJ Grocery-র ক্যাশিয়ার অভিজ্ঞতা সরাসরি কাজে লাগবে। Relay ও Monoprix-এর বিমানবন্দর শাখা আছে।',
+   req:'ব্যাজ লাগতে পারে · দ্রুত ক্যাশ চালানো জানতে হবে',
+   q:'caissier aéroport'},
+  {fr:'Vendeur boutique / Duty Free', bn:'ডিউটি ফ্রি ও ব্র্যান্ডের দোকানে বিক্রি', match:85, level:'high',
+   why:'বিক্রি আর গ্রাহক সেবার অভিজ্ঞতা আছে, ৫টা ভাষা জানেন — আন্তর্জাতিক যাত্রীদের জন্য এটা বড় সুবিধা। Lagardère Travel Retail প্রধান কোম্পানি।',
+   req:'ইংরেজি মাঝারি-ভালো চায় · ব্যাজ লাগে',
+   q:'vendeur duty free aéroport'},
+  {fr:"Hôte d'accueil / Information", bn:'যাত্রীদের অভ্যর্থনা ও তথ্য দেওয়া', match:85, level:'high',
+   why:'CAP Accueil আর হোটেল রিসেপশনের অভিজ্ঞতা ঠিক এই কাজের জন্য। ভাষা জানাটা এখানে সবচেয়ে বড় যোগ্যতা।',
+   req:'ইংরেজি ভালো চায় · ব্যাজ লাগে · হাসিমুখে সেবা',
+   q:"hôte d'accueil aéroport"},
+  {fr:'Réceptionniste — hôtel aéroport', bn:'বিমানবন্দরের পাশের হোটেলে রিসেপশন', match:85, level:'high',
+   why:'Hôtel Particulier Montmartre-এর রিসেপশন অভিজ্ঞতা আছে। CDG/Orly-র পাশে Ibis, Novotel, Hilton-সহ অনেক হোটেল।',
+   req:'সাধারণত ব্যাজ লাগে না · রাতের শিফট থাকতে পারে',
+   q:'réceptionniste hôtel aéroport'},
+  {fr:'Agent de nettoyage', bn:'বিমানবন্দর পরিষ্কার-পরিচ্ছন্নতা', match:80, level:'high',
+   why:'ঢোকার সবচেয়ে সহজ পথগুলোর একটা, অভিজ্ঞতা কম লাগে। Samsic, Atalian-এর মতো কোম্পানি নেয়।',
+   req:'ব্যাজ লাগে · শারীরিক পরিশ্রম · ভোরের শিফট',
+   q:'agent de nettoyage aéroport'},
+  {fr:"Agent d'escale", bn:'চেক-ইন ও বোর্ডিংয়ে যাত্রী সেবা', match:60, level:'mid',
+   why:'অভ্যর্থনার অভিজ্ঞতা কাজে লাগবে, তবে বেশিরভাগ কোম্পানি ইংরেজি B2 স্তর চায় — আপনার B1। চেষ্টা করা যায়, পাশাপাশি ইংরেজি বাড়ালে সুযোগ বাড়বে।',
+   req:'ইংরেজি B2 প্রায়ই চায় · ব্যাজ লাগে · কম্পিউটার জানতে হবে',
+   q:"agent d'escale aéroport"},
+  {fr:'Agent de bagages / piste', bn:'লাগেজ ও বিমানের পাশে কাজ', match:55, level:'mid',
+   why:'শারীরিক কাজ, অনেক ক্ষেত্রে ড্রাইভিং লাইসেন্স চায় (আপনার নেই)। Alyzia, Swissport, WFS এই কাজ দেয়।',
+   req:'ব্যাজ লাগে · প্রায়ই permis B চায় · ভারী কাজ',
+   q:'agent de bagages aéroport'},
+  {fr:'Agent de sûreté / sécurité', bn:'নিরাপত্তা তল্লাশি', match:30, level:'low',
+   why:'সত্যি কথা: এই কাজে CQP APS ট্রেনিং আর carte professionnelle বাধ্যতামূলক — আপনার এখন নেই। ট্রেনিং করলে পরে সম্ভব।',
+   req:'CQP APS + carte pro লাগবেই · কড়া যাচাই',
+   q:'agent de sûreté aéroportuaire'},
+];
+
+const COMPANIES = [
+  {name:'SSP (রেস্তোরাঁ)', q:'SSP restauration aéroport'},
+  {name:'Elior / Areas (রেস্তোরাঁ)', q:'Elior Areas aéroport'},
+  {name:'Lagardère (Duty Free)', q:'Lagardère Travel Retail'},
+  {name:'Groupe ADP (Paris Aéroport)', q:'Groupe ADP aéroport'},
+  {name:'Air France', q:'Air France escale'},
+  {name:'Alyzia (escale/bagages)', q:'Alyzia aéroport'},
+  {name:'Swissport', q:'Swissport aéroport'},
+  {name:'Relay (দোকান)', q:'Relay aéroport vendeur'},
+  {name:'Samsic (পরিষ্কার)', q:'Samsic aéroport nettoyage'},
+  {name:'Ibis / Novotel (হোটেল)', q:'réceptionniste hôtel Roissy Orly'},
+];
+
+function searchLinks(query){
+  const ap = AIRPORTS.find(a=>a.id===airport);
+  const q = encodeURIComponent(query);
+  const l = encodeURIComponent(ap.loc);
+  return [
+    {label:'Indeed', main:true, url:`https://fr.indeed.com/jobs?q=${q}&l=${l}`},
+    {label:'Hellowork', url:`https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${q}&l=${l}`},
+    {label:'France Travail', url:`https://candidat.francetravail.fr/offres/recherche?motsCles=${q}`},
+  ];
+}
+
+function renderAirports(){
+  $('airportTabs').innerHTML = AIRPORTS.map(a=>
+    `<button class="tab ${airport===a.id?'sel':''}" data-ap="${a.id}"><b>✈️ ${a.name}</b><span>${a.dist}</span></button>`).join('');
+  document.querySelectorAll('[data-ap]').forEach(el=>el.addEventListener('click',()=>{
+    airport = el.dataset.ap;
+    try{ localStorage.setItem('aj_airport', airport); }catch(e){}
+    renderAirports(); renderRoles(); renderCompanies();
+  }));
+}
+function renderRoles(){
+  const ap = AIRPORTS.find(a=>a.id===airport);
+  $('roles').innerHTML = ROLES.map(r=>`
+    <div class="role">
+      <div class="role-head">
+        <div><h3>${esc(r.fr)}</h3><div class="bn">${esc(r.bn)} · ${esc(ap.name)}</div></div>
+        <div class="match ${r.level}">${r.match}%<small>মিল</small></div>
+      </div>
+      <p>${esc(r.why)}</p>
+      <p class="req">📌 ${esc(r.req)}</p>
+      <div class="links">
+        ${searchLinks(r.q + ' ' + ap.kw).map(l=>
+          `<a class="link-btn ${l.main?'main':''}" href="${l.url}" target="_blank" rel="noopener">🔍 ${l.label}</a>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function renderCompanies(){
+  const ap = AIRPORTS.find(a=>a.id===airport);
+  $('companies').innerHTML = COMPANIES.map(c=>{
+    const url = `https://fr.indeed.com/jobs?q=${encodeURIComponent(c.q)}&l=${encodeURIComponent(ap.loc)}`;
+    return `<a class="link-btn" href="${url}" target="_blank" rel="noopener">🏢 ${esc(c.name)}</a>`;
+  }).join('');
+}
+
+// ---------- cover letters ----------
+const LETTERS = {
+  resto: `Madame, Monsieur,
+
+Titulaire du CAP Accueil (2021) et formé aux règles HACCP (2018), je dispose de plus de neuf ans d'expérience en restauration et en relation client, dont environ cinq ans comme manager de restaurant à Fontenay-sous-Bois. Actuellement responsable chez TJ Grocery, je suis habitué à l'accueil des clients, à la caisse, à la coordination du service et à la formation des nouveaux collaborateurs, même aux heures de pointe.
+
+Travailler en aéroport me motive particulièrement pour son environnement international. Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou, ce qui me permet d'accueillir une clientèle variée. Disponible pour des horaires décalés, je serais heureux de mettre mon expérience au service de votre établissement.
+
+Cordialement,
+Shab UDDIN — 07 83 88 90 98 — shahabuddin786@yahoo.com`,
+  vente: `Madame, Monsieur,
+
+Fort de plus de neuf ans d'expérience en relation client, en caisse et en vente (Franprix, Burger King, TJ Grocery où je suis actuellement responsable), titulaire du CAP Accueil (2021), je souhaite rejoindre votre boutique en aéroport.
+
+Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou : un atout pour accueillir et conseiller une clientèle internationale. Sérieux, ponctuel et doté d'un bon relationnel, je suis disponible pour des horaires décalés, y compris tôt le matin et en soirée.
+
+Je serais heureux de vous rencontrer pour vous présenter ma motivation.
+
+Cordialement,
+Shab UDDIN — 07 83 88 90 98 — shahabuddin786@yahoo.com`,
+  accueil: `Madame, Monsieur,
+
+Titulaire du CAP Accueil (2021), avec une expérience en réception hôtelière à l'Hôtel Particulier Montmartre et plus de neuf ans en relation client, je souhaite mettre mon sens de l'accueil au service des voyageurs de votre aéroport.
+
+Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou, ce qui me permet de renseigner et d'orienter une clientèle internationale avec le sourire. Actuellement responsable chez TJ Grocery, je suis organisé, patient et à l'aise dans les environnements dynamiques. Disponible pour des horaires décalés.
+
+Cordialement,
+Shab UDDIN — 07 83 88 90 98 — shahabuddin786@yahoo.com`,
+  hotel: `Madame, Monsieur,
+
+Avec une expérience en réception hôtelière à l'Hôtel Particulier Montmartre (arrivées, départs, renseignements, service en chambre) et plus de neuf ans en relation client, titulaire du CAP Accueil (2021), je souhaite rejoindre la réception de votre hôtel.
+
+Je parle français couramment, anglais, ainsi que bengali, hindi et ourdou. Actuellement responsable chez TJ Grocery, je suis habitué à la caisse, à la coordination du service et au travail en horaires décalés, y compris de nuit.
+
+Je serais heureux de mettre mon expérience au service de vos clients.
+
+Cordialement,
+Shab UDDIN — 07 83 88 90 98 — shahabuddin786@yahoo.com`,
+};
+function renderLetter(){
+  $('letterText').value = LETTERS[$('letterSelect').value];
+}
+$('letterSelect').addEventListener('change', renderLetter);
+$('copyLetter').addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText($('letterText').value);
+    $('copyStatus').textContent = '✅ কপি হয়েছে! আবেদনের জায়গায় পেস্ট করুন।';
+  }catch(e){
+    $('letterText').select();
+    $('copyStatus').textContent = 'লেখাটা সিলেক্ট করা হয়েছে — কপি করে নিন।';
+  }
+});
+
+// ---------- tracker ----------
+let tracked = [];
+try{ tracked = JSON.parse(localStorage.getItem('aj_tracked') || '[]'); }catch(e){ tracked = []; }
+function saveTracked(){
+  try{ localStorage.setItem('aj_tracked', JSON.stringify(tracked)); }catch(e){}
+}
+const STATUS_COLORS = {'আবেদন করেছি':'#0369a1','উত্তর এসেছে':'#d97706','ইন্টারভিউ':'#16a34a','হয়নি':'#dc2626'};
+function renderTracked(){
+  if(!tracked.length){
+    $('trackList').innerHTML = '<p class="note">এখনো কোনো আবেদন যোগ করা হয়নি। আবেদন করলেই এখানে লিখে রাখুন।</p>';
+    return;
+  }
+  $('trackList').innerHTML = tracked.map((t,i)=>`
+    <div class="track-item">
+      <div><b>${esc(t.company)} — ${esc(t.role)}</b>
+      <span>${esc(t.airport)} · ${esc(t.date)}</span></div>
+      <span class="badge-status" style="background:${STATUS_COLORS[t.status]||'#0369a1'}">${esc(t.status)}</span>
+      <button class="btn small ghost" data-del-track="${i}" aria-label="মুছুন">🗑️</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-del-track]').forEach(el=>el.addEventListener('click',()=>{
+    tracked.splice(Number(el.dataset.delTrack),1);
+    saveTracked(); renderTracked();
+  }));
+}
+$('trAdd').addEventListener('click', ()=>{
+  const company = $('trCompany').value.trim();
+  const role = $('trRole').value.trim();
+  if(!company || !role){ alert('কোম্পানি আর পদের নাম লিখুন।'); return; }
+  tracked.unshift({
+    company, role,
+    airport: $('trAirport').value,
+    status: $('trStatus').value,
+    date: new Date().toLocaleDateString('fr-FR'),
+  });
+  $('trCompany').value = ''; $('trRole').value = '';
+  saveTracked(); renderTracked();
+});
+
+renderAirports();
+renderRoles();
+renderCompanies();
+renderLetter();
+renderTracked();
+</script>
+</body>
+</html>
