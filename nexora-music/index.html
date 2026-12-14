@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXORA">
+<meta name="theme-color" content="#7c3aed">
+<title>NEXORA MUSIC AI</title>
+<style>
+:root{--bg:#0a0a14;--bg2:#12121f;--card:#171726;--card2:#1f1f33;--text:#f4f4fa;--muted:#a5a5c0;--border:#2b2b45;--purple:#7c3aed;--violet:#a855f7;--blue:#2563eb;--cyan:#06b6d4;--pink:#ec4899;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--grad:linear-gradient(135deg,#7c3aed,#2563eb 55%,#06b6d4)}
+body.light{--bg:#f2f2f9;--bg2:#e9e9f4;--card:#ffffff;--card2:#eef0fa;--text:#17172a;--muted:#5c5c78;--border:#dcdcf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(37,99,235,.28),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+body.light{background:radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.16),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(6,182,212,.14),transparent 60%),var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px}
+.logo{font-size:24px;font-weight:900;letter-spacing:.5px}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--muted);font-size:13px;margin:2px 0 16px;line-height:1.5}
+.topbtns button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;margin-left:6px}
+section.page{display:none;animation:fade .25s ease}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:19px;margin:6px 0 12px}
+h3{font-size:15px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px}
+label{font-size:13px;color:var(--muted);display:block;margin:12px 0 5px}
+label:first-child{margin-top:0}
+input[type=text],textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:16px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--violet)}
+textarea{min-height:130px;resize:vertical;line-height:1.6}
+.bigbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(124,58,237,.35)}
+.bigbtn:active{opacity:.85}
+.bigbtn:disabled{opacity:.5}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 15px;font-size:13px;cursor:pointer}
+.btn.danger{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:11px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px 10px;text-align:center}
+.stat .num{font-size:27px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.song{display:flex;gap:13px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:11px;align-items:center}
+.song.best{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet),0 8px 24px rgba(124,58,237,.25)}
+.song img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
+.meta{flex:1;min-width:0}
+.title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.album{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.badge{font-size:10.5px;font-weight:700;padding:2.5px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--border);color:var(--muted)}
+.badge.best{background:var(--grad);color:#fff;border:none}
+.badge.ver{color:var(--cyan);border-color:var(--cyan)}
+.actions{display:flex;flex-direction:column;gap:7px;flex:none}
+.addbtn{background:var(--grad);color:#fff;border:none;border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
+.playbtn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.playbtn.playing{background:var(--ok);color:#fff;border-color:var(--ok)}
+.iconrow{display:flex;gap:2px;flex:none;flex-direction:column;align-items:center}
+.iconbtn{background:none;border:none;font-size:18px;cursor:pointer;padding:3px;color:var(--muted)}
+.iconbtn.on{color:var(--warn)}
+.msg{color:var(--muted);text-align:center;padding:24px 10px;font-size:14px;line-height:1.7}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--border);border-top-color:var(--violet);border-radius:50%;animation:s .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.progresswrap{background:var(--card2);border-radius:999px;height:12px;overflow:hidden;margin:12px 0;display:none}
+.progressbar{height:100%;width:0;background:var(--grad);transition:width .3s}
+.bulkrow{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.bulkhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.bulkq{font-weight:700;font-size:14px}
+.status{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st-found{background:rgba(34,197,94,.16);color:var(--ok)}
+.st-multi{background:rgba(245,158,11,.16);color:var(--warn)}
+.st-none{background:rgba(239,68,68,.14);color:var(--bad)}
+.st-wait{background:var(--card2);color:var(--muted)}
+.plhead{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.plname{font-weight:800;font-size:16px}
+.plcount{color:var(--muted);font-size:12.5px;margin-top:2px}
+.histrow{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border);font-size:13.5px}
+.histrow:last-child{border-bottom:none}
+.histq{font-weight:600}
+.histd{color:var(--muted);font-size:12px;white-space:nowrap}
+.guide{font-size:14px;line-height:1.8;color:var(--muted)}
+.guide b{color:var(--text)}
+.guide ol,.guide ul{margin:6px 0;padding-left:20px}
+.note{border-left:4px solid var(--warn);background:rgba(245,158,11,.08);border-radius:0 12px 12px 0;padding:11px 14px;font-size:13.5px;line-height:1.7;color:var(--muted);margin:12px 0}
+.note b{color:var(--text)}
+.mp3bar{display:none;background:var(--card);border:1px solid var(--violet);border-radius:16px;padding:13px;margin-bottom:14px}
+.mp3bar .now{font-weight:700;font-size:14px;margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seekrow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+input[type=range]{flex:1;accent-color:var(--violet)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:50}
+nav.bottom button{background:none;border:none;color:var(--muted);font-size:10.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;min-width:46px;font-family:inherit}
+nav.bottom button .ic{font-size:20px}
+nav.bottom button.active{color:var(--violet);font-weight:800}
+.modalbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:flex-end;justify-content:center}
+.modalbg.open{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:75vh;overflow:auto}
+.modal h3{margin-top:0}
+.plpick{width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:13px 15px;font-size:15px;cursor:pointer;margin-bottom:9px;font-family:inherit}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){.logo{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">🎧 NEXORA <span>MUSIC AI</span></div>
+<div class="topbtns">
+<button id="langBtn">EN</button>
+<button id="themeBtn">☀️</button>
+</div>
+</header>
+<p class="tagline" id="tagline"></p>
+
+<section class="page" id="page-dashboard">
+<h2 id="dashTitle"></h2>
+<div class="stats" id="dashStats"></div>
+<h3 id="dashRecentTitle"></h3>
+<div class="card" id="dashRecent"></div>
+<div class="note" id="dashNote"></div>
+</section>
+
+<section class="page" id="page-search">
+<h2 id="searchTitle"></h2>
+<div class="card">
+<label id="lblSong"></label>
+<input type="text" id="songInput" autocomplete="off">
+<label id="lblArtist"></label>
+<input type="text" id="artistInput" autocomplete="off">
+<button class="bigbtn" id="searchBtn"></button>
+<div class="chips" id="recentChips"></div>
+</div>
+<h3 id="resultsTitle" style="display:none"></h3>
+<div id="results"></div>
+<h3 id="favTitle"></h3>
+<div id="favs"></div>
+</section>
+
+<section class="page" id="page-bulk">
+<h2 id="bulkTitle"></h2>
+<div class="card">
+<label id="lblBulk"></label>
+<textarea id="bulkInput"></textarea>
+<button class="bigbtn" id="bulkBtn"></button>
+<div class="progresswrap" id="bulkProgressWrap"><div class="progressbar" id="bulkProgress"></div></div>
+<div class="msg" id="bulkSummary" style="padding:8px"></div>
+</div>
+<div id="bulkResults"></div>
+</section>
+
+<section class="page" id="page-playlists">
+<h2 id="plTitle"></h2>
+<div class="card">
+<label id="lblNewPl"></label>
+<input type="text" id="newPlInput" autocomplete="off">
+<button class="bigbtn" id="createPlBtn"></button>
+<div class="chips" id="plPresets"></div>
+</div>
+<div id="playlists"></div>
+</section>
+
+<section class="page" id="page-mp3">
+<h2 id="mp3Title"></h2>
+<div class="card">
+<label id="lblUpload"></label>
+<input type="file" id="mp3Upload" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple style="width:100%;color:var(--muted);font-size:14px">
+<div class="note" id="mp3Note"></div>
+<label id="lblMp3Search"></label>
+<input type="text" id="mp3Search" autocomplete="off">
+</div>
+<div class="mp3bar" id="mp3Bar">
+<div class="now" id="mp3Now"></div>
+<div class="seekrow">
+<button class="btn" id="mp3Toggle">⏸</button>
+<span id="mp3Cur">0:00</span>
+<input type="range" id="mp3Seek" min="0" max="100" value="0">
+<span id="mp3Dur">0:00</span>
+</div>
+</div>
+<div id="mp3List"></div>
+<h3 id="mp3GuideTitle"></h3>
+<div class="card guide" id="mp3Guide"></div>
+</section>
+
+<section class="page" id="page-history">
+<h2 id="histTitle"></h2>
+<div class="card" id="historyList"></div>
+<button class="btn danger" id="clearHistBtn"></button>
+</section>
+
+<section class="page" id="page-settings">
+<h2 id="setTitle"></h2>
+<div class="card guide" id="guideBox"></div>
+</section>
+</div>
+
+<nav class="bottom" id="bottomNav"></nav>
+
+<div class="modalbg" id="plModalBg">
+<div class="modal">
+<h3 id="plModalTitle"></h3>
+<div id="plModalList"></div>
+<button class="btn" id="plModalClose" style="width:100%"></button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="player"></audio>
+<audio id="mp3Player"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('nexora-'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('nexora-'+k,JSON.stringify(v));}catch(e){}}
+};
+let lang=store.get('lang','bn');
+let favs=store.get('favs',[]);
+let playlists=store.get('playlists',[]);
+let historyLog=store.get('history',[]);
+let stats=store.get('stats',{searches:0,found:0,bulkRuns:0});
+let recent=store.get('recent',[]);
+let lastResults=[];
+let playingId=null;
+let openPlaylistId=null;
+let modalSong=null;
+
+const T={
+bn:{
+tagline:'গানের নাম লিখুন — Apple Music-এ খুঁজে সেরা মিল বের করে দেবো। এক চাপে Apple Music অ্যাপে খুলবে, সেখানে + চাপলেই লাইব্রেরিতে যোগ হবে।',
+nav:{dashboard:'ড্যাশবোর্ড',search:'খুঁজুন',bulk:'একসাথে অনেক',playlists:'প্লেলিস্ট',mp3:'MP3 লাইব্রেরি',history:'ইতিহাস',settings:'গাইড'},
+dashTitle:'📊 ড্যাশবোর্ড',
+statSearches:'মোট খোঁজ',statFound:'গান পাওয়া গেছে',statFavs:'পছন্দের গান',statPlaylists:'প্লেলিস্ট',statMp3:'MP3 ফাইল',statBulk:'বাল্ক খোঁজ',
+dashRecent:'🕘 সাম্প্রতিক কাজ',dashNoRecent:'এখনো কিছু হয়নি। প্রথমে একটা গান খুঁজুন 🎵',
+dashNote:'<b>ফ্রি মোড চলছে।</b> এই অ্যাপ Apple Music-এ গান খুঁজে দেয়; লাইব্রেরিতে যোগ করতে Apple Music অ্যাপে <b>+</b> চাপতে হয়। পুরোপুরি অটো-যোগ করতে Apple Developer অ্যাকাউন্ট লাগে — বিস্তারিত গাইড পেজে।',
+searchTitle:'🔍 গান খুঁজুন',lblSong:'গানের নাম',lblArtist:'শিল্পীর নাম (ঐচ্ছিক)',searchBtn:'🔍 খুঁজুন',
+songPh:'যেমন: Tum Hi Ho',artistPh:'যেমন: Arijit Singh',recentLbl:'আগের খোঁজ:',
+results:'খোঁজার ফলাফল',searching:'Apple Music-এ খুঁজছি…',none:'কোনো গান পাওয়া যায়নি। নামটা অন্যভাবে লিখে দেখুন।',
+err:'ইন্টারনেটে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+add:'➕ Apple Music',play:'▶ শুনুন',stop:'⏸ থামান',best:'⭐ সেরা মিল',
+favTitle:'⭐ আমার পছন্দের গান',nofav:'এখনো পছন্দের গান নেই। গানের পাশে ☆ চাপলে এখানে জমা হবে।',
+bulkTitle:'📋 একসাথে অনেক গান',lblBulk:'প্রতি লাইনে একটা গান লিখুন — "গান - শিল্পী" বা শুধু গানের নাম',
+bulkPh:'Tum Hi Ho - Arijit Singh\nJoan of Arc - Anjan Dutta\nPerfect - Ed Sheeran',
+bulkBtn:'🚀 সব গান খুঁজুন',bulkWorking:'খুঁজছি…',bulkEmpty:'আগে গানের তালিকা লিখুন।',
+stReady:'✅ Apple Music-এ যোগ করার জন্য তৈরি',stMulti:'❓ একাধিক মিল — বেছে নিন',stNone:'❌ পাওয়া যায়নি',stFail:'⚠️ ব্যর্থ — আবার চেষ্টা করুন',stWait:'⏳ অপেক্ষা করছে…',
+bulkSummary:(f,m,n)=>'শেষ! তৈরি: '+f+'টি · বেছে নিতে হবে: '+m+'টি · পাওয়া যায়নি: '+n+'টি। প্রতিটির পাশে ➕ চাপলে Apple Music-এ খুলবে, সেখানে + চাপলেই যোগ হবে।',
+plTitle:'🎶 আমার প্লেলিস্ট',lblNewPl:'নতুন প্লেলিস্টের নাম',newPlPh:'যেমন: Bengali Songs',createPl:'➕ প্লেলিস্ট বানান',
+plSongs:'টি গান',plEmpty:'এই প্লেলিস্টে এখনো গান নেই। খোঁজার ফলাফল থেকে 📂 চাপলে গান যোগ হবে।',
+noPlaylists:'এখনো কোনো প্লেলিস্ট নেই। উপরে নাম লিখে বানান, বা তৈরি নামে চাপ দিন।',
+plCreated:'প্লেলিস্ট তৈরি হয়েছে 🎶',plExists:'এই নামে প্লেলিস্ট আগেই আছে।',plDeleted:'প্লেলিস্ট মুছে ফেলা হয়েছে।',
+songAddedPl:'গান প্লেলিস্টে যোগ হয়েছে 🎶',songInPl:'গানটা আগেই এই প্লেলিস্টে আছে।',
+pickPl:'কোন প্লেলিস্টে যোগ করবেন?',close:'বন্ধ করুন',del:'🗑 মুছুন',confirmDelPl:'এই প্লেলিস্ট মুছে ফেলবেন?',
+mp3Title:'🎧 আমার MP3 লাইব্রেরি',lblUpload:'নিজের MP3 / অডিও ফাইল আপলোড করুন (একসাথে অনেকগুলো হয়)',
+mp3Note:'<b>মনে রাখুন:</b> ফাইলগুলো শুধু এই ফোন/ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। ব্রাউজারের ডেটা মুছলে ফাইলও মুছে যাবে।',
+lblMp3Search:'MP3 খুঁজুন',mp3SearchPh:'গান বা শিল্পীর নাম…',
+noMp3:'এখনো কোনো MP3 নেই। উপরে নিজের ফাইল আপলোড করুন।',mp3NoMatch:'এই নামে কোনো MP3 নেই।',
+mp3Uploaded:n=>n+'টি ফাইল যোগ হয়েছে 🎧',mp3Deleted:'ফাইল মুছে ফেলা হয়েছে।',download:'⬇ ডাউনলোড',edit:'✏️ নাম বদলান',
+editTitle:'গানের নাম লিখুন:',editArtist:'শিল্পীর নাম লিখুন:',
+mp3GuideTitle:'ℹ️ MP3 Apple Music-এ নেবেন কীভাবে (কম্পিউটার দিয়ে)',
+mp3Guide:'<ol><li>কম্পিউটারে (Mac/PC) <b>Music</b> অ্যাপ বা <b>iTunes</b> খুলুন।</li><li>আপনার MP3 ফাইলগুলো অ্যাপে টেনে ছেড়ে দিন (drag &amp; drop), বা File → Import বেছে নিন।</li><li>Apple Music সাবস্ক্রিপশন থাকলে <b>Sync Library</b> চালু করুন — গানগুলো নিজে নিজে iPhone-এর Music অ্যাপে চলে আসবে।</li><li>সাবস্ক্রিপশন না থাকলে USB কেবল দিয়ে iPhone জুড়ে sync করুন।</li></ol>শুধু iPhone থেকে সরাসরি Music লাইব্রেরিতে MP3 ঢোকানো Apple দেয় না — এটাই অফিসিয়াল উপায়।',
+histTitle:'🕘 ইতিহাস',noHist:'এখনো কোনো ইতিহাস নেই।',clearHist:'🗑 ইতিহাস মুছুন',histCleared:'ইতিহাস মুছে ফেলা হয়েছে।',
+histSearch:'খোঁজ',histBulk:'বাল্ক খোঁজ',histFound:'পাওয়া গেছে',histNone:'পাওয়া যায়নি',
+setTitle:'ℹ️ গাইড ও সেটিংস',
+guide:'<h3 style="margin-top:0">🆓 এখন ফ্রি মোড চলছে</h3>এই অ্যাপ Apple Music-এর অফিসিয়াল ক্যাটালগে গান খোঁজে, সেরা মিল বের করে, প্রিভিউ শোনায়। লাইব্রেরিতে যোগ করতে <b>➕ Apple Music</b> চাপলে গানটা Apple Music অ্যাপে খোলে — সেখানে <b>+</b> চাপলেই যোগ হয়ে যায়।<h3>🤖 পুরোপুরি অটো-যোগ করতে যা লাগবে</h3>Apple-এর নিয়ম অনুযায়ী কোনো অ্যাপ নিজে নিজে আপনার লাইব্রেরিতে গান যোগ করতে পারে শুধু <b>MusicKit</b> দিয়ে, যার জন্য লাগে:<ol><li><b>Apple Developer Program</b> সদস্যপদ — বছরে <b>$99</b></li><li>একটি <b>MusicKit Identifier</b> ও <b>private key</b> (.p8 ফাইল)</li><li>একটি <b>সার্ভার</b>, যেখানে গোপন চাবি নিরাপদে রেখে developer token বানানো হয়</li><li>আপনার <b>Apple Music সাবস্ক্রিপশন</b> ও অ্যাপে একবার অনুমতি (authorization)</li></ol>এগুলো ছাড়া কেউ সত্যিকারের অটো-যোগ করতে পারে না — যে অ্যাপ দাবি করে, সেটা হয় মিথ্যা বলছে, নয়তো Apple-এর নিয়ম ভাঙছে।<h3>🔒 নিরাপত্তা</h3><ul><li>এই অ্যাপ কখনো আপনার <b>Apple ID পাসওয়ার্ড</b> চাইবে না — কেউ চাইলে দেবেন না।</li><li>কপিরাইট গান MP3 ডাউনলোড বা DRM ভাঙা হয় না।</li><li>পুরো গান শুনতে Apple Music সাবস্ক্রিপশন লাগে; না থাকলে ৩০ সেকেন্ড প্রিভিউ শোনা যায়।</li><li>আপনার প্লেলিস্ট, পছন্দ আর MP3 শুধু এই ডিভাইসেই থাকে।</li></ul><h3>📱 হোম স্ক্রিনে অ্যাপ হিসেবে রাখুন</h3>Safari-তে এই পেজ খুলে <b>Share (⬆)</b> → <b>Add to Home Screen</b> চাপলেই NEXORA আইকন হোম স্ক্রিনে আসবে, সাধারণ অ্যাপের মতো খুলবে।'
+},
+en:{
+tagline:'Type a song name — I find the best match on Apple Music. One tap opens it in the Apple Music app; tap + there to add it to your library.',
+nav:{dashboard:'Dashboard',search:'Search',bulk:'Bulk Add',playlists:'Playlists',mp3:'MP3 Library',history:'History',settings:'Guide'},
+dashTitle:'📊 Dashboard',
+statSearches:'Total searches',statFound:'Songs found',statFavs:'Favourites',statPlaylists:'Playlists',statMp3:'MP3 files',statBulk:'Bulk runs',
+dashRecent:'🕘 Recent activity',dashNoRecent:'Nothing yet. Search for a song first 🎵',
+dashNote:'<b>Free mode is active.</b> This app finds songs on Apple Music; tap <b>+</b> in the Apple Music app to add them. True auto-add needs an Apple Developer account — see the Guide page.',
+searchTitle:'🔍 Search Music',lblSong:'Song name',lblArtist:'Artist name (optional)',searchBtn:'🔍 Search',
+songPh:'e.g. Tum Hi Ho',artistPh:'e.g. Arijit Singh',recentLbl:'Recent:',
+results:'Search results',searching:'Searching Apple Music…',none:'No songs found. Try a different spelling.',
+err:'Network problem. Please try again.',
+add:'➕ Apple Music',play:'▶ Preview',stop:'⏸ Stop',best:'⭐ Best match',
+favTitle:'⭐ My favourite songs',nofav:'No favourites yet. Tap ☆ next to a song to save it here.',
+bulkTitle:'📋 Bulk Add',lblBulk:'One song per line — "Song - Artist" or just the song name',
+bulkPh:'Tum Hi Ho - Arijit Singh\nJoan of Arc - Anjan Dutta\nPerfect - Ed Sheeran',
+bulkBtn:'🚀 Find all songs',bulkWorking:'Searching…',bulkEmpty:'Write a song list first.',
+stReady:'✅ Ready to add in Apple Music',stMulti:'❓ Multiple matches — choose one',stNone:'❌ Not found',stFail:'⚠️ Failed — try again',stWait:'⏳ Waiting…',
+bulkSummary:(f,m,n)=>'Done! Ready: '+f+' · Choose: '+m+' · Not found: '+n+'. Tap ➕ on each to open Apple Music, then tap + to add.',
+plTitle:'🎶 My Playlists',lblNewPl:'New playlist name',newPlPh:'e.g. Bengali Songs',createPl:'➕ Create playlist',
+plSongs:' songs',plEmpty:'No songs yet. Tap 📂 on a search result to add songs here.',
+noPlaylists:'No playlists yet. Create one above or tap a preset name.',
+plCreated:'Playlist created 🎶',plExists:'A playlist with this name already exists.',plDeleted:'Playlist deleted.',
+songAddedPl:'Song added to playlist 🎶',songInPl:'That song is already in this playlist.',
+pickPl:'Add to which playlist?',close:'Close',del:'🗑 Delete',confirmDelPl:'Delete this playlist?',
+mp3Title:'🎧 My MP3 Library',lblUpload:'Upload your own MP3 / audio files (multiple allowed)',
+mp3Note:'<b>Note:</b> files stay only on this phone/browser and are never uploaded anywhere. Clearing browser data deletes them.',
+lblMp3Search:'Search MP3s',mp3SearchPh:'Song or artist name…',
+noMp3:'No MP3s yet. Upload your own files above.',mp3NoMatch:'No MP3 matches that name.',
+mp3Uploaded:n=>n+' file(s) added 🎧',mp3Deleted:'File deleted.',download:'⬇ Download',edit:'✏️ Rename',
+editTitle:'Song title:',editArtist:'Artist name:',
+mp3GuideTitle:'ℹ️ How to put MP3s into Apple Music (with a computer)',
+mp3Guide:'<ol><li>Open the <b>Music</b> app or <b>iTunes</b> on a Mac/PC.</li><li>Drag your MP3 files into the app, or use File → Import.</li><li>With an Apple Music subscription, turn on <b>Sync Library</b> — songs appear in the iPhone Music app automatically.</li><li>Without a subscription, connect the iPhone by USB cable and sync.</li></ol>Apple does not allow adding MP3s to the Music library from the iPhone alone — this is the official way.',
+histTitle:'🕘 History',noHist:'No history yet.',clearHist:'🗑 Clear history',histCleared:'History cleared.',
+histSearch:'Search',histBulk:'Bulk search',histFound:'found',histNone:'not found',
+setTitle:'ℹ️ Guide & Settings',
+guide:'<h3 style="margin-top:0">🆓 Free mode is active</h3>This app searches the official Apple Music catalog, finds the best match and plays previews. To add a song, tap <b>➕ Apple Music</b> — it opens in the Apple Music app, where tapping <b>+</b> adds it to your library.<h3>🤖 What true auto-add requires</h3>Under Apple\u2019s rules, an app can add songs to your library automatically only through <b>MusicKit</b>, which requires:<ol><li><b>Apple Developer Program</b> membership — <b>$99/year</b></li><li>A <b>MusicKit Identifier</b> and <b>private key</b> (.p8 file)</li><li>A <b>server</b> to hold the secret key and generate developer tokens safely</li><li>Your <b>Apple Music subscription</b> and one-time authorization in the app</li></ol>Without these, nobody can truly auto-add — any app claiming otherwise is lying or breaking Apple\u2019s rules.<h3>🔒 Safety</h3><ul><li>This app never asks for your <b>Apple ID password</b> — never give it to anyone.</li><li>No copyrighted MP3 downloads, no DRM bypass.</li><li>Full songs need an Apple Music subscription; otherwise you hear 30-second previews.</li><li>Your playlists, favourites and MP3s stay on this device only.</li></ul><h3>📱 Install on Home Screen</h3>Open this page in Safari, tap <b>Share (⬆)</b> → <b>Add to Home Screen</b>. NEXORA will open like a normal app.'
+}};
+const t=()=>T[lang];
+
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600);}
+function fmtDur(ms){if(!ms)return'';const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function fmtTime(sec){if(!isFinite(sec))return'0:00';sec=Math.floor(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+
+const PAGES=[['dashboard','📊'],['search','🔍'],['bulk','📋'],['playlists','🎶'],['mp3','🎧'],['history','🕘'],['settings','ℹ️']];
+let curPage='dashboard';
+function showPage(p){
+  curPage=p;
+  PAGES.forEach(([id])=>$('page-'+id).classList.toggle('active',id===p));
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  if(p==='dashboard')renderDashboard();
+  if(p==='playlists')renderPlaylists();
+  if(p==='mp3')renderMp3();
+  if(p==='history')renderHistory();
+  window.scrollTo(0,0);
+}
+function renderNav(){
+  $('bottomNav').innerHTML=PAGES.map(([id,ic])=>'<button data-page="'+id+'" class="'+(id===curPage?'active':'')+'"><span class="ic">'+ic+'</span>'+esc(t().nav[id])+'</button>').join('');
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+}
+
+function applyLang(){
+  const x=t();
+  document.documentElement.lang=lang;
+  $('tagline').textContent=x.tagline;
+  $('langBtn').textContent=lang==='bn'?'EN':'বাংলা';
+  $('dashTitle').textContent=x.dashTitle;
+  $('dashRecentTitle').textContent=x.dashRecent;
+  $('dashNote').innerHTML=x.dashNote;
+  $('searchTitle').textContent=x.searchTitle;
+  $('lblSong').textContent=x.lblSong;
+  $('lblArtist').textContent=x.lblArtist;
+  $('songInput').placeholder=x.songPh;
+  $('artistInput').placeholder=x.artistPh;
+  $('searchBtn').textContent=x.searchBtn;
+  $('favTitle').textContent=x.favTitle;
+  $('bulkTitle').textContent=x.bulkTitle;
+  $('lblBulk').textContent=x.lblBulk;
+  $('bulkInput').placeholder=x.bulkPh;
+  $('bulkBtn').textContent=x.bulkBtn;
+  $('plTitle').textContent=x.plTitle;
+  $('lblNewPl').textContent=x.lblNewPl;
+  $('newPlInput').placeholder=x.newPlPh;
+  $('createPlBtn').textContent=x.createPl;
+  $('mp3Title').textContent=x.mp3Title;
+  $('lblUpload').textContent=x.lblUpload;
+  $('mp3Note').innerHTML=x.mp3Note;
+  $('lblMp3Search').textContent=x.lblMp3Search;
+  $('mp3Search').placeholder=x.mp3SearchPh;
+  $('mp3GuideTitle').textContent=x.mp3GuideTitle;
+  $('mp3Guide').innerHTML=x.mp3Guide;
+  $('histTitle').textContent=x.histTitle;
+  $('clearHistBtn').textContent=x.clearHist;
+  $('setTitle').textContent=x.setTitle;
+  $('guideBox').innerHTML=x.guide;
+  $('plModalTitle').textContent=x.pickPl;
+  $('plModalClose').textContent=x.close;
+  renderNav();renderRecent();renderFavs();renderPlPresets();
+  if(lastResults.length)renderResults(lastResults,lastQuery);
+  if(curPage==='dashboard')renderDashboard();
+  if(curPage==='playlists')renderPlaylists();
+  if(curPage==='mp3')renderMp3();
+  if(curPage==='history')renderHistory();
+}
+$('langBtn').onclick=()=>{lang=lang==='bn'?'en':'bn';store.set('lang',lang);applyLang();};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');const l=document.body.classList.contains('light');$('themeBtn').textContent=l?'🌙':'☀️';store.set('theme',l?'light':'dark');};
+if(store.get('theme','dark')==='light'){document.body.classList.add('light');$('themeBtn').textContent='🌙';}
+
+/* ---------- Apple Music catalog search (JSONP) ---------- */
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const cb='nexora_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();reject(new Error('timeout'));},15000);
+    function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;}s.remove();}
+    window[cb]=data=>{cleanup();resolve(data);};
+    s.onerror=()=>{cleanup();reject(new Error('load'));};
+    s.src=url+'&callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+async function searchCatalog(term){
+  const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit=25&country=FR';
+  const data=await jsonp(url);
+  return (data&&data.results)||[];
+}
+
+const VERSION_WORDS=['remix','live','acoustic','karaoke','instrumental','cover','sped up','slowed','reverb','lofi','lo-fi','unplugged','remaster'];
+function versionOf(name){
+  const n=(name||'').toLowerCase();
+  for(const w of VERSION_WORDS){if(n.includes(w))return w==='lo-fi'?'Lo-fi':w.charAt(0).toUpperCase()+w.slice(1);}
+  return null;
+}
+const norm=s=>(s||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9\u0980-\u09FF ]/g,' ').replace(/\s+/g,' ').trim();
+function scoreSong(song,qSong,qArtist){
+  const title=norm(song.trackName),artist=norm(song.artistName);
+  const qs=norm(qSong),qa=norm(qArtist);
+  let score=0;
+  if(qs){
+    if(title===qs)score+=100;
+    else if(title.startsWith(qs))score+=60;
+    else if(title.includes(qs))score+=40;
+    else{qs.split(' ').forEach(w=>{if(w.length>2&&title.includes(w))score+=8;});}
+  }
+  if(qa){
+    if(artist===qa)score+=80;
+    else if(artist.includes(qa)||qa.includes(artist))score+=45;
+    else{qa.split(' ').forEach(w=>{if(w.length>2&&artist.includes(w))score+=6;});}
+  }
+  const ver=versionOf(song.trackName);
+  const qAll=(qSong+' '+qArtist).toLowerCase();
+  if(ver&&!qAll.includes(ver.toLowerCase()))score-=35;
+  if(song.previewUrl)score+=3;
+  return score;
+}
+function rankResults(list,qSong,qArtist){
+  return list.map(s=>({s,score:scoreSong(s,qSong,qArtist)})).sort((a,b)=>b.score-a.score).map(x=>x.s);
+}
+
+function slimSong(s){return{trackId:s.trackId,trackName:s.trackName,artistName:s.artistName,collectionName:s.collectionName||'',artworkUrl100:s.artworkUrl100||'',trackViewUrl:s.trackViewUrl||'',previewUrl:s.previewUrl||'',trackTimeMillis:s.trackTimeMillis||0};}
+const isFav=id=>favs.some(f=>f.trackId===id);
+
+function songCard(s,isBest){
+  const x=t();
+  const art=(s.artworkUrl100||'').replace('100x100','200x200');
+  const ver=versionOf(s.trackName);
+  const fav=isFav(s.trackId);
+  const dur=fmtDur(s.trackTimeMillis);
+  return '<div class="song'+(isBest?' best':'')+'">'
+    +'<img src="'+esc(art)+'" alt="" loading="lazy">'
+    +'<div class="meta"><div class="title">'+esc(s.trackName)+'</div>'
+    +'<div class="artist">'+esc(s.artistName)+'</div>'
+    +'<div class="album">'+esc(s.collectionName||'')+(dur?' · ⏱ '+dur:'')+'</div>'
+    +'<div class="badges">'+(isBest?'<span class="badge best">'+esc(x.best)+'</span>':'')
+    +(ver?'<span class="badge ver">'+esc(ver)+'</span>':'<span class="badge">Original</span>')+'</div></div>'
+    +'<div class="actions">'
+    +'<a class="addbtn" href="'+esc(s.trackViewUrl)+'" target="_blank" rel="noopener">'+esc(x.add)+'</a>'
+    +(s.previewUrl?'<button class="playbtn'+(playingId===s.trackId?' playing':'')+'" data-preview="'+esc(s.previewUrl)+'" data-id="'+s.trackId+'">'+esc(playingId===s.trackId?x.stop:x.play)+'</button>':'')
+    +'</div>'
+    +'<div class="iconrow">'
+    +'<button class="iconbtn'+(fav?' on':'')+'" data-fav="'+s.trackId+'" title="⭐">'+(fav?'⭐':'☆')+'</button>'
+    +'<button class="iconbtn" data-addpl="'+s.trackId+'" title="📂">📂</button>'
+    +'</div></div>';
+}
+function findSongAnywhere(id){
+  return lastResults.find(s=>s.trackId===id)||favs.find(s=>s.trackId===id)
+    ||playlists.flatMap(p=>p.songs).find(s=>s.trackId===id)
+    ||bulkSongs.find(s=>s.trackId===id)||null;
+}
+function bindCards(root){
+  root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+    const p=$('player'),id=+b.dataset.id;
+    $('mp3Player').pause();
+    if(playingId===id){p.pause();playingId=null;}
+    else{p.src=b.dataset.preview;p.play();playingId=id;}
+    refreshPlayBtns();
+  });
+  root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.fav;
+    if(isFav(id)){favs=favs.filter(f=>f.trackId!==id);}
+    else{const s=findSongAnywhere(id);if(s)favs.unshift(slimSong(s));}
+    store.set('favs',favs);renderFavs();
+    if(lastResults.length)renderResults(lastResults,lastQuery);
+    if(curPage==='playlists')renderPlaylists();
+    if(curPage==='dashboard')renderDashboard();
+  });
+  root.querySelectorAll('[data-addpl]').forEach(b=>b.onclick=()=>{
+    const s=findSongAnywhere(+b.dataset.addpl);
+    if(s)openPlaylistPicker(slimSong(s));
+  });
+}
+function refreshPlayBtns(){
+  document.querySelectorAll('[data-preview]').forEach(b=>{
+    const on=+b.dataset.id===playingId;
+    b.textContent=on?t().stop:t().play;
+    b.classList.toggle('playing',on);
+  });
+}
+$('player').onended=()=>{playingId=null;refreshPlayBtns();};
+
+let lastQuery={song:'',artist:''};
+function renderResults(list,query){
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+t().results+' ('+list.length+')';
+  $('results').innerHTML=list.length
+    ?list.map((s,i)=>songCard(s,i===0)).join('')
+    :'<div class="msg">'+esc(t().none)+'</div>';
+  bindCards($('results'));
+}
+function renderFavs(){
+  $('favs').innerHTML=favs.length?favs.map(s=>songCard(s,false)).join(''):'<div class="msg">'+esc(t().nofav)+'</div>';
+  bindCards($('favs'));
+}
+function renderRecent(){
+  $('recentChips').innerHTML=recent.length
+    ?'<span style="color:var(--muted);font-size:13px;align-self:center">'+esc(t().recentLbl)+'</span>'
+      +recent.map(r=>'<button class="chip" data-recent="'+esc(r)+'">'+esc(r)+'</button>').join('')
+    :'';
+  document.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>{
+    $('songInput').value=b.dataset.recent;$('artistInput').value='';doSearch();
+  });
+}
+function logHistory(type,query,status){
+  historyLog.unshift({type,query,status,at:new Date().toISOString()});
+  historyLog=historyLog.slice(0,200);
+  store.set('history',historyLog);
+}
+async function doSearch(){
+  const song=$('songInput').value.trim(),artist=$('artistInput').value.trim();
+  if(!song&&!artist)return;
+  const term=[song,artist].filter(Boolean).join(' ');
+  lastQuery={song,artist};
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+t().results;
+  $('results').innerHTML='<div class="msg"><span class="spin"></span>'+esc(t().searching)+'</div>';
+  try{
+    const raw=await searchCatalog(term);
+    lastResults=rankResults(raw,song,artist);
+    stats.searches++;stats.found+=lastResults.length;store.set('stats',stats);
+    logHistory('search',term,lastResults.length?'found':'none');
+    renderResults(lastResults,lastQuery);
+    recent=[term,...recent.filter(r=>r!==term)].slice(0,6);
+    store.set('recent',recent);renderRecent();
+  }catch(e){
+    $('results').innerHTML='<div class="msg">'+esc(t().err)+'</div>';
+    logHistory('search',term,'failed');
+  }
+}
+$('searchBtn').onclick=doSearch;
+[$('songInput'),$('artistInput')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();}));
+
+/* ---------- Bulk Add ---------- */
+let bulkSongs=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function doBulk(){
+  const lines=$('bulkInput').value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,100);
+  if(!lines.length){toast(t().bulkEmpty);return;}
+  const btn=$('bulkBtn');btn.disabled=true;btn.textContent=t().bulkWorking;
+  $('bulkProgressWrap').style.display='block';
+  $('bulkSummary').textContent='';
+  bulkSongs=[];
+  const rows=lines.map(q=>({q,status:'wait',songs:[]}));
+  renderBulk(rows);
+  let ready=0,multi=0,none=0;
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i];
+    let qSong=row.q,qArtist='';
+    const dash=row.q.split(/\s+[-–—]\s+/);
+    if(dash.length>=2){qSong=dash[0].trim();qArtist=dash.slice(1).join(' - ').trim();}
+    try{
+      const raw=await searchCatalog(row.q);
+      const ranked=rankResults(raw,qSong,qArtist);
+      if(!ranked.length){row.status='none';none++;}
+      else{
+        const topScore=scoreSong(ranked[0],qSong,qArtist);
+        const secondScore=ranked[1]?scoreSong(ranked[1],qSong,qArtist):-999;
+        if(ranked.length>1&&topScore-secondScore<15&&topScore<100){
+          row.status='multi';row.songs=ranked.slice(0,3).map(slimSong);multi++;
+        }else{
+          row.status='ready';row.songs=[slimSong(ranked[0])];ready++;
+        }
+        row.songs.forEach(s=>bulkSongs.push(s));
+        stats.found+=1;
+      }
+    }catch(e){row.status='fail';none++;}
+    stats.searches++;
+    $('bulkProgress').style.width=Math.round((i+1)/rows.length*100)+'%';
+    renderBulk(rows);
+    await sleep(350);
+  }
+  stats.bulkRuns++;store.set('stats',stats);
+  logHistory('bulk',lines.length+' songs','found:'+ready+' multi:'+multi+' none:'+none);
+  $('bulkSummary').textContent=t().bulkSummary(ready,multi,none);
+  btn.disabled=false;btn.textContent=t().bulkBtn;
+}
+function renderBulk(rows){
+  const x=t();
+  const stMap={ready:['st-found',x.stReady],multi:['st-multi',x.stMulti],none:['st-none',x.stNone],fail:['st-none',x.stFail],wait:['st-wait',x.stWait]};
+  $('bulkResults').innerHTML=rows.map(row=>{
+    const st=stMap[row.status];
+    return '<div class="bulkrow"><div class="bulkhead"><span class="bulkq">'+esc(row.q)+'</span>'
+      +'<span class="status '+st[0]+'">'+esc(st[1])+'</span></div>'
+      +(row.songs.length?'<div style="margin-top:10px">'+row.songs.map((s,i)=>songCard(s,row.status==='ready'&&i===0)).join('')+'</div>':'')
+      +'</div>';
+  }).join('');
+  bindCards($('bulkResults'));
+}
+$('bulkBtn').onclick=doBulk;
+
+/* ---------- Playlists ---------- */
+const PL_PRESETS=['Bengali Songs','Hindi Songs','Romantic','Old Classics','Workout','Favourites'];
+function renderPlPresets(){
+  $('plPresets').innerHTML=PL_PRESETS.filter(n=>!playlists.some(p=>p.name===n))
+    .map(n=>'<button class="chip" data-preset="'+esc(n)+'">＋ '+esc(n)+'</button>').join('');
+  document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>createPlaylist(b.dataset.preset));
+}
+function createPlaylist(name){
+  name=(name||'').trim();if(!name)return;
+  if(playlists.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast(t().plExists);return;}
+  playlists.unshift({id:Date.now(),name,songs:[]});
+  store.set('playlists',playlists);
+  toast(t().plCreated);renderPlPresets();
+  if(curPage==='playlists')renderPlaylists();
+}
+$('createPlBtn').onclick=()=>{createPlaylist($('newPlInput').value);$('newPlInput').value='';};
+$('newPlInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('createPlBtn').click();});
+
+function renderPlaylists(){
+  const x=t();
+  renderPlPresets();
+  if(!playlists.length){$('playlists').innerHTML='<div class="msg">'+esc(x.noPlaylists)+'</div>';return;}
+  $('playlists').innerHTML=playlists.map(p=>{
+    const open=openPlaylistId===p.id;
+    return '<div class="card"><div class="plhead" data-pltoggle="'+p.id+'">'
+      +'<div><div class="plname">🎶 '+esc(p.name)+'</div><div class="plcount">'+p.songs.length+esc(x.plSongs)+'</div></div>'
+      +'<div><button class="btn danger" data-pldel="'+p.id+'">'+esc(x.del)+'</button> <span style="font-size:18px">'+(open?'▲':'▼')+'</span></div></div>'
+      +(open?'<div style="margin-top:13px">'
+        +(p.songs.length?p.songs.map(s=>'<div style="position:relative">'+songCard(s,false)
+          +'<button class="btn danger" data-plsongdel="'+p.id+':'+s.trackId+'" style="margin:-4px 0 12px">'+esc(x.del)+'</button></div>').join('')
+          :'<div class="msg">'+esc(x.plEmpty)+'</div>')
+        +'</div>':'')
+      +'</div>';
+  }).join('');
+  bindCards($('playlists'));
+  document.querySelectorAll('[data-pltoggle]').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('[data-pldel]'))return;
+    const id=+el.dataset.pltoggle;
+    openPlaylistId=openPlaylistId===id?null:id;
+    renderPlaylists();
+  });
+  document.querySelectorAll('[data-pldel]').forEach(b=>b.onclick=()=>{
+    if(!confirm(t().confirmDelPl))return;
+    playlists=playlists.filter(p=>p.id!==+b.dataset.pldel);
+    store.set('playlists',playlists);toast(t().plDeleted);renderPlaylists();
+  });
+  document.querySelectorAll('[data-plsongdel]').forEach(b=>b.onclick=()=>{
+    const [pid,tid]=b.dataset.plsongdel.split(':').map(Number);
+    const p=playlists.find(p=>p.id===pid);
+    if(p){p.songs=p.songs.filter(s=>s.trackId!==tid);store.set('playlists',playlists);renderPlaylists();}
+  });
+}
+function openPlaylistPicker(song){
+  modalSong=song;
+  const x=t();
+  $('plModalList').innerHTML=(playlists.length
+    ?playlists.map(p=>'<button class="plpick" data-pick="'+p.id+'">🎶 '+esc(p.name)+' <span style="color:var(--muted);font-size:12.5px">('+p.songs.length+esc(x.plSongs)+')</span></button>').join('')
+    :'<div class="msg">'+esc(x.noPlaylists)+'</div>')
+    +'<div style="display:flex;gap:8px;margin-top:6px"><input type="text" id="modalNewPl" placeholder="'+esc(x.newPlPh)+'" style="flex:1"><button class="btn" id="modalCreatePl">➕</button></div>';
+  $('plModalBg').classList.add('open');
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>addToPlaylist(+b.dataset.pick));
+  $('modalCreatePl').onclick=()=>{
+    const name=$('modalNewPl').value.trim();if(!name)return;
+    createPlaylist(name);
+    const p=playlists.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(p)addToPlaylist(p.id);
+  };
+}
+function addToPlaylist(pid){
+  const p=playlists.find(p=>p.id===pid);
+  if(!p||!modalSong)return;
+  if(p.songs.some(s=>s.trackId===modalSong.trackId)){toast(t().songInPl);}
+  else{p.songs.push(modalSong);store.set('playlists',playlists);toast(t().songAddedPl);}
+  $('plModalBg').classList.remove('open');
+  if(curPage==='playlists')renderPlaylists();
+}
+$('plModalClose').onclick=()=>$('plModalBg').classList.remove('open');
+$('plModalBg').addEventListener('click',e=>{if(e.target===$('plModalBg'))$('plModalBg').classList.remove('open');});
+
+/* ---------- MP3 Library (IndexedDB) ---------- */
+let mp3Cache=[];
+let mp3PlayingId=null;
+function idb(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('nexora-music',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('mp3s',{keyPath:'id',autoIncrement:true});};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbAll(){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('mp3s').objectStore('mp3s').getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbAdd(rec){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('mp3s','readwrite').objectStore('mp3s').add(rec);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbPut(rec){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('mp3s','readwrite').objectStore('mp3s').put(rec);
+    req.onsuccess=()=>resolve();
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbDelete(id){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('mp3s','readwrite').objectStore('mp3s').delete(id);
+    req.onsuccess=()=>resolve();
+    req.onerror=()=>reject(req.error);
+  });
+}
+$('mp3Upload').addEventListener('change',async e=>{
+  const files=[...e.target.files];
+  let added=0;
+  for(const f of files){
+    const base=f.name.replace(/\.[^.]+$/,'');
+    let title=base,artist='';
+    const dash=base.split(/\s+[-–—]\s+/);
+    if(dash.length>=2){artist=dash[0].trim();title=dash.slice(1).join(' - ').trim();}
+    try{await idbAdd({title,artist,fileName:f.name,type:f.type,blob:f,addedAt:Date.now()});added++;}catch(err){}
+  }
+  e.target.value='';
+  if(added)toast(t().mp3Uploaded(added));
+  renderMp3();
+});
+$('mp3Search').addEventListener('input',()=>renderMp3List());
+async function renderMp3(){
+  try{mp3Cache=await idbAll();}catch(e){mp3Cache=[];}
+  renderMp3List();
+}
+function renderMp3List(){
+  const x=t();
+  const q=($('mp3Search').value||'').toLowerCase();
+  const list=mp3Cache.filter(m=>!q||(m.title+' '+m.artist).toLowerCase().includes(q));
+  if(!mp3Cache.length){$('mp3List').innerHTML='<div class="msg">'+esc(x.noMp3)+'</div>';return;}
+  if(!list.length){$('mp3List').innerHTML='<div class="msg">'+esc(x.mp3NoMatch)+'</div>';return;}
+  $('mp3List').innerHTML=list.map(m=>{
+    const playing=mp3PlayingId===m.id&&!$('mp3Player').paused;
+    return '<div class="song"><div style="font-size:34px;flex:none;width:64px;text-align:center">🎵</div>'
+      +'<div class="meta"><div class="title">'+esc(m.title)+'</div>'
+      +'<div class="artist">'+esc(m.artist||'—')+'</div>'
+      +'<div class="album">'+esc(m.fileName)+' · '+(m.blob?(m.blob.size/1048576).toFixed(1):'0')+' MB</div></div>'
+      +'<div class="actions">'
+      +'<button class="playbtn'+(playing?' playing':'')+'" data-mp3play="'+m.id+'">'+(playing?esc(x.stop):esc(x.play))+'</button>'
+      +'<button class="playbtn" data-mp3dl="'+m.id+'">'+esc(x.download)+'</button>'
+      +'</div>'
+      +'<div class="iconrow">'
+      +'<button class="iconbtn" data-mp3edit="'+m.id+'" title="'+esc(x.edit)+'">✏️</button>'
+      +'<button class="iconbtn" data-mp3del="'+m.id+'" title="'+esc(x.del)+'">🗑</button>'
+      +'</div></div>';
+  }).join('');
+  document.querySelectorAll('[data-mp3play]').forEach(b=>b.onclick=()=>toggleMp3(+b.dataset.mp3play));
+  document.querySelectorAll('[data-mp3dl]').forEach(b=>b.onclick=()=>{
+    const m=mp3Cache.find(m=>m.id===+b.dataset.mp3dl);if(!m)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(m.blob);a.download=m.fileName;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  });
+  document.querySelectorAll('[data-mp3edit]').forEach(b=>b.onclick=async()=>{
+    const m=mp3Cache.find(m=>m.id===+b.dataset.mp3edit);if(!m)return;
+    const title=prompt(t().editTitle,m.title);if(title===null)return;
+    const artist=prompt(t().editArtist,m.artist||'');if(artist===null)return;
+    m.title=title.trim()||m.title;m.artist=artist.trim();
+    try{await idbPut(m);}catch(e){}
+    renderMp3();
+  });
+  document.querySelectorAll('[data-mp3del]').forEach(b=>b.onclick=async()=>{
+    const id=+b.dataset.mp3del;
+    if(mp3PlayingId===id){$('mp3Player').pause();mp3PlayingId=null;$('mp3Bar').style.display='none';}
+    try{await idbDelete(id);}catch(e){}
+    toast(t().mp3Deleted);renderMp3();
+  });
+}
+function toggleMp3(id){
+  const p=$('mp3Player');
+  $('player').pause();playingId=null;refreshPlayBtns();
+  if(mp3PlayingId===id){
+    if(p.paused)p.play();else p.pause();
+  }else{
+    const m=mp3Cache.find(m=>m.id===id);if(!m)return;
+    if(p._url)URL.revokeObjectURL(p._url);
+    p._url=URL.createObjectURL(m.blob);
+    p.src=p._url;mp3PlayingId=id;
+    $('mp3Now').textContent='🎵 '+m.title+(m.artist?' — '+m.artist:'');
+    $('mp3Bar').style.display='block';
+    p.play();
+  }
+  renderMp3List();
+}
+$('mp3Toggle').onclick=()=>{if(mp3PlayingId!==null)toggleMp3(mp3PlayingId);};
+$('mp3Player').addEventListener('timeupdate',()=>{
+  const p=$('mp3Player');
+  $('mp3Cur').textContent=fmtTime(p.currentTime);
+  $('mp3Dur').textContent=fmtTime(p.duration);
+  if(p.duration)$('mp3Seek').value=Math.round(p.currentTime/p.duration*100);
+});
+$('mp3Player').addEventListener('play',()=>{$('mp3Toggle').textContent='⏸';renderMp3List();});
+$('mp3Player').addEventListener('pause',()=>{$('mp3Toggle').textContent='▶';renderMp3List();});
+$('mp3Player').addEventListener('ended',()=>{mp3PlayingId=null;renderMp3List();});
+$('mp3Seek').addEventListener('input',e=>{
+  const p=$('mp3Player');
+  if(p.duration)p.currentTime=e.target.value/100*p.duration;
+});
+
+/* ---------- Dashboard & History ---------- */
+async function renderDashboard(){
+  const x=t();
+  let mp3Count=mp3Cache.length;
+  try{mp3Cache=await idbAll();mp3Count=mp3Cache.length;}catch(e){}
+  const cards=[
+    [stats.searches,x.statSearches],[stats.found,x.statFound],[favs.length,x.statFavs],
+    [playlists.length,x.statPlaylists],[mp3Count,x.statMp3],[stats.bulkRuns,x.statBulk]
+  ];
+  $('dashStats').innerHTML=cards.map(c=>'<div class="stat"><div class="num">'+c[0]+'</div><div class="lbl">'+esc(c[1])+'</div></div>').join('');
+  $('dashRecent').innerHTML=historyLog.length
+    ?historyLog.slice(0,6).map(histRow).join('')
+    :'<div class="msg">'+esc(x.dashNoRecent)+'</div>';
+}
+function histRow(h){
+  const x=t();
+  const d=new Date(h.at);
+  const dateStr=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB')+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const typeLbl=h.type==='bulk'?x.histBulk:x.histSearch;
+  const statusLbl=h.status==='found'?('✅ '+x.histFound):h.status==='none'?('❌ '+x.histNone):h.status==='failed'?('⚠️ '+x.stFail):esc(h.status);
+  return '<div class="histrow"><div><span class="histq">'+esc(h.query)+'</span> <span style="color:var(--muted)">· '+esc(typeLbl)+' · '+statusLbl+'</span></div><span class="histd">'+esc(dateStr)+'</span></div>';
+}
+function renderHistory(){
+  $('historyList').innerHTML=historyLog.length
+    ?historyLog.map(histRow).join('')
+    :'<div class="msg">'+esc(t().noHist)+'</div>';
+}
+$('clearHistBtn').onclick=()=>{
+  historyLog=[];store.set('history',historyLog);
+  toast(t().histCleared);renderHistory();
+};
+
+/* ---------- Init ---------- */
+applyLang();
+showPage('dashboard');
+</script>
+</body>
+</html>
