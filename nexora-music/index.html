@@ -378,7 +378,7 @@ function jsonp(url){
   return new Promise((resolve,reject)=>{
     const cb='nexora_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
     const s=document.createElement('script');
-    const timer=setTimeout(()=>{cleanup();reject(new Error('timeout'));},15000);
+    const timer=setTimeout(()=>{cleanup();reject(new Error('timeout'));},8000);
     function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;}s.remove();}
     window[cb]=data=>{cleanup();resolve(data);};
     s.onerror=()=>{cleanup();reject(new Error('load'));};
@@ -388,8 +388,18 @@ function jsonp(url){
 }
 async function searchCatalog(term){
   const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit=25&country=FR';
-  const data=await jsonp(url);
-  return (data&&data.results)||[];
+  const attempts=[
+    ()=>jsonp(url),
+    async()=>{const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json();},
+    async()=>{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));if(!r.ok)throw new Error('proxy '+r.status);return r.json();},
+    ()=>jsonp(url.replace('itunes.apple.com','itunes.apple.com'))
+  ];
+  let lastErr=null;
+  for(const a of attempts){
+    try{const data=await a();if(data&&(data.results||data.resultCount!==undefined))return data.results||[];}
+    catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('search failed');
 }
 
 const VERSION_WORDS=['remix','live','acoustic','karaoke','instrumental','cover','sped up','slowed','reverb','lofi','lo-fi','unplugged','remaster'];
