@@ -147,7 +147,8 @@ nav.bottom button.active{color:var(--violet);font-weight:800}
 <label id="lblBulk"></label>
 <textarea id="bulkInput"></textarea>
 <button class="bigbtn" id="bulkJsonUploadBtn" style="margin-top:10px"></button>
-<input type="file" id="bulkJsonFile" accept=".json,.txt,application/json,text/plain" style="display:none">
+<input type="file" id="bulkJsonFile" accept="*/*" style="display:none">
+<div class="msg" id="bulkJsonStatus" style="padding:8px;text-align:left"></div>
 <button class="bigbtn" id="bulkBtn"></button>
 <div class="progresswrap" id="bulkProgressWrap"><div class="progressbar" id="bulkProgress"></div></div>
 <div class="msg" id="bulkSummary" style="padding:8px"></div>
@@ -213,7 +214,8 @@ nav.bottom button.active{color:var(--violet);font-weight:800}
 <label id="lblFreeJson"></label>
 <textarea id="freeJson"></textarea>
 <button class="bigbtn" id="freeJsonUploadBtn" style="margin-top:10px"></button>
-<input type="file" id="freeJsonFile" accept=".json,.txt,application/json,text/plain" style="display:none">
+<input type="file" id="freeJsonFile" accept="*/*" style="display:none">
+<div class="msg" id="freeJsonStatus" style="padding:8px;text-align:left"></div>
 <button class="bigbtn" id="freeJsonBtn"></button>
 <button class="btn" id="freeJsonExample" style="width:100%;margin-top:9px"></button>
 <div class="progresswrap" id="freeJsonProgressWrap"><div class="progressbar" id="freeJsonProgress"></div></div>
@@ -323,8 +325,11 @@ uploadBig:'একটি ফাইল ৫০ MB-এর বেশি বড় —
 uploadFail:'কোনো ফাইল যোগ করা যায়নি। আবার চেষ্টা করুন।',
 ownSong:'📁 আমার গান',
 jsonUploadBtn:'📁 JSON ফাইল আপলোড করুন',
-jsonFileOk:n=>'JSON ফাইল থেকে '+n+'টি গান পাওয়া গেছে 📋 খুঁজছি…',
-jsonFileErr:'ফাইলটা পড়া যায়নি — ঠিক JSON ফাইল কিনা দেখুন। উদাহরণ: ["lofi","piano"]',
+jsonFileOk:n=>'JSON ফাইল থেকে '+n+'টি গান পাওয়া গেছে 📋',
+jsonFileErr:'❌ এই ফাইল থেকে কোনো গান বের করা গেল না। ফাইলের শুরুটা নিচে দেখানো হলো — এটা আপনার ফাইলই, উদাহরণ না। গানের নাম থাকলে আবার চেষ্টা করুন, অথবা ফাইলটা আমাকে পাঠান।',
+jsonFileLoaded:(name,n,cap)=>'✅ ফাইল পড়া হয়েছে: <b>'+name+'</b><br>মোট <b>'+n+'</b>টি গান পাওয়া গেছে'+(n>cap?' — প্রথম '+cap+'টি খোঁজা হবে':'')+'। নিচে প্রথম কয়েকটা দেখুন, ঠিক থাকলে খোঁজা শুরু করুন।',
+jsonStart:'▶ খোঁজা শুরু করুন',jsonExampleWarn:'⚠️ উদাহরণ বসানো হয়েছে — এটা আপনার ফাইল না। নিজের ফাইল দিতে উপরের 📁 বোতাম চাপুন।',
+jsonPreviewLbl:'ফাইলের শুরুতে যা আছে:', 
 setTitle:'ℹ️ গাইড ও সেটিংস',
 guide:'<h3 style="margin-top:0">🆓 এখন ফ্রি মোড চলছে</h3>এই অ্যাপ Apple Music-এর অফিসিয়াল ক্যাটালগে গান খোঁজে, সেরা মিল বের করে, প্রিভিউ শোনায়। লাইব্রেরিতে যোগ করতে <b>➕ Apple Music</b> চাপলে গানটা Apple Music অ্যাপে খোলে — সেখানে <b>+</b> চাপলেই যোগ হয়ে যায়।<h3>🤖 পুরোপুরি অটো-যোগ করতে যা লাগবে</h3>Apple-এর নিয়ম অনুযায়ী কোনো অ্যাপ নিজে নিজে আপনার লাইব্রেরিতে গান যোগ করতে পারে শুধু <b>MusicKit</b> দিয়ে, যার জন্য লাগে:<ol><li><b>Apple Developer Program</b> সদস্যপদ — বছরে <b>$99</b></li><li>একটি <b>MusicKit Identifier</b> ও <b>private key</b> (.p8 ফাইল)</li><li>একটি <b>সার্ভার</b>, যেখানে গোপন চাবি নিরাপদে রেখে developer token বানানো হয়</li><li>আপনার <b>Apple Music সাবস্ক্রিপশন</b> ও অ্যাপে একবার অনুমতি (authorization)</li></ol>এগুলো ছাড়া কেউ সত্যিকারের অটো-যোগ করতে পারে না — যে অ্যাপ দাবি করে, সেটা হয় মিথ্যা বলছে, নয়তো Apple-এর নিয়ম ভাঙছে।<h3>🔒 নিরাপত্তা</h3><ul><li>এই অ্যাপ কখনো আপনার <b>Apple ID পাসওয়ার্ড</b> চাইবে না — কেউ চাইলে দেবেন না।</li><li>কপিরাইট গান MP3 ডাউনলোড বা DRM ভাঙা হয় না।</li><li>পুরো গান শুনতে Apple Music সাবস্ক্রিপশন লাগে; না থাকলে ৩০ সেকেন্ড প্রিভিউ শোনা যায়।</li><li>আপনার প্লেলিস্ট, পছন্দ আর MP3 শুধু এই ডিভাইসেই থাকে।</li></ul><h3>📱 হোম স্ক্রিনে অ্যাপ হিসেবে রাখুন</h3>Safari-তে এই পেজ খুলে <b>Share (⬆)</b> → <b>Add to Home Screen</b> চাপলেই NEXORA আইকন হোম স্ক্রিনে আসবে, সাধারণ অ্যাপের মতো খুলবে।'
 },
@@ -383,8 +388,11 @@ uploadBig:'A file is larger than 50 MB — trying anyway…',
 uploadFail:'No file could be added. Please try again.',
 ownSong:'📁 My upload',
 jsonUploadBtn:'📁 Upload JSON file',
-jsonFileOk:n=>n+' song(s) loaded from JSON file 📋 Searching…',
-jsonFileErr:'Could not read that file — check it is valid JSON. Example: ["lofi","piano"]',
+jsonFileOk:n=>n+' song(s) loaded from JSON file 📋',
+jsonFileErr:'❌ No songs could be read from this file. The start of your file is shown below — this is your file, not an example.',
+jsonFileLoaded:(name,n,cap)=>'✅ File read: <b>'+name+'</b><br><b>'+n+'</b> song(s) found'+(n>cap?' — first '+cap+' will be searched':'')+'. Check below, then start.',
+jsonStart:'▶ Start searching',jsonExampleWarn:'⚠️ Example inserted — this is not your file. Use the 📁 button above for your own file.',
+jsonPreviewLbl:'Start of your file:', 
 setTitle:'ℹ️ Guide & Settings',
 guide:'<h3 style="margin-top:0">🆓 Free mode is active</h3>This app searches the official Apple Music catalog, finds the best match and plays previews. To add a song, tap <b>➕ Apple Music</b> — it opens in the Apple Music app, where tapping <b>+</b> adds it to your library.<h3>🤖 What true auto-add requires</h3>Under Apple\u2019s rules, an app can add songs to your library automatically only through <b>MusicKit</b>, which requires:<ol><li><b>Apple Developer Program</b> membership — <b>$99/year</b></li><li>A <b>MusicKit Identifier</b> and <b>private key</b> (.p8 file)</li><li>A <b>server</b> to hold the secret key and generate developer tokens safely</li><li>Your <b>Apple Music subscription</b> and one-time authorization in the app</li></ol>Without these, nobody can truly auto-add — any app claiming otherwise is lying or breaking Apple\u2019s rules.<h3>🔒 Safety</h3><ul><li>This app never asks for your <b>Apple ID password</b> — never give it to anyone.</li><li>No copyrighted MP3 downloads, no DRM bypass.</li><li>Full songs need an Apple Music subscription; otherwise you hear 30-second previews.</li><li>Your playlists, favourites and MP3s stay on this device only.</li></ul><h3>📱 Install on Home Screen</h3>Open this page in Safari, tap <b>Share (⬆)</b> → <b>Add to Home Screen</b>. NEXORA will open like a normal app.'
 }};
@@ -694,7 +702,7 @@ $('searchBtn').onclick=doSearch;
 let bulkSongs=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function doBulk(){
-  const lines=$('bulkInput').value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,100);
+  const _parsed=parseSongList($('bulkInput').value);const lines=_parsed?_parsed.slice(0,100).map(sg=>sg.line):[];
   if(!lines.length){toast(t().bulkEmpty);return;}
   const btn=$('bulkBtn');btn.disabled=true;btn.textContent=t().bulkWorking;
   $('bulkProgressWrap').style.display='block';
@@ -1279,58 +1287,115 @@ $('freeInput').addEventListener('keydown',e=>{if(e.key==='Enter')doFreeSearch();
 
 /* Free bulk JSON */
 $('freeJsonExample').onclick=()=>{
-  $('freeJson').value=JSON.stringify(['lofi chill','romantic piano',{title:'acoustic guitar',artist:''}],null,1);
+  $('freeJson').value=JSON.stringify(['lofi chill','romantic piano',{title:'acoustic guitar',artist:''}],null,1);toast(t().jsonExampleWarn);
 };
-/* JSON file upload (Bulk + Free) */
-function parseSongListFile(text){
-  text=String(text||'').trim();
-  if(!text)return null;
-  if(text[0]==='['||text[0]==='{'){
-    let data;
-    try{data=JSON.parse(text);}catch(e){return null;}
-    if(data&&!Array.isArray(data)&&Array.isArray(data.songs))data=data.songs;
-    if(!Array.isArray(data))return null;
-    const lines=data.map(item=>{
-      if(typeof item==='string')return item.trim();
-      if(item&&typeof item==='object'){
-        const title=(item.title||item.name||item.song||'').toString().trim();
-        const artist=(item.artist||item.creator||item.singer||'').toString().trim();
-        return title&&artist?title+' - '+artist:(title||artist);
-      }
-      return '';
-    }).filter(Boolean);
-    return lines.length?lines:null;
-  }
-  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
-  return lines.length?lines:null;
+/* Robust song-list parser: any JSON shape / repaired JSON / plain lines */
+function repairJson(text){
+  let s=String(text||'').replace(/^\uFEFF/,'').trim();
+  const first=Math.min(...['[','{'].map(c=>{const i=s.indexOf(c);return i<0?1e9:i;}));
+  const last=Math.max(s.lastIndexOf(']'),s.lastIndexOf('}'));
+  if(first<1e9&&last>first)s=s.slice(first,last+1);
+  const attempts=[s,
+    s.replace(/,\s*([}\]])/g,'$1'),
+    s.replace(/\/\/[^\n]*/g,'').replace(/,\s*([}\]])/g,'$1'),
+    s.replace(/'([^'\\]*)'/g,'"$1"').replace(/,\s*([}\]])/g,'$1'),
+    s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/'([^'\\]*)'/g,'"$1"').replace(/,\s*([}\]])/g,'$1'),
+    s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/,\s*([}\]])/g,'$1')
+  ];
+  for(const a of attempts){try{return JSON.parse(a);}catch(e){}}
+  return undefined;
 }
-async function handleJsonFile(file,textareaId,runFn){
+const TITLE_KEYS=['title','song','name','track','songname','trackname','song_name','track_name','gaan','গান'];
+const ARTIST_KEYS=['artist','singer','artistname','artist_name','by','creator','শিল্পী'];
+function pickKey(obj,keys){
+  for(const k of Object.keys(obj)){
+    if(keys.includes(k.toLowerCase().replace(/[\s-]/g,''))||keys.includes(k.toLowerCase())){
+      const v=obj[k];
+      if(typeof v==='string'&&v.trim())return v.trim();
+      if(typeof v==='number')return String(v);
+    }
+  }
+  return '';
+}
+function collectSongs(node,out,depth){
+  if(depth>8||node==null)return;
+  if(typeof node==='string'){const s=node.trim();if(s)out.push({title:s,artist:''});return;}
+  if(Array.isArray(node)){node.forEach(n=>collectSongs(n,out,depth+1));return;}
+  if(typeof node==='object'){
+    const title=pickKey(node,TITLE_KEYS),artist=pickKey(node,ARTIST_KEYS);
+    if(title){out.push({title,artist});return;}
+    const entries=Object.entries(node);
+    const arrayVals=entries.filter(([,v])=>Array.isArray(v));
+    if(arrayVals.length){arrayVals.forEach(([,v])=>collectSongs(v,out,depth+1));return;}
+    const objVals=entries.filter(([,v])=>v&&typeof v==='object');
+    if(objVals.length){objVals.forEach(([,v])=>collectSongs(v,out,depth+1));return;}
+    /* object map {"Song":"Artist"} */
+    entries.forEach(([k,v])=>{
+      if(typeof v==='string'&&k.trim())out.push({title:k.trim(),artist:v.trim()});
+      else if(k.trim()&&(v==null||typeof v==='number'||typeof v==='boolean'))out.push({title:k.trim(),artist:''});
+    });
+  }
+}
+function parseSongList(text){
+  text=String(text||'').replace(/^\uFEFF/,'').trim();
+  if(!text)return null;
+  let songs=[];
+  const data=repairJson(text);
+  if(data!==undefined)collectSongs(data,songs,0);
+  if(!songs.length){
+    /* JSON-lines: one object/string per line */
+    const perLine=[];
+    text.split(/\r?\n/).forEach(line=>{
+      const d=repairJson(line.trim().replace(/,$/,''));
+      if(d!==undefined)collectSongs(d,perLine,0);
+    });
+    if(perLine.length)songs=perLine;
+  }
+  if(!songs.length){
+    songs=text.split(/\r?\n/).map(l=>l.trim().replace(/^[-*•\d.)\s]+/,'').replace(/^["']|["',]$/g,'').trim())
+      .filter(l=>l&&/[\w\u0980-\u09FF]/.test(l))
+      .map(l=>{const m=l.split(/\s+-\s+/);return m.length>1?{title:m[0].trim(),artist:m.slice(1).join(' - ').trim()}:{title:l,artist:''};});
+  }
+  const seen=new Set(),uniq=[];
+  songs.forEach(s=>{
+    const title=String(s.title||'').trim(),artist=String(s.artist||'').trim();
+    if(!title)return;
+    const key=(title+'|'+artist).toLowerCase();
+    if(seen.has(key))return;seen.add(key);
+    uniq.push({title,artist,query:artist?title+' '+artist:title,line:artist?title+' - '+artist:title});
+  });
+  return uniq.length?uniq:null;
+}
+
+/* JSON file upload (Bulk + Free): preview first, never auto-example */
+function readFileText(file){
+  if(file.text)return file.text();
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file);});
+}
+async function handleJsonFile(file,textareaId,statusId,cap,runFn){
   if(!file)return;
+  const st=$(statusId),x=t();
   let text='';
-  try{text=await file.text();}catch(e){toast(t().jsonFileErr);return;}
-  const lines=parseSongListFile(text);
-  if(!lines){toast(t().jsonFileErr);return;}
-  $(textareaId).value=lines.join('\n');
-  toast(t().jsonFileOk(lines.length));
-  runFn();
+  try{text=await readFileText(file);}catch(e){st.innerHTML=esc(x.jsonFileErr);return;}
+  const songs=parseSongList(text);
+  if(!songs){
+    st.innerHTML=esc(x.jsonFileErr)+'<br><br>'+esc(x.jsonPreviewLbl)+'<br><code style="word-break:break-all;font-size:12px">'+esc(String(text).slice(0,200))+'</code>';
+    return;
+  }
+  $(textareaId).value=songs.map(sg=>sg.line).join('\n');
+  const preview=songs.slice(0,5).map(sg=>'• '+esc(sg.line)).join('<br>');
+  st.innerHTML=x.jsonFileLoaded(esc(file.name),songs.length,cap)+'<br>'+preview+(songs.length>5?'<br>…':'')
+    +'<br><button class="bigbtn" id="'+statusId+'Start" style="margin-top:10px">'+esc(x.jsonStart)+'</button>';
+  $(statusId+'Start').onclick=()=>{st.innerHTML='';runFn();};
+  toast(x.jsonFileOk(songs.length));
 }
 $('bulkJsonUploadBtn').onclick=()=>$('bulkJsonFile').click();
-$('bulkJsonFile').addEventListener('change',e=>{handleJsonFile(e.target.files[0],'bulkInput',doBulk);e.target.value='';});
+$('bulkJsonFile').addEventListener('change',e=>{handleJsonFile(e.target.files[0],'bulkInput','bulkJsonStatus',100,doBulk);e.target.value='';});
 $('freeJsonUploadBtn').onclick=()=>$('freeJsonFile').click();
-$('freeJsonFile').addEventListener('change',e=>{handleJsonFile(e.target.files[0],'freeJson',doFreeJson);e.target.value='';});
+$('freeJsonFile').addEventListener('change',e=>{handleJsonFile(e.target.files[0],'freeJson','freeJsonStatus',50,doFreeJson);e.target.value='';});
 function parseFreeList(text){
-  text=(text||'').trim();if(!text)return[];
-  try{
-    const data=JSON.parse(text);
-    if(Array.isArray(data)){
-      return data.map(item=>{
-        if(typeof item==='string')return item.trim();
-        if(item&&typeof item==='object')return [item.title||item.name||'',item.artist||item.creator||''].filter(Boolean).join(' ').trim();
-        return '';
-      }).filter(Boolean).slice(0,50);
-    }
-  }catch(e){}
-  return text.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,50);
+  const songs=parseSongList(text);
+  return songs?songs.slice(0,50).map(sg=>sg.query):[];
 }
 async function doFreeJson(){
   const queries=parseFreeList($('freeJson').value);
