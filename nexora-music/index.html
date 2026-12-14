@@ -168,7 +168,8 @@ nav.bottom button.active{color:var(--violet);font-weight:800}
 <h2 id="mp3Title"></h2>
 <div class="card">
 <label id="lblUpload"></label>
-<input type="file" id="mp3Upload" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple style="width:100%;color:var(--muted);font-size:14px">
+<button class="bigbtn" id="mp3UploadBtn" style="margin-top:4px"></button>
+<input type="file" id="mp3Upload" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple style="display:none">
 <div class="note" id="mp3Note"></div>
 <label id="lblMp3Search"></label>
 <input type="text" id="mp3Search" autocomplete="off">
@@ -190,6 +191,11 @@ nav.bottom button.active{color:var(--violet);font-weight:800}
 <section class="page" id="page-free">
 <h2 id="freeTitle"></h2>
 <div class="note" id="freeNote"></div>
+<div class="card">
+<button class="bigbtn" id="freeUploadBtn" style="margin-top:0"></button>
+<input type="file" id="freeUpload" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple style="display:none">
+<div class="note" id="freeUploadNote" style="margin-top:10px"></div>
+</div>
 <div class="card">
 <label id="lblFreeSearch"></label>
 <input type="text" id="freeInput" autocomplete="off">
@@ -306,6 +312,12 @@ freeJsonBtn:'🚀 সব খুঁজুন',freeJsonExample:'উদাহরণ
 freeSaveAll:'💾 পাওয়া সব গান অ্যাপে সংরক্ষণ করুন',freeSaving:'সংরক্ষণ করছি…',
 freeJsonSummary:(f,n)=>'শেষ! পাওয়া গেছে: '+f+'টি · পাওয়া যায়নি: '+n+'টি।',
 freeSavedAll:n=>n+'টি গান সংরক্ষিত হয়েছে 💾',
+uploadSongBtn:'📁 নিজের গান আপলোড করুন',
+uploadNote:'ফোনের Files থেকে নিজের MP3 / M4A / WAV গান বেছে নিন (একসাথে অনেকগুলো হয়)। গানগুলো নিচের সংরক্ষিত তালিকায় থাকবে, অফলাইনেও বাজবে, playlist-এও যোগ করা যাবে। ফাইল শুধু এই ফোনেই থাকে।',
+uploadedOk:n=>n+'টি নিজের গান যোগ হয়েছে 📁🎵',
+uploadBig:'একটি ফাইল ৫০ MB-এর বেশি বড় — তবু চেষ্টা করছি…',
+uploadFail:'কোনো ফাইল যোগ করা যায়নি। আবার চেষ্টা করুন।',
+ownSong:'📁 আমার গান',
 setTitle:'ℹ️ গাইড ও সেটিংস',
 guide:'<h3 style="margin-top:0">🆓 এখন ফ্রি মোড চলছে</h3>এই অ্যাপ Apple Music-এর অফিসিয়াল ক্যাটালগে গান খোঁজে, সেরা মিল বের করে, প্রিভিউ শোনায়। লাইব্রেরিতে যোগ করতে <b>➕ Apple Music</b> চাপলে গানটা Apple Music অ্যাপে খোলে — সেখানে <b>+</b> চাপলেই যোগ হয়ে যায়।<h3>🤖 পুরোপুরি অটো-যোগ করতে যা লাগবে</h3>Apple-এর নিয়ম অনুযায়ী কোনো অ্যাপ নিজে নিজে আপনার লাইব্রেরিতে গান যোগ করতে পারে শুধু <b>MusicKit</b> দিয়ে, যার জন্য লাগে:<ol><li><b>Apple Developer Program</b> সদস্যপদ — বছরে <b>$99</b></li><li>একটি <b>MusicKit Identifier</b> ও <b>private key</b> (.p8 ফাইল)</li><li>একটি <b>সার্ভার</b>, যেখানে গোপন চাবি নিরাপদে রেখে developer token বানানো হয়</li><li>আপনার <b>Apple Music সাবস্ক্রিপশন</b> ও অ্যাপে একবার অনুমতি (authorization)</li></ol>এগুলো ছাড়া কেউ সত্যিকারের অটো-যোগ করতে পারে না — যে অ্যাপ দাবি করে, সেটা হয় মিথ্যা বলছে, নয়তো Apple-এর নিয়ম ভাঙছে।<h3>🔒 নিরাপত্তা</h3><ul><li>এই অ্যাপ কখনো আপনার <b>Apple ID পাসওয়ার্ড</b> চাইবে না — কেউ চাইলে দেবেন না।</li><li>কপিরাইট গান MP3 ডাউনলোড বা DRM ভাঙা হয় না।</li><li>পুরো গান শুনতে Apple Music সাবস্ক্রিপশন লাগে; না থাকলে ৩০ সেকেন্ড প্রিভিউ শোনা যায়।</li><li>আপনার প্লেলিস্ট, পছন্দ আর MP3 শুধু এই ডিভাইসেই থাকে।</li></ul><h3>📱 হোম স্ক্রিনে অ্যাপ হিসেবে রাখুন</h3>Safari-তে এই পেজ খুলে <b>Share (⬆)</b> → <b>Add to Home Screen</b> চাপলেই NEXORA আইকন হোম স্ক্রিনে আসবে, সাধারণ অ্যাপের মতো খুলবে।'
 },
@@ -357,6 +369,12 @@ freeJsonBtn:'🚀 Find all',freeJsonExample:'Insert example JSON',freeJsonEmpty:
 freeSaveAll:'💾 Save all found songs in app',freeSaving:'Saving…',
 freeJsonSummary:(f,n)=>'Done! Found: '+f+' · Not found: '+n+'.',
 freeSavedAll:n=>n+' song(s) saved 💾',
+uploadSongBtn:'📁 Upload your song',
+uploadNote:'Choose your own MP3 / M4A / WAV songs from Files (multiple allowed). They go into the saved list below, play offline, and can be added to playlists. Files stay on this phone only.',
+uploadedOk:n=>n+' of your song(s) added 📁🎵',
+uploadBig:'A file is larger than 50 MB — trying anyway…',
+uploadFail:'No file could be added. Please try again.',
+ownSong:'📁 My upload',
 setTitle:'ℹ️ Guide & Settings',
 guide:'<h3 style="margin-top:0">🆓 Free mode is active</h3>This app searches the official Apple Music catalog, finds the best match and plays previews. To add a song, tap <b>➕ Apple Music</b> — it opens in the Apple Music app, where tapping <b>+</b> adds it to your library.<h3>🤖 What true auto-add requires</h3>Under Apple\u2019s rules, an app can add songs to your library automatically only through <b>MusicKit</b>, which requires:<ol><li><b>Apple Developer Program</b> membership — <b>$99/year</b></li><li>A <b>MusicKit Identifier</b> and <b>private key</b> (.p8 file)</li><li>A <b>server</b> to hold the secret key and generate developer tokens safely</li><li>Your <b>Apple Music subscription</b> and one-time authorization in the app</li></ol>Without these, nobody can truly auto-add — any app claiming otherwise is lying or breaking Apple\u2019s rules.<h3>🔒 Safety</h3><ul><li>This app never asks for your <b>Apple ID password</b> — never give it to anyone.</li><li>No copyrighted MP3 downloads, no DRM bypass.</li><li>Full songs need an Apple Music subscription; otherwise you hear 30-second previews.</li><li>Your playlists, favourites and MP3s stay on this device only.</li></ul><h3>📱 Install on Home Screen</h3>Open this page in Safari, tap <b>Share (⬆)</b> → <b>Add to Home Screen</b>. NEXORA will open like a normal app.'
 }};
@@ -409,6 +427,9 @@ function applyLang(){
   $('createPlBtn').textContent=x.createPl;
   $('mp3Title').textContent=x.mp3Title;
   $('lblUpload').textContent=x.lblUpload;
+  $('mp3UploadBtn').textContent=x.uploadSongBtn;
+  $('freeUploadBtn').textContent=x.uploadSongBtn;
+  $('freeUploadNote').textContent=x.uploadNote;
   $('mp3Note').innerHTML=x.mp3Note;
   $('lblMp3Search').textContent=x.lblMp3Search;
   $('mp3Search').placeholder=x.mp3SearchPh;
@@ -521,12 +542,16 @@ function songCard(s,isBest){
     +'<div class="artist">'+esc(s.artistName)+'</div>'
     +'<div class="album">'+esc(s.collectionName||'')+(dur?' · ⏱ '+dur:'')+'</div>'
     +'<div class="badges">'+(isBest?'<span class="badge best">'+esc(x.best)+'</span>':'')
-    +(s.source==='free'?'<span class="badge">🎵 Free · '+esc((s.license||'CC').toUpperCase())+'</span>':(ver?'<span class="badge ver">'+esc(ver)+'</span>':'<span class="badge">Original</span>'))+'</div></div>'
+    +(s.source==='upload'?'<span class="badge">'+esc(x.ownSong)+'</span>':s.source==='free'?'<span class="badge">🎵 Free · '+esc((s.license||'CC').toUpperCase())+'</span>':(ver?'<span class="badge ver">'+esc(ver)+'</span>':'<span class="badge">Original</span>'))+'</div></div>'
     +'<div class="actions">'
-    +(s.source==='free'
+    +(s.source==='upload'
+      ?'<button class="addbtn" data-uploaddl="'+esc(s.trackId)+'">'+esc(x.download)+'</button>'
+      :s.source==='free'
       ?'<button class="addbtn" data-freedl="'+esc(s.trackId)+'">'+esc(x.freeDl)+'</button>'
       :'<a class="addbtn" href="'+esc(s.trackViewUrl)+'" target="_blank" rel="noopener">'+esc(x.add)+'</a>')
-    +(s.previewUrl?'<button class="playbtn'+(playingId===s.trackId?' playing':'')+'" data-preview="'+esc(s.previewUrl)+'" data-id="'+esc(s.trackId)+'">'+esc(playingId===s.trackId?x.stop:(s.source==='free'?x.freePlay:x.play))+'</button>':'')
+    +(s.source==='upload'
+      ?'<button class="playbtn'+(String(playingId)===String(s.trackId)?' playing':'')+'" data-uploadplay="'+esc(s.trackId)+'">'+esc(String(playingId)===String(s.trackId)?x.stop:x.freePlay)+'</button>'
+      :s.previewUrl?'<button class="playbtn'+(playingId===s.trackId?' playing':'')+'" data-preview="'+esc(s.previewUrl)+'" data-id="'+esc(s.trackId)+'">'+esc(playingId===s.trackId?x.stop:(s.source==='free'?x.freePlay:x.play))+'</button>':'')
     +'</div>'
     +'<div class="iconrow">'
     +'<button class="iconbtn'+(fav?' on':'')+'" data-fav="'+s.trackId+'" title="⭐">'+(fav?'⭐':'☆')+'</button>'
@@ -539,7 +564,8 @@ function findSongAnywhere(id){
     ||playlists.flatMap(p=>p.songs).find(s=>String(s.trackId)===sid)
     ||bulkSongs.find(s=>String(s.trackId)===sid)
     ||freeResults.map(slimFree).find(s=>String(s.trackId)===sid)
-    ||freeJsonFound.map(slimFree).find(s=>String(s.trackId)===sid)||null;
+    ||freeJsonFound.map(slimFree).find(s=>String(s.trackId)===sid)
+    ||freeSavedCache.map(slimSaved).find(s=>String(s.trackId)===sid)||null;
 }
 function bindCards(root){
   root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
@@ -552,16 +578,34 @@ function bindCards(root){
   root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
     const id=isNaN(+b.dataset.fav)?b.dataset.fav:+b.dataset.fav;
     if(isFav(id)){favs=favs.filter(f=>String(f.trackId)!==String(id));}
-    else{const s=findSongAnywhere(id);if(s)favs.unshift(s.source==='free'?s:slimSong(s));}
+    else{const s=findSongAnywhere(id);if(s)favs.unshift((s.source==='free'||s.source==='upload')?s:slimSong(s));}
     store.set('favs',favs);renderFavs();
     if(lastResults.length)renderResults(lastResults,lastQuery);
     if(freeResults.length&&curPage==='free')renderFreeResults();
+    if(curPage==='free')renderFreeSaved();
     if(curPage==='playlists')renderPlaylists();
     if(curPage==='dashboard')renderDashboard();
   });
   root.querySelectorAll('[data-addpl]').forEach(b=>b.onclick=()=>{
     const s=findSongAnywhere(b.dataset.addpl);
-    if(s)openPlaylistPicker(s.source==='free'?s:slimSong(s));
+    if(s)openPlaylistPicker((s.source==='free'||s.source==='upload')?s:slimSong(s));
+  });
+  root.querySelectorAll('[data-uploadplay]').forEach(b=>b.onclick=async()=>{
+    const s=findSongAnywhere(b.dataset.uploadplay);if(!s)return;
+    const p=$('player');
+    $('mp3Player').pause();$('freePlayer').pause();freePlayingKey=null;refreshFreePlayBtns();
+    if(String(playingId)===String(s.trackId)){p.pause();playingId=null;refreshPlayBtns();return;}
+    const m=await getSavedRecord(s.freeId||s.trackId);
+    if(!m||!m.blob){toast(t().uploadFail);return;}
+    if(p._url)URL.revokeObjectURL(p._url);
+    p._url=URL.createObjectURL(m.blob);p.src=p._url;playingId=s.trackId;p.play();
+    refreshPlayBtns();
+  });
+  root.querySelectorAll('[data-uploaddl]').forEach(b=>b.onclick=async()=>{
+    const s=findSongAnywhere(b.dataset.uploaddl);if(!s)return;
+    const m=await getSavedRecord(s.freeId||s.trackId);
+    if(!m||!m.blob){toast(t().uploadFail);return;}
+    downloadBlob(m.blob,m.fileName||(cleanFileName(m.title+' - '+(m.creator||''))+'.mp3'));
   });
   root.querySelectorAll('[data-freedl]').forEach(b=>b.onclick=()=>{
     const s=findSongAnywhere(b.dataset.freedl);
@@ -574,8 +618,14 @@ function refreshPlayBtns(){
     b.textContent=on?t().stop:(String(b.dataset.id).indexOf('free-')===0?t().freePlay:t().play);
     b.classList.toggle('playing',on);
   });
+  document.querySelectorAll('[data-uploadplay]').forEach(b=>{
+    const on=String(b.dataset.uploadplay)===String(playingId);
+    b.textContent=on?t().stop:t().freePlay;
+    b.classList.toggle('playing',on);
+  });
 }
 $('player').onended=()=>{playingId=null;refreshPlayBtns();};
+$('player').addEventListener('pause',()=>{if(playingId!==null&&$('player').ended!==true){/* keep id for toggle */}});
 
 let lastQuery={song:'',artist:''};
 function renderResults(list,query){
@@ -808,18 +858,18 @@ async function idbDelete(id){
     req.onerror=()=>reject(req.error);
   });
 }
+$('mp3UploadBtn').onclick=()=>$('mp3Upload').click();
 $('mp3Upload').addEventListener('change',async e=>{
   const files=[...e.target.files];
-  let added=0;
+  let added=0,warned=false;
   for(const f of files){
-    const base=f.name.replace(/\.[^.]+$/,'');
-    let title=base,artist='';
-    const dash=base.split(/\s+[-–—]\s+/);
-    if(dash.length>=2){artist=dash[0].trim();title=dash.slice(1).join(' - ').trim();}
-    try{await idbAdd({title,artist,fileName:f.name,type:f.type,blob:f,addedAt:Date.now()});added++;}catch(err){}
+    if(f.size>50*1048576&&!warned){toast(t().uploadBig);warned=true;}
+    const meta=parseSongFileName(f.name);
+    try{await idbAdd({title:meta.title,artist:meta.artist,fileName:f.name,type:f.type,blob:f,addedAt:Date.now()});added++;}catch(err){}
   }
   e.target.value='';
   if(added)toast(t().mp3Uploaded(added));
+  else if(files.length)toast(t().uploadFail);
   renderMp3();
 });
 $('mp3Search').addEventListener('input',()=>renderMp3List());
@@ -1105,12 +1155,15 @@ async function renderFreeSaved(){
       +'<div class="meta"><div class="title">'+esc(m.title)+'</div>'
       +'<div class="artist">'+esc(m.creator||'—')+'</div>'
       +'<div class="album">'+(m.duration?'⏱ '+fmtDur(m.duration)+' · ':'')+(m.blob?(m.blob.size/1048576).toFixed(1):'0')+' MB '
-      +(m.license?'<span class="licbadge">CC '+esc(m.license.toUpperCase())+'</span>':'')+'</div></div>'
+      +(m.source==='upload'?'<span class="licbadge">'+esc(x.ownSong)+'</span>':m.license?'<span class="licbadge">CC '+esc(m.license.toUpperCase())+'</span>':'')+'</div></div>'
       +'<div class="actions">'
       +'<button class="playbtn'+(playing?' playing':'')+'" data-freesavedplay="'+esc(m.id)+'">'+esc(playing?x.stop:x.freePlay)+'</button>'
       +'<button class="playbtn" data-freesaveddl="'+esc(m.id)+'">'+esc(x.download)+'</button>'
       +'</div>'
-      +'<div class="iconrow"><button class="iconbtn" data-freesaveddel="'+esc(m.id)+'" title="'+esc(x.del)+'">🗑</button></div></div>';
+      +'<div class="iconrow">'
+      +'<button class="iconbtn'+(isFav(slimSaved(m).trackId)?' on':'')+'" data-fav="'+esc(slimSaved(m).trackId)+'" title="⭐">'+(isFav(slimSaved(m).trackId)?'⭐':'☆')+'</button>'
+      +'<button class="iconbtn" data-addpl="'+esc(slimSaved(m).trackId)+'" title="📂">📂</button>'
+      +'<button class="iconbtn" data-freesaveddel="'+esc(m.id)+'" title="'+esc(x.del)+'">🗑</button></div></div>';
   }).join('');
   document.querySelectorAll('[data-freesavedplay]').forEach(b=>b.onclick=()=>{
     const m=freeSavedCache.find(m=>String(m.id)===String(b.dataset.freesavedplay));if(!m)return;
@@ -1127,7 +1180,7 @@ async function renderFreeSaved(){
     const m=freeSavedCache.find(m=>String(m.id)===String(b.dataset.freesaveddl));if(!m)return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(m.blob);
-    a.download=cleanFileName(m.title+' - '+(m.creator||''))+'.mp3';
+    a.download=m.fileName||(cleanFileName(m.title+' - '+(m.creator||''))+'.mp3');
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   });
@@ -1137,7 +1190,54 @@ async function renderFreeSaved(){
     try{await fdbDelete(id);}catch(e){}
     toast(t().freeDeleted);renderFreeSaved();
   });
+  bindCards($('freeSaved'));
 }
+
+function slimSaved(m){
+  const up=m.source==='upload';
+  return{trackId:up?String(m.id):'free-'+m.id,trackName:m.title||'',artistName:m.creator||'',
+    collectionName:up?t().ownSong:'Free Music',artworkUrl100:'',trackViewUrl:'',
+    previewUrl:'',trackTimeMillis:m.duration||0,source:up?'upload':'free',url:'',
+    license:m.license||'',license_url:'',attribution:m.attribution||'',freeId:String(m.id),fileName:m.fileName||''};
+}
+async function getSavedRecord(id){
+  let m=freeSavedCache.find(m=>String(m.id)===String(id));
+  if(m)return m;
+  try{freeSavedCache=await fdbAll();}catch(e){}
+  return freeSavedCache.find(m=>String(m.id)===String(id))||null;
+}
+function downloadBlob(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function parseSongFileName(name){
+  const base=String(name||'song').replace(/\.[^.]+$/,'');
+  let title=base,artist='';
+  const dash=base.split(/\s+[-–—]\s+/);
+  if(dash.length>=2){artist=dash[0].trim();title=dash.slice(1).join(' - ').trim();}
+  return{title:title||base,artist};
+}
+$('freeUploadBtn').onclick=()=>$('freeUpload').click();
+$('freeUpload').addEventListener('change',async e=>{
+  const files=[...e.target.files];
+  let added=0,warned=false;
+  for(const f of files){
+    if(f.size>50*1048576&&!warned){toast(t().uploadBig);warned=true;}
+    const meta=parseSongFileName(f.name);
+    const id='upload-'+Date.now()+'-'+Math.floor(Math.random()*1e9);
+    try{
+      await fdbPut({id,title:meta.title,creator:meta.artist,license:'',attribution:'',
+        duration:0,blob:f,fileName:f.name,source:'upload',addedAt:Date.now()});
+      added++;
+    }catch(err){}
+  }
+  e.target.value='';
+  if(added){toast(t().uploadedOk(added));logHistory('free','upload: '+added,'found');}
+  else if(files.length)toast(t().uploadFail);
+  renderFreeSaved();
+});
 
 function renderFreeResults(){
   $('freeResultsTitle').style.display='block';
