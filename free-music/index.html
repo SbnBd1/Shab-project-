@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ফ্রি গান">
+<meta name="theme-color" content="#0b1512">
+<title>ফ্রি গান — Free Music Download</title>
+<style>
+:root{--bg:#0b1512;--card:#14211c;--card2:#1b2d26;--text:#eef7f2;--muted:#9db8ac;--accent:#10b981;--accent2:#14b8a6;--border:#274237;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+body.light{--bg:#f2f7f4;--card:#ffffff;--card2:#e8f1ec;--text:#12211a;--muted:#55705f;--border:#d3e2d9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);padding:16px 16px 150px;max-width:680px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px}
+h1{font-size:25px;margin:0}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13.5px;margin:5px 0 14px;line-height:1.6}
+.topbtns button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;margin-left:6px}
+.notice{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.65;color:var(--muted);margin-bottom:16px}
+.notice b{color:var(--text)}
+.searchbox{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px}
+input[type=text],textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:16px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:130px;font-size:14px;resize:vertical}
+.bigbtn{width:100%;margin-top:13px;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:16.5px;font-weight:700;cursor:pointer}
+.bigbtn:active{opacity:.85}
+.bigbtn:disabled{opacity:.5}
+.ghostbtn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:14px;cursor:pointer;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.chip:active{border-color:var(--accent)}
+h2{font-size:17px;margin:22px 0 10px}
+.song{display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:11px;align-items:flex-start}
+.thumb{width:60px;height:60px;border-radius:11px;object-fit:cover;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff}
+.meta{flex:1;min-width:0}
+.title{font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
+.artist{color:var(--muted);font-size:13px;margin-top:2px;word-break:break-word}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.badge{font-size:11px;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:3px 8px;color:var(--muted)}
+.badge.lic{color:var(--accent);border-color:var(--accent);font-weight:700;text-decoration:none}
+.attr{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.5;word-break:break-word}
+.rowbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.sbtn{border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text)}
+.sbtn.dl{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none}
+.sbtn.playing{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sbtn:disabled{opacity:.55}
+.iconbtn{background:none;border:none;font-size:19px;cursor:pointer;padding:2px;color:var(--muted);flex:none}
+.iconbtn.on{color:#f59e0b}
+.msg{color:var(--muted);text-align:center;padding:24px 10px;font-size:14px;line-height:1.65}
+.spin{display:inline-block;width:17px;height:17px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+nav{position:fixed;left:0;right:0;bottom:64px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:40}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:10.5px;padding:8px 2px 9px;cursor:pointer;font-family:inherit}
+nav button .ic{display:block;font-size:19px;margin-bottom:2px}
+nav button.active{color:var(--accent);font-weight:700}
+#playerbar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--card2);border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:8px 14px;z-index:41}
+#playerbar .pmeta{flex:1;min-width:0}
+#playerbar .ptitle{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playerbar .ptime{font-size:11.5px;color:var(--muted)}
+.pbtn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.pbtn.small{background:var(--card);color:var(--text);border:1px solid var(--border);width:36px;height:36px;font-size:14px}
+#seek{width:100%;accent-color:var(--accent);margin:2px 0 0;height:18px}
+section.tab{display:none}
+section.tab.active{display:block}
+.plitem{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:11px}
+.plhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plname{font-weight:700;font-size:15.5px;word-break:break-word}
+.plcount{color:var(--muted);font-size:12.5px}
+.progress{height:9px;background:var(--card2);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s}
+.status{font-size:13px;margin-top:7px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:var(--card2);color:var(--text);border:1px solid var(--accent);border-radius:12px;padding:11px 16px;font-size:13.5px;z-index:60;max-width:90%;text-align:center;line-height:1.55;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:70}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:680px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px 26px;max-height:75vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:16.5px}
+.sheet .plpick{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:13px;font-size:15px;margin-bottom:9px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 <span class="grad" data-bn="ফ্রি গান" data-en="Free Music">ফ্রি গান</span></h1>
+<div class="topbtns"><button id="langBtn">EN</button><button id="themeBtn">☀️</button></div>
+</header>
+<p class="sub" data-bn="শিল্পীদের অনুমতি দেওয়া ফ্রি গান — খুঁজুন, শুনুন, এক চাপে MP3 ডাউনলোড করুন।" data-en="Free songs artists allow you to download — search, listen, download MP3 in one tap.">শিল্পীদের অনুমতি দেওয়া ফ্রি গান — খুঁজুন, শুনুন, এক চাপে MP3 ডাউনলোড করুন।</p>
+
+<div class="notice" id="noticeBox"></div>
+
+<section class="tab active" id="tab-search">
+  <div class="searchbox">
+    <input type="text" id="q" autocomplete="off">
+    <button class="bigbtn" id="searchBtn">🔍 <span data-bn="গান খুঁজুন" data-en="Search songs">গান খুঁজুন</span></button>
+    <div class="chips" id="genreChips"></div>
+  </div>
+  <h2 id="resultsTitle" style="display:none"></h2>
+  <div id="results"></div>
+  <h2>⭐ <span data-bn="আমার পছন্দের গান" data-en="My favourites">আমার পছন্দের গান</span></h2>
+  <div id="favs"></div>
+</section>
+
+<section class="tab" id="tab-library">
+  <h2>💾 <span data-bn="আমার সংরক্ষিত গান" data-en="My saved songs">আমার সংরক্ষিত গান</span></h2>
+  <p class="sub" data-bn="এই গানগুলো এই ফোনের ব্রাউজারেই সংরক্ষিত — ইন্টারনেট ছাড়াও বাজবে। ব্রাউজারের ডেটা মুছলে এগুলোও মুছে যাবে।" data-en="These songs are stored in this phone's browser — they play offline. Clearing browser data deletes them.">এই গানগুলো এই ফোনের ব্রাউজারেই সংরক্ষিত — ইন্টারনেট ছাড়াও বাজবে। ব্রাউজারের ডেটা মুছলে এগুলোও মুছে যাবে।</p>
+  <input type="text" id="libFilter" autocomplete="off">
+  <div id="library" style="margin-top:14px"></div>
+</section>
+
+<section class="tab" id="tab-playlists">
+  <h2>📂 <span data-bn="আমার প্লেলিস্ট" data-en="My playlists">আমার প্লেলিস্ট</span></h2>
+  <div class="searchbox">
+    <input type="text" id="newPlName" autocomplete="off">
+    <button class="bigbtn" id="createPlBtn">➕ <span data-bn="প্লেলিস্ট বানান" data-en="Create playlist">প্লেলিস্ট বানান</span></button>
+  </div>
+  <div id="playlists" style="margin-top:16px"></div>
+</section>
+
+<section class="tab" id="tab-bulk">
+  <h2>📋 <span data-bn="JSON লিস্ট — একসাথে অনেক গান" data-en="JSON list — many songs at once">JSON লিস্ট — একসাথে অনেক গান</span></h2>
+  <p class="sub" data-bn="গানের লিস্ট JSON আকারে বা প্রতি লাইনে একটা করে গান লিখুন। অ্যাপ প্রতিটা খুঁজে দেবে, তারপর সব একসাথে অ্যাপে সংরক্ষণ করতে পারবেন। মনে রাখুন: এখানে শুধু ফ্রি লাইসেন্সের গান পাওয়া যাবে, বিখ্যাত বাণিজ্যিক গান নয়।" data-en="Paste a JSON list or one song per line. The app finds each one, then you can save all at once. Remember: only free-licensed songs are here, not famous commercial songs.">গানের লিস্ট JSON আকারে বা প্রতি লাইনে একটা করে গান লিখুন। অ্যাপ প্রতিটা খুঁজে দেবে, তারপর সব একসাথে অ্যাপে সংরক্ষণ করতে পারবেন। মনে রাখুন: এখানে শুধু ফ্রি লাইসেন্সের গান পাওয়া যাবে, বিখ্যাত বাণিজ্যিক গান নয়।</p>
+  <textarea id="bulkInput" spellcheck="false"></textarea>
+  <button class="ghostbtn" id="exampleBtn">📝 <span data-bn="উদাহরণ JSON বসান" data-en="Insert example JSON">উদাহরণ JSON বসান</span></button>
+  <button class="bigbtn" id="bulkSearchBtn">🔍 <span data-bn="সব গান খুঁজুন" data-en="Find all songs">সব গান খুঁজুন</span></button>
+  <div class="progress" id="bulkProgress" style="display:none"><div></div></div>
+  <div id="bulkResults"></div>
+  <button class="bigbtn" id="bulkSaveBtn" style="display:none">💾 <span data-bn="পাওয়া সব গান অ্যাপে সংরক্ষণ করুন" data-en="Save all found songs in app">পাওয়া সব গান অ্যাপে সংরক্ষণ করুন</span></button>
+</section>
+
+<section class="tab" id="tab-guide">
+  <h2>ℹ️ <span data-bn="গাইড ও নিয়ম" data-en="Guide & rules">গাইড ও নিয়ম</span></h2>
+  <div class="notice" id="guideBox" style="border-left-color:var(--accent2)"></div>
+</section>
+
+<nav id="tabnav">
+  <button data-tab="search" class="active"><span class="ic">🔍</span><span data-bn="খুঁজুন" data-en="Search">খুঁজুন</span></button>
+  <button data-tab="library"><span class="ic">💾</span><span data-bn="সংরক্ষিত" data-en="Saved">সংরক্ষিত</span></button>
+  <button data-tab="playlists"><span class="ic">📂</span><span data-bn="প্লেলিস্ট" data-en="Playlists">প্লেলিস্ট</span></button>
+  <button data-tab="bulk"><span class="ic">📋</span><span data-bn="JSON লিস্ট" data-en="JSON list">JSON লিস্ট</span></button>
+  <button data-tab="guide"><span class="ic">ℹ️</span><span data-bn="গাইড" data-en="Guide">গাইড</span></button>
+</nav>
+
+<div id="playerbar">
+  <button class="pbtn small" id="prevBtn">⏮</button>
+  <button class="pbtn" id="playPauseBtn">▶</button>
+  <button class="pbtn small" id="nextBtn">⏭</button>
+  <div class="pmeta">
+    <div class="ptitle" id="pTitle">—</div>
+    <input type="range" id="seek" min="0" max="100" value="0">
+    <div class="ptime"><span id="pCur">0:00</span> / <span id="pDur">0:00</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="plModal"><div class="sheet">
+  <h3 data-bn="কোন প্লেলিস্টে যোগ করবেন?" data-en="Add to which playlist?">কোন প্লেলিস্টে যোগ করবেন?</h3>
+  <div id="plPickList"></div>
+  <button class="ghostbtn" id="plModalClose" style="width:100%" data-bn="বাতিল" data-en="Cancel">বাতিল</button>
+</div></div>
+
+<audio id="player"></audio>
+
+<script>
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('fm-lang')||'bn';
+let favs=JSON.parse(localStorage.getItem('fm-favs')||'[]');
+let playlists=JSON.parse(localStorage.getItem('fm-playlists')||'[]');
+let lastResults=[],bulkFound=[];
+let queue=[],queueIdx=-1,currentSong=null;
+
+const T={
+bn:{qPh:'যেমন: lofi chill, piano, guitar…',libPh:'সংরক্ষিত গানে খুঁজুন…',plPh:'প্লেলিস্টের নাম, যেমন: রাতের গান',bulkPh:'["lofi chill", "piano relax"]\nঅথবা প্রতি লাইনে একটা গান',
+results:'খোঁজার ফলাফল',searching:'খুঁজছি…',none:'কোনো গান পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন — যেমন lofi, piano, romantic।',
+err:'ইন্টারনেটে সমস্যা হয়েছে। আবার চেষ্টা করুন।',rate:'একটু বেশি খোঁজা হয়ে গেছে, সার্ভার থামিয়ে দিয়েছে। ১ মিনিট পরে আবার চেষ্টা করুন।',
+play:'▶ শুনুন',pause:'⏸ থামান',dl:'⬇ MP3 ডাউনলোড',save:'💾 অ্যাপে রাখুন',saved:'✅ রাখা হয়েছে',downloading:'⏳ নামছে…',
+nofav:'এখনো পছন্দের গান নেই। গানের পাশে ⭐ চাপলে এখানে জমা হবে।',nolib:'এখনো কোনো গান সংরক্ষিত নেই। খুঁজে গান বের করে 💾 অ্যাপে রাখুন চাপুন।',
+nopl:'এখনো প্লেলিস্ট নেই। উপরে নাম লিখে বানান।',songs:'টা গান',playAll:'▶ সব বাজান',del:'🗑 মুছুন',remove:'✕ সরান',
+addedPl:'প্লেলিস্টে যোগ হয়েছে ✅',alreadyPl:'এই গান আগেই এই প্লেলিস্টে আছে',addedFav:'পছন্দে যোগ হয়েছে ⭐',savedLib:'অ্যাপে সংরক্ষিত হয়েছে 💾 অফলাইনেও বাজবে',
+dlDone:'ডাউনলোড শুরু হয়েছে ⬇ Files অ্যাপে পাবেন',dlFallback:'সরাসরি ডাউনলোড আটকেছে — গানের পেজ খুলছি। সেখানে Share → Save to Files চাপুন।',
+found:'✅ পাওয়া গেছে',notfound:'❌ পাওয়া যায়নি',failed:'⚠️ ব্যর্থ',bulkDone:'খোঁজা শেষ',savingAll:'সংরক্ষণ হচ্ছে…',allSaved:'সব পাওয়া গান সংরক্ষিত হয়েছে ✅',
+notice:'<b>এখানে শুধু ফ্রি লাইসেন্সের গান</b> — শিল্পীরা নিজেরাই ডাউনলোডের অনুমতি দিয়েছেন (Creative Commons)। তাই ডাউনলোড সম্পূর্ণ বৈধ।<br><b>বিখ্যাত গান</b> (Arijit Singh, Anjan Dutta ইত্যাদি) এখানে পাবেন না — সেগুলোর জন্য <b>NEXORA / Apple Music</b> ব্যবহার করুন।',
+guide:'<b>কীভাবে ডাউনলোড করবেন:</b> গান খুঁজুন → <b>⬇ MP3 ডাউনলোড</b> চাপুন → ফাইল ফোনের <b>Files</b> অ্যাপে যাবে। <b>💾 অ্যাপে রাখুন</b> চাপলে গান এই অ্যাপেই থাকবে, অফলাইনেও বাজবে।<br><br><b>লাইসেন্স:</b> প্রতিটা গানের পাশে লাইসেন্স (CC BY, CC0 ইত্যাদি) আর শিল্পীর নাম দেখানো হয় — গান কোথাও ব্যবহার করলে শিল্পীর নামটা উল্লেখ করবেন।<br><br><b>ফোনে অ্যাপ বসান:</b> Safari-তে Share বোতাম → <b>Add to Home Screen</b>।<br><br><b>মনে রাখুন:</b> সংরক্ষিত গান এই ফোনের ব্রাউজারেই থাকে, অন্য ফোনে যাবে না। খোঁজার সার্ভারের ফ্রি সীমা আছে — খুব বেশি খুঁজলে কিছুক্ষণ থামতে হতে পারে।'},
+en:{qPh:'e.g. lofi chill, piano, guitar…',libPh:'Filter saved songs…',plPh:'Playlist name, e.g. Night songs',bulkPh:'["lofi chill", "piano relax"]\nor one song per line',
+results:'Search results',searching:'Searching…',none:'No songs found. Try other words — lofi, piano, romantic.',
+err:'Network problem. Please try again.',rate:'Too many searches — server paused us. Try again in 1 minute.',
+play:'▶ Play',pause:'⏸ Pause',dl:'⬇ Download MP3',save:'💾 Save in app',saved:'✅ Saved',downloading:'⏳ Downloading…',
+nofav:'No favourites yet. Tap ⭐ next to a song.',nolib:'No saved songs yet. Search and tap 💾 Save in app.',
+nopl:'No playlists yet. Create one above.',songs:'songs',playAll:'▶ Play all',del:'🗑 Delete',remove:'✕ Remove',
+addedPl:'Added to playlist ✅',alreadyPl:'Already in this playlist',addedFav:'Added to favourites ⭐',savedLib:'Saved in app 💾 plays offline',
+dlDone:'Download started ⬇ find it in Files app',dlFallback:'Direct download blocked — opening song page. Tap Share → Save to Files.',
+found:'✅ Found',notfound:'❌ Not found',failed:'⚠️ Failed',bulkDone:'Search finished',savingAll:'Saving…',allSaved:'All found songs saved ✅',
+notice:'<b>Only free-licensed songs here</b> — artists themselves allow downloading (Creative Commons), so downloads are fully legal.<br><b>Famous songs</b> (Arijit Singh, Anjan Dutta etc.) are not here — use <b>NEXORA / Apple Music</b> for those.',
+guide:'<b>How to download:</b> search → tap <b>⬇ Download MP3</b> → file goes to the <b>Files</b> app. Tap <b>💾 Save in app</b> to keep it here for offline play.<br><br><b>Licence:</b> each song shows its licence (CC BY, CC0…) and artist — credit the artist if you use a song anywhere.<br><br><b>Install:</b> Safari Share → <b>Add to Home Screen</b>.<br><br><b>Note:</b> saved songs stay in this phone browser only. The free search server has limits — heavy searching may pause briefly.'}
+};
+const GENRES=['lofi','romantic','piano','guitar','bollywood instrumental','bengali','hindi','workout','chill','jazz','nature sounds','violin'];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDur(ms){if(!ms)return '';const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function fmtSec(s){if(!isFinite(s))return '0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3400);}
+function licLabel(s){return ('CC '+(s.license||'')).toUpperCase().replace('CC CC0','CC0').trim();}
+
+/* ---------- Openverse search ---------- */
+async function searchOpenverse(q){
+  const url='https://api.openverse.org/v1/audio/?q='+encodeURIComponent(q)+'&page_size=20&license_type=all&filter_dead=false&categories=music';
+  const attempts=[
+    async()=>{const r=await fetch(url);if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('http '+r.status);return r.json();},
+    async()=>{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));if(!r.ok)throw new Error('proxy '+r.status);return r.json();}
+  ];
+  let lastErr=null;
+  for(const a of attempts){try{const d=await a();if(d&&d.results)return rankResults(d.results);}catch(e){lastErr=e;if(e.message==='rate')throw e;}}
+  throw lastErr||new Error('failed');
+}
+function rankResults(list){
+  return list.filter(s=>s.url).map(s=>{
+    let score=0;
+    const ft=(s.filetype||'').toLowerCase();
+    if(ft==='mp3'||ft==='mp32')score+=4;
+    if(s.duration&&s.duration>60000)score+=4;else if(s.duration&&s.duration>30000)score+=2;
+    if(s.thumbnail)score+=1;
+    return {s,score};
+  }).sort((a,b)=>b.score-a.score).map(x=>x.s);
+}
+function songObj(s){return {id:s.id,title:s.title||'Untitled',creator:s.creator||'Unknown artist',url:s.url,landing:s.foreign_landing_url||'',license:s.license||'',license_url:s.license_url||'',attribution:s.attribution||'',duration:s.duration||0,filetype:s.filetype||'',thumbnail:s.thumbnail||''};}
+
+/* ---------- IndexedDB library ---------- */
+let dbPromise=null;
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('free-music-db',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('songs',{keyPath:'id'});};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return dbPromise;
+}
+async function idbPut(rec){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction('songs','readwrite');tx.objectStore('songs').put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+async function idbAll(){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
+async function idbDel(id){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction('songs','readwrite');tx.objectStore('songs').delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+let libCache=[];
+async function refreshLib(){try{libCache=await idbAll();}catch(e){libCache=[];}renderLibrary();}
+function inLib(id){return libCache.some(x=>x.id===id);}
+
+/* ---------- Player ---------- */
+const player=$('player');
+function playSong(song,list,idx){
+  currentSong=song;
+  if(list){queue=list;queueIdx=idx;}
+  let src=song.url;
+  const lib=libCache.find(x=>x.id===song.id);
+  if(lib&&lib.blob){src=URL.createObjectURL(lib.blob);}
+  if(player.dataset.songId!==String(song.id)){player.src=src;player.dataset.songId=String(song.id);}
+  player.play();
+  $('pTitle').textContent=song.title+' — '+song.creator;
+  refreshPlayBtns();
+}
+function toggleSong(song,list,idx){
+  if(currentSong&&currentSong.id===song.id&&!player.paused){player.pause();refreshPlayBtns();}
+  else playSong(song,list,idx);
+}
+player.addEventListener('play',refreshPlayBtns);
+player.addEventListener('pause',refreshPlayBtns);
+player.addEventListener('ended',()=>{if(queueIdx>=0&&queueIdx<queue.length-1){queueIdx++;playSong(queue[queueIdx],queue,queueIdx);}else refreshPlayBtns();});
+player.addEventListener('timeupdate',()=>{
+  $('pCur').textContent=fmtSec(player.currentTime);
+  $('pDur').textContent=fmtSec(player.duration);
+  if(player.duration)$('seek').value=Math.round(player.currentTime/player.duration*100);
+});
+$('seek').addEventListener('input',e=>{if(player.duration)player.currentTime=e.target.value/100*player.duration;});
+$('playPauseBtn').onclick=()=>{if(!currentSong)return;if(player.paused)player.play();else player.pause();};
+$('nextBtn').onclick=()=>{if(queueIdx>=0&&queueIdx<queue.length-1){queueIdx++;playSong(queue[queueIdx],queue,queueIdx);}};
+$('prevBtn').onclick=()=>{if(queueIdx>0){queueIdx--;playSong(queue[queueIdx],queue,queueIdx);}};
+function refreshPlayBtns(){
+  $('playPauseBtn').textContent=(!player.paused&&currentSong)?'⏸':'▶';
+  document.querySelectorAll('[data-play-id]').forEach(b=>{
+    const on=currentSong&&String(currentSong.id)===b.dataset.playId&&!player.paused;
+    b.textContent=on?T[lang].pause:T[lang].play;
+    b.classList.toggle('playing',!!on);
+  });
+}
+
+/* ---------- Download & save ---------- */
+function cleanName(s){return (s.title+' - '+s.creator).replace(/[\\/:*?"<>|]/g,'').trim().slice(0,90)||'song';}
+async function fetchBlob(song){
+  try{const r=await fetch(song.url);if(!r.ok)throw new Error(r.status);return await r.blob();}
+  catch(e){const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(song.url));if(!r.ok)throw new Error(r.status);return await r.blob();}
+}
+async function downloadSong(song,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent=T[lang].downloading;
+  try{
+    const lib=libCache.find(x=>x.id===song.id);
+    const blob=(lib&&lib.blob)?lib.blob:await fetchBlob(song);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=cleanName(song)+'.mp3';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(T[lang].dlDone);
+  }catch(e){
+    toast(T[lang].dlFallback);
+    window.open(song.landing||song.url,'_blank');
+  }
+  btn.disabled=false;btn.textContent=old;
+}
+async function saveToLibrary(song,btn){
+  if(inLib(song.id)){toast(T[lang].saved);return;}
+  const old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent=T[lang].downloading;}
+  try{
+    const blob=await fetchBlob(song);
+    await idbPut(Object.assign({},song,{blob,savedAt:Date.now()}));
+    await refreshLib();toast(T[lang].savedLib);
+    if(lastResults.length)renderResults(lastResults);
+  }catch(e){toast(T[lang].err);}
+  if(btn){btn.disabled=false;btn.textContent=old;}
+}
+
+/* ---------- Cards ---------- */
+function isFav(id){return favs.some(f=>f.id===id);}
+function cardHTML(s){
+  const fav=isFav(s.id),saved=inLib(s.id);
+  const thumb=s.thumbnail?`<img class="thumb" src="${esc(s.thumbnail)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb&quot;>🎵</div>'">`:'<div class="thumb">🎵</div>';
+  return `<div class="song">${thumb}
+    <div class="meta">
+      <div class="title">${esc(s.title)}</div>
+      <div class="artist">${esc(s.creator)}</div>
+      <div class="badges">
+        ${s.duration?`<span class="badge">⏱ ${fmtDur(s.duration)}</span>`:''}
+        ${s.filetype?`<span class="badge">${esc(String(s.filetype).toUpperCase())}</span>`:''}
+        <a class="badge lic" href="${esc(s.license_url||s.landing||'#')}" target="_blank" rel="noopener">${esc(licLabel(s))}</a>
+      </div>
+      ${s.attribution?`<div class="attr">${esc(s.attribution)}</div>`:''}
+      <div class="rowbtns">
+        <button class="sbtn" data-play-id="${esc(s.id)}">${T[lang].play}</button>
+        <button class="sbtn dl" data-dl-id="${esc(s.id)}">${T[lang].dl}</button>
+        <button class="sbtn" data-save-id="${esc(s.id)}" ${saved?'disabled':''}>${saved?T[lang].saved:T[lang].save}</button>
+        <button class="sbtn" data-pl-id="${esc(s.id)}">📂</button>
+      </div>
+    </div>
+    <button class="iconbtn ${fav?'on':''}" data-fav-id="${esc(s.id)}">${fav?'⭐':'☆'}</button>
+  </div>`;
+}
+function findSong(id){
+  return lastResults.find(s=>String(s.id)===String(id))||favs.find(s=>String(s.id)===String(id))||bulkFound.find(s=>String(s.id)===String(id))||libCache.find(s=>String(s.id)===String(id))||playlists.flatMap(p=>p.songs).find(s=>String(s.id)===String(id));
+}
+function bindCards(root,listForQueue){
+  root.querySelectorAll('[data-play-id]').forEach(b=>b.onclick=()=>{const s=findSong(b.dataset.playId);if(s)toggleSong(s,listForQueue||null,listForQueue?listForQueue.indexOf(s):-1);});
+  root.querySelectorAll('[data-dl-id]').forEach(b=>b.onclick=()=>{const s=findSong(b.dataset.dlId);if(s)downloadSong(s,b);});
+  root.querySelectorAll('[data-save-id]').forEach(b=>b.onclick=()=>{const s=findSong(b.dataset.saveId);if(s)saveToLibrary(s,b);});
+  root.querySelectorAll('[data-pl-id]').forEach(b=>b.onclick=()=>{const s=findSong(b.dataset.plId);if(s)openPlPicker(s);});
+  root.querySelectorAll('[data-fav-id]').forEach(b=>b.onclick=()=>{
+    const s=findSong(b.dataset.favId);if(!s)return;
+    if(isFav(s.id))favs=favs.filter(f=>f.id!==s.id);
+    else{favs.unshift(songObj(s));toast(T[lang].addedFav);}
+    localStorage.setItem('fm-favs',JSON.stringify(favs));
+    renderFavs();if(lastResults.length)renderResults(lastResults);
+  });
+}
+function renderResults(list){
+  lastResults=list;
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+T[lang].results+' ('+list.length+')';
+  $('results').innerHTML=list.length?list.map(cardHTML).join(''):`<div class="msg">${T[lang].none}</div>`;
+  bindCards($('results'),list);refreshPlayBtns();
+}
+function renderFavs(){
+  $('favs').innerHTML=favs.length?favs.map(cardHTML).join(''):`<div class="msg">${T[lang].nofav}</div>`;
+  bindCards($('favs'),favs);refreshPlayBtns();
+}
+function renderLibrary(){
+  const f=($('libFilter').value||'').toLowerCase();
+  const list=libCache.filter(s=>!f||(s.title+' '+s.creator).toLowerCase().includes(f));
+  $('library').innerHTML=list.length?list.map(s=>cardHTML(s).replace('</div>\n    <button class="iconbtn','<div class="rowbtns"><button class="sbtn" data-libdel-id="'+esc(s.id)+'">'+T[lang].del+'</button></div></div>\n    <button class="iconbtn')).join(''):`<div class="msg">${T[lang].nolib}</div>`;
+  bindCards($('library'),list);
+  $('library').querySelectorAll('[data-libdel-id]').forEach(b=>b.onclick=async()=>{await idbDel(b.dataset.libdelId);await refreshLib();if(lastResults.length)renderResults(lastResults);});
+  refreshPlayBtns();
+}
+$('libFilter').addEventListener('input',renderLibrary);
+
+/* ---------- Search ---------- */
+async function doSearch(q){
+  q=(q||$('q').value).trim();if(!q)return;
+  $('q').value=q;
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+T[lang].results;
+  $('results').innerHTML=`<div class="msg"><span class="spin"></span>${T[lang].searching}</div>`;
+  try{
+    const raw=await searchOpenverse(q);
+    renderResults(raw.map(songObj));
+  }catch(e){
+    $('results').innerHTML=`<div class="msg">${e.message==='rate'?T[lang].rate:T[lang].err}</div>`;
+  }
+}
+$('searchBtn').onclick=()=>doSearch();
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+
+/* ---------- Playlists ---------- */
+function savePlaylists(){localStorage.setItem('fm-playlists',JSON.stringify(playlists));}
+$('createPlBtn').onclick=()=>{
+  const name=$('newPlName').value.trim();if(!name)return;
+  playlists.unshift({id:'pl'+Date.now(),name,songs:[]});
+  $('newPlName').value='';savePlaylists();renderPlaylists();
+};
+function renderPlaylists(){
+  $('playlists').innerHTML=playlists.length?playlists.map(p=>`
+    <div class="plitem">
+      <div class="plhead"><div><div class="plname">📂 ${esc(p.name)}</div><div class="plcount">${p.songs.length} ${T[lang].songs}</div></div>
+      <div>
+        ${p.songs.length?`<button class="sbtn" data-plplay="${p.id}">${T[lang].playAll}</button>`:''}
+        <button class="sbtn" data-pldel="${p.id}">${T[lang].del}</button>
+      </div></div>
+      <div style="margin-top:10px">${p.songs.map(s=>cardHTML(s)+`<button class="sbtn" data-plremove="${p.id}|${esc(s.id)}" style="margin:-4px 0 12px">${T[lang].remove}</button>`).join('')}</div>
+    </div>`).join(''):`<div class="msg">${T[lang].nopl}</div>`;
+  bindCards($('playlists'),null);
+  $('playlists').querySelectorAll('[data-plplay]').forEach(b=>b.onclick=()=>{const p=playlists.find(x=>x.id===b.dataset.plplay);if(p&&p.songs.length)playSong(p.songs[0],p.songs,0);});
+  $('playlists').querySelectorAll('[data-pldel]').forEach(b=>b.onclick=()=>{playlists=playlists.filter(x=>x.id!==b.dataset.pldel);savePlaylists();renderPlaylists();});
+  $('playlists').querySelectorAll('[data-plremove]').forEach(b=>b.onclick=()=>{const[pid,sid]=b.dataset.plremove.split('|');const p=playlists.find(x=>x.id===pid);if(p){p.songs=p.songs.filter(s=>String(s.id)!==sid);savePlaylists();renderPlaylists();}});
+  refreshPlayBtns();
+}
+let pickerSong=null;
+function openPlPicker(song){
+  pickerSong=song;
+  $('plPickList').innerHTML=(playlists.length?playlists.map(p=>`<button class="plpick" data-pick="${p.id}">📂 ${esc(p.name)} (${p.songs.length})</button>`).join(''):`<div class="msg">${T[lang].nopl}</div>`)
+    +`<button class="plpick" data-pick="__new">➕ ${lang==='bn'?'নতুন প্লেলিস্ট বানিয়ে যোগ করুন':'Create new playlist and add'}</button>`;
+  $('plModal').classList.add('open');
+  $('plPickList').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    let p;
+    if(b.dataset.pick==='__new'){p={id:'pl'+Date.now(),name:lang==='bn'?'আমার গান':'My songs',songs:[]};playlists.unshift(p);}
+    else p=playlists.find(x=>x.id===b.dataset.pick);
+    if(p.songs.some(s=>s.id===pickerSong.id))toast(T[lang].alreadyPl);
+    else{p.songs.push(songObj(pickerSong));toast(T[lang].addedPl);}
+    savePlaylists();renderPlaylists();
+    $('plModal').classList.remove('open');
+  });
+}
+$('plModalClose').onclick=()=>$('plModal').classList.remove('open');
+$('plModal').addEventListener('click',e=>{if(e.target===$('plModal'))$('plModal').classList.remove('open');});
+
+/* ---------- Bulk JSON ---------- */
+$('exampleBtn').onclick=()=>{
+  $('bulkInput').value=JSON.stringify([{title:'lofi chill beat',artist:''},{title:'romantic piano',artist:''},{title:'acoustic guitar relax',artist:''},'jazz cafe music','workout energy'],null,2);
+};
+function parseBulk(text){
+  text=text.trim();if(!text)return[];
+  try{
+    const data=JSON.parse(text);
+    if(Array.isArray(data))return data.map(item=>{
+      if(typeof item==='string')return item.trim();
+      if(item&&typeof item==='object')return [item.title||item.song||item.name||'',item.artist||item.creator||''].filter(Boolean).join(' ').trim();
+      return '';
+    }).filter(Boolean).slice(0,50);
+  }catch(e){}
+  return text.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,50);
+}
+$('bulkSearchBtn').onclick=async()=>{
+  const queries=parseBulk($('bulkInput').value);
+  if(!queries.length)return;
+  bulkFound=[];
+  $('bulkSaveBtn').style.display='none';
+  $('bulkResults').innerHTML='';
+  const prog=$('bulkProgress');prog.style.display='block';
+  const bar=prog.querySelector('div');
+  $('bulkSearchBtn').disabled=true;
+  for(let i=0;i<queries.length;i++){
+    const q=queries[i];
+    bar.style.width=Math.round(i/queries.length*100)+'%';
+    const row=document.createElement('div');
+    row.innerHTML=`<div class="status">🔍 ${esc(q)} — ${T[lang].searching}</div>`;
+    $('bulkResults').appendChild(row);
+    try{
+      const raw=await searchOpenverse(q);
+      if(raw.length){
+        const s=songObj(raw[0]);bulkFound.push(s);
+        row.innerHTML=`<div class="status">${T[lang].found}: ${esc(q)}</div>`+cardHTML(s);
+        bindCards(row,bulkFound);
+      }else row.innerHTML=`<div class="status">${T[lang].notfound}: ${esc(q)}</div>`;
+    }catch(e){
+      row.innerHTML=`<div class="status">${e.message==='rate'?T[lang].rate:T[lang].failed+': '+esc(q)}</div>`;
+      if(e.message==='rate')break;
+    }
+    await new Promise(r=>setTimeout(r,600));
+  }
+  bar.style.width='100%';
+  $('bulkSearchBtn').disabled=false;
+  toast(T[lang].bulkDone+': '+bulkFound.length+'/'+queries.length);
+  if(bulkFound.length)$('bulkSaveBtn').style.display='block';
+  refreshPlayBtns();
+};
+$('bulkSaveBtn').onclick=async()=>{
+  const btn=$('bulkSaveBtn');btn.disabled=true;
+  const prog=$('bulkProgress');prog.style.display='block';
+  const bar=prog.querySelector('div');
+  let done=0;
+  for(const s of bulkFound){
+    bar.style.width=Math.round(done/bulkFound.length*100)+'%';
+    btn.textContent=T[lang].savingAll+' '+(done+1)+'/'+bulkFound.length;
+    if(!inLib(s.id)){
+      try{const blob=await fetchBlob(s);await idbPut(Object.assign({},s,{blob,savedAt:Date.now()}));}catch(e){}
+    }
+    done++;
+  }
+  bar.style.width='100%';
+  await refreshLib();
+  btn.disabled=false;btn.textContent='💾 '+T[lang].allSaved;
+  toast(T[lang].allSaved);
+};
+
+/* ---------- Tabs, language, theme ---------- */
+document.querySelectorAll('#tabnav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabnav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+b.dataset.tab));
+  window.scrollTo(0,0);
+});
+function applyLang(){
+  document.querySelectorAll('[data-bn]').forEach(el=>{el.textContent=el.dataset[lang];});
+  $('langBtn').textContent=lang==='bn'?'EN':'বাংলা';
+  $('q').placeholder=T[lang].qPh;
+  $('libFilter').placeholder=T[lang].libPh;
+  $('newPlName').placeholder=T[lang].plPh;
+  $('bulkInput').placeholder=T[lang].bulkPh;
+  $('noticeBox').innerHTML=T[lang].notice;
+  $('guideBox').innerHTML=T[lang].guide;
+  renderFavs();renderPlaylists();renderLibrary();
+  if(lastResults.length)renderResults(lastResults);
+  refreshPlayBtns();
+}
+$('langBtn').onclick=()=>{lang=lang==='bn'?'en':'bn';localStorage.setItem('fm-lang',lang);applyLang();};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');$('themeBtn').textContent=document.body.classList.contains('light')?'🌙':'☀️';};
+$('genreChips').innerHTML=GENRES.map(g=>`<button class="chip" data-genre="${esc(g)}">${esc(g)}</button>`).join('');
+document.querySelectorAll('[data-genre]').forEach(b=>b.onclick=()=>doSearch(b.dataset.genre));
+
+applyLang();
+refreshLib();
+</script>
+</body>
+</html>
