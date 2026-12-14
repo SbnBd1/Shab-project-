@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>গান খুঁজুন — Song Finder for Apple Music</title>
+<style>
+:root{--bg:#0f0f12;--card:#1c1c22;--card2:#26262f;--text:#f5f5f7;--muted:#a1a1aa;--accent:#fa2d48;--accent2:#fc5c7d;--border:#33333d;--ok:#22c55e}
+body.light{--bg:#f5f5f7;--card:#ffffff;--card2:#f0f0f4;--text:#1d1d1f;--muted:#6e6e73;--border:#e2e2e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);padding:16px 16px 40px;max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 18px;line-height:1.5}
+.topbtns button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;margin-left:6px}
+.searchbox{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px}
+label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}
+label:first-child{margin-top:0}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:16px;outline:none}
+input:focus{border-color:var(--accent)}
+.bigbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.bigbtn:active{opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+h2{font-size:17px;margin:24px 0 10px}
+.song{display:flex;gap:13px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:11px;align-items:center}
+.song img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
+.meta{flex:1;min-width:0}
+.title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.album{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.actions{display:flex;flex-direction:column;gap:7px;flex:none}
+.addbtn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.playbtn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.playbtn.playing{background:var(--ok);color:#fff;border-color:var(--ok)}
+.favbtn{background:none;border:none;font-size:19px;cursor:pointer;padding:2px;color:var(--muted)}
+.favbtn.on{color:#f59e0b}
+.msg{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px;line-height:1.6}
+.how{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px;font-size:14px;line-height:1.75;color:var(--muted)}
+.how b{color:var(--text)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 <span data-bn="গান খুঁজুন" data-en="Song Finder">গান খুঁজুন</span></h1>
+<div class="topbtns">
+<button id="langBtn">EN</button>
+<button id="themeBtn">☀️</button>
+</div>
+</header>
+<p class="sub" data-bn="গানের নাম আর শিল্পীর নাম লিখুন — Apple Music-এ খুঁজে দেবো। এক চাপে Apple Music অ্যাপে খুলবে, সেখানে + চাপলেই লাইব্রেরিতে যোগ হবে।" data-en="Type a song and artist — I will find it on Apple Music. One tap opens it in the Apple Music app; tap + there to add it to your library.">গানের নাম আর শিল্পীর নাম লিখুন — Apple Music-এ খুঁজে দেবো। এক চাপে Apple Music অ্যাপে খুলবে, সেখানে + চাপলেই লাইব্রেরিতে যোগ হবে।</p>
+
+<div class="searchbox">
+<label data-bn="গানের নাম" data-en="Song name">গানের নাম</label>
+<input id="songInput" type="text" placeholder="যেমন: Tum Hi Ho" autocomplete="off">
+<label data-bn="শিল্পীর নাম (ঐচ্ছিক)" data-en="Artist name (optional)">শিল্পীর নাম (ঐচ্ছিক)</label>
+<input id="artistInput" type="text" placeholder="যেমন: Arijit Singh" autocomplete="off">
+<button class="bigbtn" id="searchBtn">🔍 <span data-bn="খুঁজুন" data-en="Search">খুঁজুন</span></button>
+<div class="chips" id="recentChips"></div>
+</div>
+
+<h2 id="resultsTitle" style="display:none"></h2>
+<div id="results"></div>
+
+<h2>⭐ <span data-bn="আমার পছন্দের গান" data-en="My favourite songs">আমার পছন্দের গান</span></h2>
+<div id="favs"></div>
+
+<h2>ℹ️ <span data-bn="কীভাবে যোগ করবেন" data-en="How to add">কীভাবে যোগ করবেন</span></h2>
+<div class="how" id="howBox"></div>
+
+<audio id="player"></audio>
+
+<script>
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('sf-lang')||'bn';
+let favs=JSON.parse(localStorage.getItem('sf-favs')||'[]');
+let recent=JSON.parse(localStorage.getItem('sf-recent')||'[]');
+let playingId=null;
+
+const T={
+bn:{results:'খোঁজার ফলাফল',none:'কোনো গান পাওয়া যায়নি। নামটা অন্যভাবে লিখে দেখুন।',searching:'খুঁজছি…',add:'➕ Apple Music',play:'▶ শুনুন',stop:'⏸ থামান',nofav:'এখনো পছন্দের গান নেই। গানের পাশে ⭐ চাপলে এখানে জমা হবে।',recent:'আগের খোঁজ:',err:'ইন্টারনেটে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+how:'<b>ধাপ ১:</b> উপরে গান আর শিল্পীর নাম লিখে খুঁজুন।<br><b>ধাপ ২:</b> পছন্দের গানের পাশে <b>➕ Apple Music</b> বোতামে চাপ দিন — Apple Music অ্যাপে গানটা খুলবে।<br><b>ধাপ ৩:</b> Apple Music-এ গানের পাশে <b>+</b> চাপলেই লাইব্রেরিতে যোগ হয়ে যাবে।<br><br>মনে রাখুন: পুরো গান শুনতে Apple Music সাবস্ক্রিপশন লাগে। সাবস্ক্রিপশন না থাকলে এখানে ৩০ সেকেন্ড প্রিভিউ শোনা যাবে।'},
+en:{results:'Search results',none:'No songs found. Try a different spelling.',searching:'Searching…',add:'➕ Apple Music',play:'▶ Preview',stop:'⏸ Stop',nofav:'No favourites yet. Tap ⭐ next to a song to save it here.',recent:'Recent:',err:'Network problem. Please try again.',
+how:'<b>Step 1:</b> Type the song and artist above and search.<br><b>Step 2:</b> Tap <b>➕ Apple Music</b> next to the song — it opens in the Apple Music app.<br><b>Step 3:</b> In Apple Music, tap <b>+</b> to add it to your library.<br><br>Note: full songs need an Apple Music subscription. Without one, you can hear a 30-second preview here.'}
+};
+
+function applyLang(){
+  document.querySelectorAll('[data-bn]').forEach(el=>{el.textContent=el.dataset[lang];});
+  $('langBtn').textContent=lang==='bn'?'EN':'বাংলা';
+  $('howBox').innerHTML=T[lang].how;
+  renderFavs();renderRecent();
+}
+$('langBtn').onclick=()=>{lang=lang==='bn'?'en':'bn';localStorage.setItem('sf-lang',lang);applyLang();};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');$('themeBtn').textContent=document.body.classList.contains('light')?'🌙':'☀️';};
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function isFav(id){return favs.some(f=>f.trackId===id);}
+
+function songCard(s){
+  const art=(s.artworkUrl100||'').replace('100x100','200x200');
+  const fav=isFav(s.trackId);
+  return `<div class="song">
+    <img src="${esc(art)}" alt="" loading="lazy">
+    <div class="meta">
+      <div class="title">${esc(s.trackName)}</div>
+      <div class="artist">${esc(s.artistName)}</div>
+      <div class="album">${esc(s.collectionName||'')}</div>
+    </div>
+    <div class="actions">
+      <a class="addbtn" href="${esc(s.trackViewUrl)}" target="_blank" rel="noopener">${T[lang].add}</a>
+      ${s.previewUrl?`<button class="playbtn" data-preview="${esc(s.previewUrl)}" data-id="${s.trackId}">${playingId===s.trackId?T[lang].stop:T[lang].play}</button>`:''}
+    </div>
+    <button class="favbtn ${fav?'on':''}" data-fav="${s.trackId}" title="⭐">${fav?'⭐':'☆'}</button>
+  </div>`;
+}
+
+let lastResults=[];
+function renderResults(list){
+  lastResults=list;
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+T[lang].results+' ('+list.length+')';
+  $('results').innerHTML=list.length?list.map(songCard).join(''):`<div class="msg">${T[lang].none}</div>`;
+  bindCards($('results'));
+}
+function renderFavs(){
+  $('favs').innerHTML=favs.length?favs.map(songCard).join(''):`<div class="msg">${T[lang].nofav}</div>`;
+  bindCards($('favs'));
+}
+function renderRecent(){
+  $('recentChips').innerHTML=recent.length?`<span style="color:var(--muted);font-size:13px;align-self:center">${T[lang].recent}</span>`+recent.map(r=>`<button class="chip" data-recent="${esc(r)}">${esc(r)}</button>`).join(''):'';
+  document.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>{$('songInput').value=b.dataset.recent;$('artistInput').value='';doSearch();});
+}
+
+function bindCards(root){
+  root.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+    const p=$('player'),id=+b.dataset.id;
+    if(playingId===id){p.pause();playingId=null;}
+    else{p.src=b.dataset.preview;p.play();playingId=id;}
+    refreshPlayBtns();
+  });
+  root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.fav;
+    if(isFav(id)){favs=favs.filter(f=>f.trackId!==id);}
+    else{const s=lastResults.find(x=>x.trackId===id)||favs.find(x=>x.trackId===id);if(s)favs.unshift({trackId:s.trackId,trackName:s.trackName,artistName:s.artistName,collectionName:s.collectionName,artworkUrl100:s.artworkUrl100,trackViewUrl:s.trackViewUrl,previewUrl:s.previewUrl});}
+    localStorage.setItem('sf-favs',JSON.stringify(favs));
+    renderFavs();if(lastResults.length)renderResults(lastResults);
+  });
+}
+function refreshPlayBtns(){
+  document.querySelectorAll('[data-preview]').forEach(b=>{
+    const on=+b.dataset.id===playingId;
+    b.textContent=on?T[lang].stop:T[lang].play;
+    b.classList.toggle('playing',on);
+  });
+}
+$('player').onended=()=>{playingId=null;refreshPlayBtns();};
+
+async function doSearch(){
+  const song=$('songInput').value.trim(),artist=$('artistInput').value.trim();
+  if(!song&&!artist)return;
+  const term=[song,artist].filter(Boolean).join(' ');
+  $('resultsTitle').style.display='block';
+  $('resultsTitle').textContent='🎧 '+T[lang].results;
+  $('results').innerHTML=`<div class="msg"><span class="spin"></span>${T[lang].searching}</div>`;
+  try{
+    const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit=25&country=FR';
+    const r=await fetch(url);
+    const data=await r.json();
+    renderResults(data.results||[]);
+    recent=[term,...recent.filter(x=>x!==term)].slice(0,6);
+    localStorage.setItem('sf-recent',JSON.stringify(recent));
+    renderRecent();
+  }catch(e){
+    $('results').innerHTML=`<div class="msg">${T[lang].err}</div>`;
+  }
+}
+$('searchBtn').onclick=doSearch;
+[$('songInput'),$('artistInput')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();}));
+
+applyLang();
+</script>
+</body>
+</html>
