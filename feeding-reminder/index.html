@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a0f1e">
+<title>নুসাইবার দুধের সময় 🍼</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍼</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,'Segoe UI',sans-serif;background:linear-gradient(160deg,#1a0f1e,#2d1535 55%,#3d1a2e);color:#fff;min-height:100dvh;padding:24px 18px 40px;text-align:center}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{opacity:.75;font-size:14px;margin-bottom:22px}
+.ring{width:230px;height:230px;margin:0 auto;position:relative}
+svg{transform:rotate(-90deg)}
+circle{fill:none;stroke-width:14;stroke-linecap:round}
+.bg{stroke:rgba(255,255,255,.12)}
+.fg{stroke:#ff8fb3;transition:stroke-dashoffset 1s linear}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#count{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+#next{font-size:14px;opacity:.8;margin-top:4px}
+#tap{margin:28px auto 8px;display:block;width:min(340px,92vw);padding:26px 16px;font-size:24px;font-weight:800;border:none;border-radius:28px;background:linear-gradient(135deg,#ff8fb3,#ff5e8a);color:#fff;box-shadow:0 12px 32px rgba(255,94,138,.45);cursor:pointer}
+#tap:active{transform:scale(.97)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.small{padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}
+select{padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px}
+#last{margin-top:16px;font-size:15px;opacity:.9}
+#log{margin:22px auto 0;max-width:380px;text-align:left;background:rgba(255,255,255,.07);border-radius:20px;padding:16px 18px}
+#log h3{margin:0 0 10px;font-size:16px}
+#log div{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px;display:flex;justify-content:space-between}
+#log div:last-child{border:none}
+.note{margin:20px auto 0;max-width:380px;font-size:13px;opacity:.65;line-height:1.6}
+.alarm{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{background:linear-gradient(160deg,#1a0f1e,#2d1535)}50%{background:linear-gradient(160deg,#5e1030,#8a1a44)}}
+</style>
+</head>
+<body>
+<h1>🍼 নুসাইবার দুধের সময়</h1>
+<div class="sub">প্রতি ৩ ঘণ্টা পর পর মনে করিয়ে দেবে</div>
+<div class="ring">
+<svg width="230" height="230"><circle class="bg" cx="115" cy="115" r="100"></circle><circle class="fg" id="fg" cx="115" cy="115" r="100" stroke-dasharray="628.3" stroke-dashoffset="0"></circle></svg>
+<div class="center"><div id="count">--:--:--</div><div id="next">শুরু করতে নিচে ট্যাপ করুন</div></div>
+</div>
+<button id="tap">🍼 এখন খাওয়ানো শুরু</button>
+<div id="last"></div>
+<div class="row">
+<select id="hours"><option value="2">২ ঘণ্টা</option><option value="2.5">২.৫ ঘণ্টা</option><option value="3" selected>৩ ঘণ্টা</option><option value="3.5">৩.৫ ঘণ্টা</option><option value="4">৪ ঘণ্টা</option></select>
+<button class="small" id="notif">🔔 Notification চালু করুন</button>
+<button class="small" id="sound">🔊 Sound test</button>
+</div>
+<div id="log"><h3>📋 আজকের খাওয়ানোর হিসাব</h3><div id="items"></div></div>
+<p class="note">📱 iPhone-এ সবচেয়ে ভালো কাজের জন্য: Safari-তে খুলে Share → "Add to Home Screen" করুন, তারপর Notification চালু করুন। অ্যাপটা background-এ থাকলে iPhone মাঝে মাঝে timer থামিয়ে দেয় — তাই অ্যাপ খুললেই সে নিজে হিসাব মিলিয়ে নেবে, সময় পার হয়ে গেলে সঙ্গে সঙ্গে জানাবে।</p>
+<script>
+const KEY='nusaiba-feed-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S.hours=S.hours||3; S.log=S.log||[];
+const $=id=>document.getElementById(id);
+$('hours').value=String(S.hours);
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function fmt(t){return new Date(t).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})}
+function beep(){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [0,.35,.7,1.05].forEach((d,i)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type='sine';o.frequency.value=[880,1100,880,1320][i];
+   g.gain.setValueAtTime(.0001,ctx.currentTime+d);
+   g.gain.exponentialRampToValueAtTime(.5,ctx.currentTime+d+.05);
+   g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d+.32);
+   o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.35);
+  });
+ }catch(e){}
+ if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+}
+let alarmed=false;
+function alarm(){
+ if(alarmed)return; alarmed=true;
+ document.body.classList.add('alarm');
+ beep();
+ let n=0; const iv=setInterval(()=>{beep(); if(++n>=5||!document.body.classList.contains('alarm'))clearInterval(iv)},4000);
+ if('Notification' in window && Notification.permission==='granted'){
+   const show=()=>new Notification('🍼 নুসাইবার দুধের সময় হয়েছে!',{body:'৩ ঘণ্টা হয়ে গেছে — এখন খাওয়ানোর সময়।',tag:'feed'});
+   if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification('🍼 নুসাইবার দুধের সময় হয়েছে!',{body:'৩ ঘণ্টা হয়ে গেছে — এখন খাওয়ানোর সময়।',tag:'feed'})).catch(show)}else show();
+ }
+}
+function renderLog(){
+ const today=new Date().toDateString();
+ const items=S.log.filter(t=>new Date(t).toDateString()===today);
+ $('items').innerHTML=items.length?items.slice().reverse().map((t,i)=>'<div><span>🍼 খাওয়ানো '+(items.length-i)+'</span><span>'+fmt(t)+'</span></div>').join(''):'<div><span>আজ এখনো শুরু হয়নি</span></div>';
+}
+function tick(){
+ if(!S.start){$('count').textContent='--:--:--';return}
+ const total=S.hours*3600*1000, end=S.start+total, left=end-Date.now();
+ $('last').textContent='শেষ খাওয়ানো শুরু: '+fmt(S.start);
+ if(left<=0){$('count').textContent='00:00:00';$('next').textContent='🍼 এখন খাওয়ানোর সময়!';$('fg').style.strokeDashoffset=628.3;alarm();return}
+ const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+ $('count').textContent=[h,m,ss].map(x=>String(x).padStart(2,'0')).join(':');
+ $('next').textContent='পরের খাওয়ানো: '+fmt(end);
+ $('fg').style.strokeDashoffset=628.3*(1-left/total);
+}
+$('tap').onclick=()=>{
+ S.start=Date.now(); S.log.push(S.start); if(S.log.length>200)S.log=S.log.slice(-200);
+ alarmed=false; document.body.classList.remove('alarm'); save(); renderLog(); tick(); beep();
+};
+$('hours').onchange=e=>{S.hours=parseFloat(e.target.value);save();tick()};
+$('sound').onclick=beep;
+$('notif').onclick=async()=>{
+ if(!('Notification' in window)){$('notif').textContent='Notification নেই এই browser-এ';return}
+ const p=await Notification.requestPermission();
+ $('notif').textContent=p==='granted'?'✅ Notification চালু আছে':'❌ Notification বন্ধ';
+};
+if('Notification' in window&&Notification.permission==='granted')$('notif').textContent='✅ Notification চালু আছে';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+renderLog();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
